@@ -13,6 +13,7 @@ import os
 import re
 import subprocess
 import time
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -144,8 +145,47 @@ EXTRACT_STATE_JS = r"""(() => {
     return { title: best.slice(0, 200), title_source: best ? source : 'empty' };
   };
 
+  // Card price / shop (20261118 BSK DOM probe, B913A page 1: 55/55 cards):
+  // price container = span[class^=_price_] (main) → label sibling → span[class^=_gray_];
+  // shop = span[class^=_name_]. CSS-module hash suffixes are ignored (prefix match).
+  // Amounts use the node's textContent: innerText splits decimals ("¥ 151 . 85").
+  // Nodes must belong to THIS card (closest [data-sku] === card). Missing → explicit status.
+  const clsList = (n) => (typeof n.className === 'string' ? n.className.split(/\s+/).filter(Boolean) : []);
+  const hasClsPrefix = (n, pre) => clsList(n).some(c => c.startsWith(pre));
+  const ownedSpan = (card, pre) => {
+    for (const n of card.querySelectorAll('span')) {
+      if (hasClsPrefix(n, pre) && n.closest('[data-sku]') === card) return n;
+    }
+    return null;
+  };
+  const compactText = (n) => (n ? (n.textContent || '').replace(/\s+/g, '') : null);
+  const pickCardPrice = (el) => {
+    const main = ownedSpan(el, '_price_');
+    const gray = ownedSpan(el, '_gray_');
+    const mainText = compactText(main);
+    let label = null;
+    const sib = main ? main.nextElementSibling : null;
+    if (sib && sib !== gray) label = (sib.textContent || '').replace(/\s+/g, ' ').trim() || null;
+    const shopEl = ownedSpan(el, '_name_');
+    const shop = shopEl ? (shopEl.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    return {
+      card_price_main_text: mainText,
+      card_price_gray_text: compactText(gray),
+      card_price_label: label,
+      card_price_status: !main ? 'MAIN_NODE_MISSING' : (/\d/.test(mainText || '') ? 'OK' : 'MAIN_NODE_EMPTY'),
+      card_gray_status: gray ? 'PRESENT' : 'ABSENT',
+      card_price_source: main ? 'span[class^=_price_].textContent' : null,
+      card_shop_name: shop || null,
+      card_shop_status: shop ? 'OK' : 'SHOP_NODE_MISSING',
+      card_shop_source: shop ? 'span[class^=_name_].textContent' : null,
+      card_visible_money_texts: ((el.innerText || '').match(/[¥￥]\s*\d[\d\s.]*/g) || [])
+        .map(s => s.replace(/\s+/g, ' ').trim()).slice(0, 6),
+    };
+  };
+
   const nodes = Array.from(document.querySelectorAll('[data-sku]'));
   const out = [];
+  const duplicate_cards = [];
   const seen = new Set();
   let nested_skipped_as_variant = 0;
   let recommend_count = 0;
@@ -190,7 +230,30 @@ EXTRACT_STATE_JS = r"""(() => {
     // Nested data-sku: keep relation, do not copy parent title blindly
     const is_variant = !!(parent_id && parent_id !== id);
     if (is_variant) nested_skipped_as_variant += 1;
-    if (seen.has(id)) continue;
+    const card_abs_y = Math.round(el.getBoundingClientRect().top + window.scrollY);
+    if (seen.has(id)) {
+      // Same id again in this snapshot (e.g. organic + ad slot): keep as separate
+      // occurrence evidence; `out` / unique_ids stay first-seen (coverage unchanged).
+      if (duplicate_cards.length < 120) {
+        const t2 = pickTitle(el);
+        const txt2 = (el.innerText || '').replace(/\s+/g, ' ').trim();
+        duplicate_cards.push({
+          jd_product_id: id,
+          product_id: id,
+          title: t2.title,
+          title_source: t2.title_source,
+          ad_marked: /广告|推广/.test(txt2) ? true : null,
+          href: '',
+          discovery_source: 'data_sku_card_repeat',
+          result_region: regionOf(el),
+          parent_product_id: is_variant ? parent_id : null,
+          nested_product_ids: [],
+          card_abs_y,
+          ...pickCardPrice(el),
+        });
+      }
+      continue;
+    }
     seen.add(id);
 
     const region = regionOf(el);
@@ -226,6 +289,38 @@ EXTRACT_STATE_JS = r"""(() => {
       result_region: region,
       parent_product_id: is_variant ? parent_id : null,
       nested_product_ids: nested_ids,
+      card_abs_y,
+      ...pickCardPrice(el),
+    });
+  }
+
+  // Bottom ad strip items without data-sku (20261118 probe: #advertisingCenter, 6 items):
+  // visible text + price only; NO product id or link is invented.
+  const no_sku_tiles = [];
+  for (const n of document.querySelectorAll('span')) {
+    if (no_sku_tiles.length >= 40) break;
+    if (!hasClsPrefix(n, '_price_') || n.closest('[data-sku]')) continue;
+    let box = n;
+    for (let i = 0; i < 6 && box.parentElement; i++) {
+      box = box.parentElement;
+      if (box.getBoundingClientRect().height > 120) break;
+    }
+    const text = (box.innerText || '').replace(/\s+/g, ' ').trim();
+    const crumbs = [];
+    let p = box;
+    for (let i = 0; i < 6 && p; i++) {
+      crumbs.push(p.tagName.toLowerCase() + (p.id ? '#' + p.id : '') + (clsList(p)[0] ? '.' + clsList(p)[0] : ''));
+      p = p.parentElement;
+    }
+    const r = n.getBoundingClientRect();
+    no_sku_tiles.push({
+      id_status: 'NO_DATA_SKU',
+      price_text: compactText(n),
+      visible_title: text.split(/[¥￥]/)[0].trim().slice(0, 160),
+      visible_text: text.slice(0, 220),
+      container: crumbs.join(' < '),
+      abs_y: Math.round(r.top + window.scrollY),
+      x: Math.round(r.left),
     });
   }
 
@@ -329,9 +424,15 @@ EXTRACT_STATE_JS = r"""(() => {
   const body = (document.body && document.body.innerText || '').slice(0, 3000);
   const loading = /正在奋力加载|加载中|请稍候/.test(body);
   // Do NOT match bare「登录」(header link is always present).
-  const restriction = /访问频繁|无法搜索|验证码|安全验证|请登录后|登录后继续/.test(body)
-    ? (body.match(/.{0,40}(访问频繁|无法搜索|验证码|安全验证|请登录后|登录后继续).{0,40}/) || ['restriction_hint'])[0]
-    : null;
+  // Text cues + URL cues. 20261119: risk page cfe.m.jd.com/privatedomain/risk_handler/
+  // showed only「验证一下，购物无忧 / 快速验证」and was missed by the text-only check.
+  const RISK_TEXT = /访问频繁|无法搜索|验证码|安全验证|请登录后|登录后继续|验证一下|快速验证/;
+  const riskUrl = /risk_handler|cfe\.m\.jd\.com/i.test(location.href);
+  const offSearch = !!location.host && !/(^|\.)search\.jd\.com$/i.test(location.host);
+  const restriction = RISK_TEXT.test(body)
+    ? (body.match(/.{0,40}(访问频繁|无法搜索|验证码|安全验证|请登录后|登录后继续|验证一下|快速验证).{0,40}/) || ['restriction_hint'])[0]
+    : (riskUrl ? 'RISK_PAGE:' + location.host + location.pathname
+       : (offSearch ? 'NON_SEARCH_HOST:' + location.host : null));
 
   // Prefer goods container metrics when present (virtual list host).
   let scroll_host = 'document';
@@ -366,6 +467,8 @@ EXTRACT_STATE_JS = r"""(() => {
     data_sku_count: nodes.length,
     unique_ids: out.map(x => x.jd_product_id),
     cards: out.slice(0, 250),
+    duplicate_cards,
+    no_sku_tiles,
     card_stats: {
       extracted: out.length,
       nested_variant_nodes: nested_skipped_as_variant,
@@ -904,6 +1007,171 @@ def pager_from_state(v: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+CARD_PRICE_FIELDS = (
+    "card_price_main_text",
+    "card_price_gray_text",
+    "card_price_label",
+    "card_price_status",
+    "card_gray_status",
+    "card_price_source",
+    "card_shop_name",
+    "card_shop_status",
+    "card_shop_source",
+    "card_visible_money_texts",
+    "card_abs_y",
+)
+CARD_FIELDS_VERSION = "card-price-v1"
+# Uniform page drift detection for card-slot merging (merge_card_occurrences).
+PAGE_SHIFT_MIN_ANCHORS = 3
+PAGE_SHIFT_MIN_AGREEMENT = 0.6
+
+
+def card_price_fields(c: dict[str, Any]) -> dict[str, Any]:
+    """Pass-through of card price/shop fields; absent (old JS / playwright) → NOT_CAPTURED."""
+    out = {k: c.get(k) for k in CARD_PRICE_FIELDS}
+    if "card_price_status" not in c:
+        out["card_price_status"] = "NOT_CAPTURED"
+        out["card_shop_status"] = "NOT_CAPTURED"
+    return out
+
+
+def card_occurrence_rows(
+    state: dict[str, Any],
+    *,
+    query: str,
+    page_index: int,
+    scroll_pass: Any,
+) -> list[dict[str, Any]]:
+    """Every card seen in one snapshot: first-seen cards + same-id repeats (ad/organic)."""
+    source_url = str(state.get("url") or "")
+    firsts = cards_to_rows(list(state.get("cards") or []), query=query, page_index=page_index, source_url=source_url)
+    repeats = cards_to_rows(list(state.get("duplicate_cards") or []), query=query, page_index=page_index, source_url=source_url)
+    out = []
+    for kind, rows in (("first_in_snapshot", firsts), ("repeat_in_snapshot", repeats)):
+        for r in rows:
+            item = {**r, "occurrence_kind": kind, "scroll_pass": scroll_pass}
+            if kind == "repeat_in_snapshot":
+                item["position_on_page"] = None  # slot evidence is card_abs_y
+            out.append(item)
+    return out
+
+
+def merge_card_occurrences(
+    acc: list[dict[str, Any]],
+    new: list[dict[str, Any]],
+    *,
+    y_tolerance: int = 40,
+) -> int:
+    """Add occurrences not already seen (same id, same DOM slot), tolerant of page drift.
+
+    Same slot = same id and |y - page_shift - last_y| <= y_tolerance, where page_shift is
+    the uniform layout shift of THIS snapshot vs. the accumulated slots, estimated from
+    anchor cards (ids seen exactly once in both). Evidence 20261119 B913AC p1: all 30
+    pass-0 cards re-appeared at pass 3 exactly +44px (banner/layout above the grid),
+    while the 3 genuine ad/organic repeats sat 864–1296px apart. Without a consistent
+    anchor majority no shift is assumed (plain 40px rule). Within one snapshot a slot
+    is matched at most once, so two real slots of one id are never merged.
+    A later pass may fill a price/shop missing in an earlier read of the same slot.
+    Every observation (pass, y, kind) is kept in `observations`. Returns new slots.
+    """
+    added = 0
+
+    def last_y(o: dict[str, Any]) -> Any:
+        return o.get("card_abs_y_last", o.get("card_abs_y"))
+
+    acc_by: dict[str, list[dict[str, Any]]] = {}
+    for prev in acc:
+        acc_by.setdefault(str(prev.get("jd_product_id") or ""), []).append(prev)
+    new_count = Counter(str(o.get("jd_product_id") or "") for o in new)
+    deltas = []
+    for o in new:
+        pid = str(o.get("jd_product_id") or "")
+        prevs = acc_by.get(pid) or []
+        if new_count[pid] == 1 and len(prevs) == 1 and o.get("card_abs_y") is not None and last_y(prevs[0]) is not None:
+            deltas.append(int(o["card_abs_y"]) - int(last_y(prevs[0])))
+    shift = 0
+    if len(deltas) >= PAGE_SHIFT_MIN_ANCHORS:
+        med = sorted(deltas)[len(deltas) // 2]
+        agree = sum(1 for d in deltas if abs(d - med) <= y_tolerance)
+        if agree / len(deltas) >= PAGE_SHIFT_MIN_AGREEMENT:
+            shift = med
+    used: set[int] = set()
+    # Geometric pairing first, then count-based pairing: JD search does not recycle rendered
+    # cards, so an id's real slot count on a page = its max simultaneous count in one snapshot.
+    # A re-read that cannot be paired by position (non-uniform reflow: 20261119 B915A p1 pass 8,
+    # deltas 0/-456/-462/-916px) goes to one of that id's still-unused slots in y order; a new
+    # slot is created only when this snapshot shows the id MORE times than it has slots.
+    ordered = sorted(new, key=lambda o: (o.get("card_abs_y") is None, o.get("card_abs_y") or 0))
+    geo: dict[int, dict[str, Any] | None] = {}
+    for occ in ordered:
+        pid = str(occ.get("jd_product_id") or "")
+        y = occ.get("card_abs_y")
+        same = None
+        cands = [p for p in acc_by.get(pid) or [] if id(p) not in used]
+        if y is None:
+            same = next((p for p in cands if last_y(p) is None), None)
+        else:
+            # shifted distance first; unshifted only as fallback (cards not affected by the shift)
+            for s in ([shift, 0] if shift else [0]):
+                scored = [(abs(int(y) - s - int(last_y(p))), n, p) for n, p in enumerate(cands) if last_y(p) is not None]
+                scored = [t for t in scored if t[0] <= y_tolerance]
+                if scored:
+                    same = min(scored, key=lambda t: (t[0], t[1]))[2]
+                    break
+        if same is not None:
+            used.add(id(same))
+        geo[id(occ)] = same
+    for occ in ordered:
+        pid = str(occ.get("jd_product_id") or "")
+        if not pid:
+            continue
+        y = occ.get("card_abs_y")
+        same = geo.get(id(occ))
+        matched_by = "position"
+        if same is None:
+            spare = sorted((p for p in acc_by.get(pid) or [] if id(p) not in used),
+                           key=lambda p: (last_y(p) is None, last_y(p) or 0))
+            if spare:
+                same, matched_by = spare[0], "slot_count_reflow"
+                used.add(id(same))
+        if same is None:
+            rec = {**occ, "occurrence_no": len(acc) + 1,
+                   "observations": [{"scroll_pass": occ.get("scroll_pass"), "card_abs_y": y,
+                                     "occurrence_kind": occ.get("occurrence_kind")}]}
+            acc.append(rec)
+            acc_by.setdefault(pid, []).append(rec)
+            used.add(id(rec))
+            added += 1
+            continue
+        same.setdefault("observations", [{"scroll_pass": same.get("scroll_pass"), "card_abs_y": same.get("card_abs_y"),
+                                          "occurrence_kind": same.get("occurrence_kind")}])
+        same["observations"].append({"scroll_pass": occ.get("scroll_pass"), "card_abs_y": y,
+                                     "occurrence_kind": occ.get("occurrence_kind"), "page_shift_applied": shift or 0,
+                                     "matched_by": matched_by})
+        if y is not None:
+            same["card_abs_y_last"] = y
+        same.setdefault("scroll_passes_seen", [same.get("scroll_pass")])
+        if occ.get("scroll_pass") not in same["scroll_passes_seen"]:
+            same["scroll_passes_seen"].append(occ.get("scroll_pass"))
+        if same.get("card_price_status") != "OK" and occ.get("card_price_status") == "OK":
+            for k in CARD_PRICE_FIELDS:
+                if k != "card_abs_y":
+                    same[k] = occ.get(k)
+        if not (same.get("title") or "").strip() and (occ.get("title") or "").strip():
+            same["title"] = occ["title"]
+            same["title_source"] = occ.get("title_source")
+    return added
+
+
+def merge_no_sku_tiles(acc: list[dict[str, Any]], new: list[dict[str, Any]]) -> None:
+    keys = {(t.get("price_text"), (t.get("visible_text") or "")[:80]) for t in acc}
+    for t in new or []:
+        k = (t.get("price_text"), (t.get("visible_text") or "")[:80])
+        if k not in keys:
+            keys.add(k)
+            acc.append(dict(t))
+
+
 def cards_to_rows(
     cards: list[dict[str, Any]],
     *,
@@ -953,6 +1221,7 @@ def cards_to_rows(
                 "discovered_at_utc": utc_iso_now(),
                 "position_on_page": i,
                 "page": page_index,
+                **card_price_fields(c),
             }
         )
     return rows
@@ -960,6 +1229,29 @@ def cards_to_rows(
 
 WAIT_MAX_SETTLED_RESYNCS = 2  # bounded recovery for refused state reads per wait
 PAGE_TURN_UNCONFIRMED = "page_turn_unconfirmed_state_read_refused"
+RISK_HOST_RE = re.compile(r"(risk_handler|cfe\.m\.jd\.com)", re.I)
+
+
+def risk_tip_from_state(v: dict[str, Any]) -> str | None:
+    """Access-restriction verdict for one page state (text tip OR off-search / risk URL).
+
+    Empty state (no host) is not a verdict. Login is reported separately by callers.
+    """
+    if not isinstance(v, dict):
+        return None
+    tip = v.get("restriction_tip")
+    if tip:
+        return str(tip)
+    host, url = str(v.get("host") or ""), str(v.get("url") or "")
+    if RISK_HOST_RE.search(url) or RISK_HOST_RE.search(host):
+        return f"RISK_PAGE:{host}"
+    if host and "search.jd.com" not in host and "passport.jd.com" not in host:
+        return f"NON_SEARCH_HOST:{host}"
+    return None
+# Agent Window hidden (document.visibilityState === 'hidden'). hasFocus()=false alone is
+# NOT hidden: a visible-but-unfocused window still renders and lazy-loads.
+TAB_HIDDEN = "TAB_HIDDEN"
+PAGE_TAB_HIDDEN = "PAGE_TAB_HIDDEN"
 
 
 def wait_grid_and_page(
@@ -1048,6 +1340,8 @@ def wait_grid_and_page(
         stats["valid_reads"] += 1
         last_kind = "valid"
         last_valid = v
+        if risk_tip_from_state(v):
+            return _result(False, "SEARCH_RESTRICTED")  # risk / verification page after the click
         ids = [str(x) for x in (v.get("unique_ids") or [])]
         cur = v.get("current_page_hint")
         loading = bool(v.get("loading_hint"))
@@ -1301,6 +1595,16 @@ def turn_to_next_page(
         "next_control": sanitize(bv.get("next_control")),
         "cards": len(ids),
     }
+    if pre_turn["document_visibility"] == "hidden":
+        # Hidden Agent Window: lazy load / page turn are unreliable. Do not click; pause.
+        return {
+            "ok": False,
+            "reason": TAB_HIDDEN,
+            "reason_zh": "标签页处于隐藏状态（document.visibilityState=hidden），未点击下一页",
+            "page_after": None,
+            "ids_changed": None,
+            "pre_turn": pre_turn,
+        }
     click = click_next_page(client, session_id, from_page=from_page, before_ids=ids)
     if not click.get("ok"):
         return {
@@ -1321,13 +1625,49 @@ def turn_to_next_page(
         expect_page=expect,
         timeout_s=timeout_s,
     )
+    if wait.get("reason") == "SEARCH_RESTRICTED":
+        lv = wait.get("value") if isinstance(wait.get("value"), dict) else {}
+        return {
+            "ok": False,
+            "reason": "SEARCH_RESTRICTED",
+            "reason_zh": f"翻页后进入京东访问限制/风控页：{risk_tip_from_state(lv)}",
+            "page_after": None,
+            "ids_changed": None,
+            "pre_turn": pre_turn,
+            "click": click,
+            "wait": sanitize(wait),
+        }
     if wait.get("reason") == PAGE_TURN_UNCONFIRMED:
         # Click succeeded but no valid page state confirmed the turn: never count
         # it as advanced or as the original page.
+        post_wait = None
+        reason, reason_zh = PAGE_TURN_UNCONFIRMED, "翻页未确认：页面状态读取被拒绝"
+        if int((wait.get("read_stats") or {}).get("reads") or 0) == 0:
+            # wait-for-element used the whole timeout before any read: one read-only
+            # sample says what was actually on screen (not a refused read).
+            pw = eval_json(client, session_id, EXTRACT_STATE_JS)
+            pv = pw.get("value") if isinstance(pw.get("value"), dict) else {}
+            post_wait = {
+                "read_ok": bool(pv),
+                "document_visibility": (pv.get("card_stats") or {}).get("document_visibility"),
+                "has_focus": (pv.get("card_stats") or {}).get("has_focus"),
+                "current_page_hint": pv.get("current_page_hint"),
+                "data_sku_count": pv.get("data_sku_count"),
+                "visible_cards": (pv.get("card_stats") or {}).get("visible_now"),
+                "restriction_tip": risk_tip_from_state(pv),
+                "host": pv.get("host"),
+            }
+            if post_wait["restriction_tip"]:
+                reason, reason_zh = "SEARCH_RESTRICTED", f"翻页后进入京东访问限制/风控页：{post_wait['restriction_tip']}"
+            elif post_wait["document_visibility"] == "hidden":
+                reason, reason_zh = TAB_HIDDEN, "翻页后标签页处于隐藏状态，未见可见商品卡片"
+            else:
+                reason_zh = "翻页未确认：点击后等待超时内未出现可见商品卡片（0 次状态读取）"
         return {
             "ok": False,
-            "reason": PAGE_TURN_UNCONFIRMED,
-            "reason_zh": "翻页未确认：页面状态读取被拒绝",
+            "reason": reason,
+            "reason_zh": reason_zh,
+            "post_wait_state": post_wait,
             "page_after": None,
             "ids_changed": None,
             "read_stats": wait.get("read_stats"),
@@ -1449,6 +1789,196 @@ class _ScriptedBsk:
 
     def count(self, pred) -> int:
         return sum(1 for c in self.calls if pred(c))
+
+
+class _VisScriptedBsk:
+    """Synthetic BSK client: EXTRACT_STATE_JS returns scripted snapshots in order (last repeats)."""
+
+    def __init__(self, snapshots: list[dict[str, Any]]):
+        self.snapshots = snapshots
+        self.i = 0
+        self.calls: list[list[str]] = []
+
+    def run(self, args: list[str], *, timeout: int = 120) -> dict[str, Any]:
+        self.calls.append(list(args))
+        if args[:2] == ["cooperate", "sync"]:
+            return {"ok": True, "data": {"context_id": "C", "observation_id": "O"}}
+        if args and args[0] == "evaluate":
+            if "card_stats" in args[3]:
+                snap = self.snapshots[min(self.i, len(self.snapshots) - 1)]
+                self.i += 1
+                return {"ok": True, "data": {"value": snap}}
+            return {"ok": True, "data": {"value": {"ok": True}}}
+        return {"ok": True, "data": {}}
+
+
+def _vis_snap(ids: list[str], y: float, vis: str = "visible", focus: bool = True, page: int = 1) -> dict[str, Any]:
+    return {
+        "cards": [{"jd_product_id": i, "product_id": i, "title": f"t{i}", "ad_marked": None, "card_price_status": "OK",
+                   "card_price_main_text": "¥10", "card_shop_status": "OK", "card_shop_name": "s", "card_abs_y": 100 * n}
+                  for n, i in enumerate(ids)],
+        "duplicate_cards": [], "no_sku_tiles": [], "unique_ids": ids, "data_sku_count": len(ids),
+        "card_stats": {"visible_now": len(ids), "animation_pending": 0, "document_visibility": vis, "has_focus": focus},
+        "scroll_y": y, "scroll_max": 1000, "loading_hint": False, "pager_near_bottom": True,
+        "next_control": {"visible": True, "disabled": False}, "pager_text": "1 2 下一页 共2页",
+        "current_page_hint": page, "total_pages_hint": 2, "host": "search.jd.com", "url": "https://search.jd.com/Search",
+    }
+
+
+def run_occurrence_merge_offline_checks() -> list[str]:
+    """Synthetic positive/negative cases for drift-aware slot merging."""
+    fails: list[str] = []
+
+    def o(pid: str, y: int, sp: int, kind: str = "first_in_snapshot", price: str | None = "OK") -> dict[str, Any]:
+        return {"jd_product_id": pid, "card_abs_y": y, "scroll_pass": sp, "occurrence_kind": kind,
+                "card_price_status": price, "card_price_main_text": "¥1" if price == "OK" else None, "title": "t"}
+
+    # (1) uniform +44px drift (B913AC p1 pattern): 5 cards re-seen +44, 1 new → 6 slots
+    acc: list[dict[str, Any]] = []
+    merge_card_occurrences(acc, [o(c, 100 + 432 * i, 0) for i, c in enumerate("abcde")])
+    merge_card_occurrences(acc, [o(c, 144 + 432 * i, 3) for i, c in enumerate("abcde")] + [o("f", 2300, 3)])
+    if len(acc) != 6 or any(len(r.get("observations") or []) != 2 for r in acc if r["jd_product_id"] in "abcde"):
+        fails.append(f"+44px drift must merge (got {len(acc)} slots)")
+    # (2) genuine ad/organic repeat 864px apart survives drift
+    acc = []
+    merge_card_occurrences(acc, [o("a", 100, 0), o("b", 532, 0), o("c", 964, 0), o("r", 400, 0), o("r", 1264, 0, "repeat_in_snapshot")])
+    merge_card_occurrences(acc, [o("a", 144, 3), o("b", 576, 3), o("c", 1008, 3), o("r", 444, 3), o("r", 1308, 3, "repeat_in_snapshot")])
+    if sorted(r["card_abs_y"] for r in acc if r["jd_product_id"] == "r") != [400, 1264] or len(acc) != 5:
+        fails.append(f"two real slots of one id must stay two ({[(r['jd_product_id'], r['card_abs_y']) for r in acc]})")
+    # (3) one-row shift (432px) with an id holding two real slots one row apart → still 2 slots
+    acc = []
+    merge_card_occurrences(acc, [o("a", 100, 0), o("b", 532, 0), o("c", 964, 0), o("x", 1396, 0), o("x", 1828, 0, "repeat_in_snapshot")])
+    merge_card_occurrences(acc, [o("a", 532, 3), o("b", 964, 3), o("c", 1396, 3), o("x", 1828, 3), o("x", 2260, 3, "repeat_in_snapshot")])
+    xs = [r for r in acc if r["jd_product_id"] == "x"]
+    if len(xs) != 2 or len(acc) != 5:
+        fails.append(f"row-pitch shift must not merge/duplicate x slots ({[(r['jd_product_id'], r['card_abs_y']) for r in acc]})")
+    # (4) too few anchors for a shift, but each id shown once per snapshot → same slot (count rule)
+    acc = []
+    merge_card_occurrences(acc, [o("a", 100, 0), o("b", 532, 0)])
+    merge_card_occurrences(acc, [o("a", 400, 3), o("b", 832, 3)])
+    if len(acc) != 2 or any(r["observations"][-1].get("matched_by") != "slot_count_reflow" for r in acc):
+        fails.append(f"single-occurrence ids re-read elsewhere must stay one slot ({len(acc)})")
+    # (5) non-uniform reflow (B915A p1 pass 8 pattern: 0/-456/-462/-916px) → no new slots
+    acc = []
+    merge_card_occurrences(acc, [o(c, 800 + 432 * i, 6) for i, c in enumerate("abcdef")])
+    merge_card_occurrences(acc, [o("a", 800, 8), o("b", 1232 - 456, 8), o("c", 1664 - 462, 8), o("d", 2096 - 916, 8),
+                                 o("e", 2528 - 916, 8), o("f", 2960 - 456, 8)])
+    if len(acc) != 6:
+        fails.append(f"non-uniform reflow must not create slots ({len(acc)})")
+    # (7) two real slots of one id survive a reflow (count 2 in every snapshot → 2 slots)
+    acc = []
+    merge_card_occurrences(acc, [o("x", 400, 0), o("x", 1700, 0, "repeat_in_snapshot"), o("y", 900, 0)])
+    merge_card_occurrences(acc, [o("x", 150, 8), o("x", 1100, 8, "repeat_in_snapshot"), o("y", 640, 8)])
+    if sum(1 for r in acc if r["jd_product_id"] == "x") != 2 or len(acc) != 3:
+        fails.append(f"two real slots must stay two after reflow ({[(r['jd_product_id'], r['card_abs_y']) for r in acc]})")
+    # (8) negative: a genuinely new second slot of an id appearing later IS added
+    acc = []
+    merge_card_occurrences(acc, [o("x", 400, 0), o("a", 900, 0)])
+    merge_card_occurrences(acc, [o("x", 400, 3), o("a", 900, 3), o("x", 2600, 3, "repeat_in_snapshot")])
+    if sum(1 for r in acc if r["jd_product_id"] == "x") != 2:
+        fails.append("a later extra slot of the same id must be kept")
+    # (6) later pass fills a missing price on the drifted slot
+    acc = []
+    merge_card_occurrences(acc, [o("a", 100, 0, price="MAIN_NODE_MISSING"), o("b", 532, 0), o("c", 964, 0)])
+    merge_card_occurrences(acc, [o("a", 144, 3), o("b", 576, 3), o("c", 1008, 3)])
+    if len(acc) != 3 or next(r for r in acc if r["jd_product_id"] == "a")["card_price_status"] != "OK":
+        fails.append("drifted re-read must fill a missing price into the same slot")
+    return fails
+
+
+def run_risk_detection_offline_checks() -> list[str]:
+    """Synthetic: JD risk / verification pages must stop collection (20261119 cfe.m.jd.com)."""
+    fails: list[str] = []
+    risk = {"host": "cfe.m.jd.com", "url": "https://cfe.m.jd.com/privatedomain/risk_handler/03101900/"}
+    if not risk_tip_from_state(risk) or not risk_tip_from_state({"restriction_tip": "验证一下，购物无忧"}):
+        fails.append("risk URL / 验证一下 text must be detected")
+    if risk_tip_from_state({"host": "search.jd.com", "url": "https://search.jd.com/Search"}) or risk_tip_from_state({}):
+        fails.append("normal search page / empty state must not be a restriction")
+    if not (risk_tip_from_state({"host": "www.jd.com", "url": "https://www.jd.com/"}) or "").startswith("NON_SEARCH_HOST"):
+        fails.append("off-search host must be flagged")
+    # mid-page redirect: 2 good reads then risk page → SEARCH_RESTRICTED, earlier cards kept as evidence
+    snaps = [_vis_snap(["a", "b"], 0), _vis_snap(["a", "b", "c"], 500), {**_vis_snap([], 0), **risk}]
+    r = collect_one_page_bsk(_VisScriptedBsk(snaps), "S", query="q", page_index=1, expected_page=1, log=lambda *_a, **_k: None)
+    if r["load_status"] != "SEARCH_RESTRICTED" or r["rows"] or len(r.get("rows_before_restriction") or []) != 3:
+        fails.append(f"mid-page risk redirect must stop, page uncounted, evidence kept: {r['load_status']}")
+    # risk page after a page-turn click → wait reports SEARCH_RESTRICTED (not a generic timeout)
+    w = wait_grid_and_page(_VisScriptedBsk([{**_vis_snap([], 0, page=2), **risk}]), "S",
+                           before_ids=["a"], before_page=1, expect_page=2, timeout_s=5)
+    if w.get("reason") != "SEARCH_RESTRICTED":
+        fails.append(f"risk page after turn must be SEARCH_RESTRICTED: {w.get('reason')}")
+    return fails
+
+
+def run_page_integrity_offline_checks() -> list[str]:
+    """Synthetic: stale cards after a page turn vs JD-returned repeats; page-hint-before-grid."""
+    fails: list[str] = []
+    q = dict(query="q", page_index=2, expected_page=2, log=lambda *_a, **_k: None)
+    S = lambda ids, y=1000: _vis_snap(ids, y, page=2)  # noqa: E731
+    empty = {**_vis_snap([], 0, page=2), "scroll_max": 0}
+    # (1) normal page: nothing transient
+    r = collect_one_page_bsk(_VisScriptedBsk([S(["n1", "n2"], 0), S(["n1", "n2", "n3"])]), "S", **q)
+    if r["page_integrity"]["transient_count"] or len(r["rows"]) != 3:
+        fails.append(f"normal page integrity wrong: {r['page_integrity']}")
+    # (2) stale partial: old o1..o3 right after the turn, grid re-renders, final grid without them
+    r = collect_one_page_bsk(_VisScriptedBsk([S(["o1", "o2", "o3", "n1"], 0), empty, S(["n1", "n2", "n3", "n4", "n5"])]), "S", **q)
+    pi = r["page_integrity"]
+    if pi["transient_ids"] != ["o1", "o2", "o3"] or {x["jd_product_id"] for x in r["rows"]} != {"n1", "n2", "n3", "n4", "n5"}:
+        fails.append(f"stale cards must be transient, not page rows: {pi} rows={[x['jd_product_id'] for x in r['rows']]}")
+    if sum(1 for o in r["card_occurrences"] if o.get("transient_not_in_final_grid")) != 3 or not pi["grid_rerendered_during_scroll"]:
+        fails.append("transient occurrences must be kept and flagged")
+    # (3) JD-returned repeats: early ids still in the final grid → kept as real results
+    r = collect_one_page_bsk(_VisScriptedBsk([S(["o1", "o2", "n1"], 0), empty, S(["o1", "o2", "n1", "n2", "n3"])]), "S", **q)
+    if r["page_integrity"]["transient_count"] or {"o1", "o2"} - {x["jd_product_id"] for x in r["rows"]}:
+        fails.append(f"real repeats in final grid must be kept: {r['page_integrity']}")
+    # (4) shrinking final grid (virtualization) → no transient judgement
+    r = collect_one_page_bsk(_VisScriptedBsk([S(["a", "b", "c", "d"], 0), S(["c", "d", "e"])]), "S", **q)
+    if r["page_integrity"]["transient_count"]:
+        fails.append("shrunk final grid must not mark transient ids")
+    # (5) page hint updates first, grid later → wait until ids change
+    w = wait_grid_and_page(_VisScriptedBsk([_vis_snap(["p1a", "p1b"], 0, page=2), _vis_snap(["p2a", "p2b"], 0, page=2)]), "S",
+                           before_ids=["p1a", "p1b"], before_page=1, expect_page=2, timeout_s=5)
+    if not w.get("ok") or (w.get("read_stats") or {}).get("valid_reads") != 2:
+        fails.append(f"hint-before-grid must wait for the grid: {w.get('reason')} {w.get('read_stats')}")
+    # (6) grid never updates → not confirmed (bounded)
+    w = wait_grid_and_page(_VisScriptedBsk([_vis_snap(["p1a", "p1b"], 0, page=1)]), "S",
+                           before_ids=["p1a", "p1b"], before_page=1, expect_page=2, timeout_s=2)
+    if w.get("ok"):
+        fails.append("unchanged grid must never confirm a page turn")
+    return fails
+
+
+def run_visibility_offline_checks() -> list[str]:
+    """Synthetic: hidden Agent Window must never yield a CONFIRMED page or a blind page turn."""
+    fails: list[str] = []
+    q = dict(query="q", page_index=1, expected_page=1, log=lambda *_a, **_k: None)
+    # (1) visible (and unfocused) page → normal CONFIRMED
+    c1 = _VisScriptedBsk([_vis_snap(["a", "b"], 0, focus=False), _vis_snap(["a", "b", "c"], 500, focus=False),
+                       _vis_snap(["a", "b", "c"], 1000, focus=False)])
+    r1 = collect_one_page_bsk(c1, "S", **q)
+    if r1["page_load_coverage"] != "CONFIRMED" or len(r1["rows"]) != 3:
+        fails.append(f"visible+unfocused page must confirm normally: {r1['page_load_coverage']} rows={len(r1['rows'])}")
+    if r1["visibility_summary"]["unfocused_visible_reads"] == 0 or r1["visibility_summary"]["hidden_reads"] != 0:
+        fails.append(f"hasFocus=false must be recorded but not treated as hidden: {r1['visibility_summary']}")
+    # (2) hidden before collection → PAGE_TAB_HIDDEN, nothing counted, no further page actions
+    c2 = _VisScriptedBsk([_vis_snap(["a", "b"], 0, vis="hidden")])
+    r2 = collect_one_page_bsk(c2, "S", **q)
+    if r2["load_status"] != PAGE_TAB_HIDDEN or r2["page_load_coverage"] == "CONFIRMED" or r2["rows"]:
+        fails.append(f"hidden at start must stop unconfirmed with no rows: {r2['load_status']} {len(r2['rows'])}")
+    if any(c and c[0] == "evaluate" and "no_enabled_next" in " ".join(c) for c in c2.calls):
+        fails.append("hidden page must not run scroll-to-next")
+    # (3) hidden mid-way → stop, earlier evidence kept
+    c3 = _VisScriptedBsk([_vis_snap(["a", "b"], 0), _vis_snap(["a", "b", "c"], 500), _vis_snap(["a", "b", "c", "d"], 800, vis="hidden")])
+    r3 = collect_one_page_bsk(c3, "S", **q)
+    if r3["load_status"] != PAGE_TAB_HIDDEN or {r["jd_product_id"] for r in r3["rows"]} != {"a", "b", "c"}:
+        fails.append(f"hidden mid-way must stop and keep pre-hidden evidence only: {r3['load_status']} {[r['jd_product_id'] for r in r3['rows']]}")
+    if r3["visibility_summary"]["hidden_stop_at_pass"] != 2 or len(r3["card_occurrences"]) != 3:
+        fails.append(f"hidden stop pass / occurrences wrong: {r3['visibility_summary']} {len(r3['card_occurrences'])}")
+    # (4) page turn while hidden → TAB_HIDDEN, no click issued
+    c4 = _VisScriptedBsk([_vis_snap(["a", "b"], 1000, vis="hidden")])
+    n4 = turn_to_next_page(c4, "S", from_page=1, before_ids=["a", "b"])
+    if n4.get("ok") or n4.get("reason") != TAB_HIDDEN or any(c and c[0] == "click" for c in c4.calls):
+        fails.append(f"hidden page turn must not click: {n4.get('reason')}")
+    return fails
 
 
 def run_paging_recovery_offline_checks() -> list[str]:
@@ -1648,6 +2178,15 @@ def collect_one_page_bsk(
 ) -> dict[str, Any]:
     """Scroll-while-collect all observed [data-sku] on the current result page."""
     by_id: dict[str, dict[str, Any]] = {}
+    card_occurrences: list[dict[str, Any]] = []  # every slot, incl. same-id repeats
+    no_sku_tiles: list[dict[str, Any]] = []
+    visibility_trace: list[dict[str, Any]] = []
+    hidden_stop: int | None = None
+    # Page-integrity evidence: which ids are in the FINAL rendered grid.
+    last_snapshot_ids: set[str] = set()
+    final_snapshot_ids: set[str] = set()
+    max_snapshot_ids = 0
+    grid_cleared = False
     scroll_meta: list[dict[str, Any]] = []
     load_status = "IN_PROGRESS"
     page_load_coverage = "UNCONFIRMED"
@@ -1695,13 +2234,17 @@ def collect_one_page_bsk(
                 "collected_at_utc": utc_iso_now(),
                 "url_safe": url.split("?")[0],
             }
-        if v.get("restriction_tip"):
+        rtip = risk_tip_from_state(v)
+        if rtip:
+            # Keep what was read before the restriction (evidence, page NOT counted).
             return {
                 "page": page_index,
                 "load_status": "SEARCH_RESTRICTED",
                 "page_load_coverage": "FAILED_RESTRICTED",
-                "restriction": {"observed_tip": v.get("restriction_tip")},
+                "restriction": {"observed_tip": rtip, "at_scroll_pass": scroll_pass},
                 "rows": [],
+                "rows_before_restriction": sorted(by_id.values(), key=lambda r: int(r.get("position_on_page") or 0)),
+                "card_occurrences_before_restriction": card_occurrences,
                 "scroll_meta": scroll_meta,
                 "raw_card_peaks": 0,
                 "pager": pager_from_state(v),
@@ -1709,6 +2252,17 @@ def collect_one_page_bsk(
                 "collected_at_utc": utc_iso_now(),
                 "url_safe": url.split("?")[0],
             }
+        vis_now = (v.get("card_stats") or {}).get("document_visibility")
+        visibility_trace.append({"scroll_pass": scroll_pass, "visibility": vis_now,
+                                 "has_focus": (v.get("card_stats") or {}).get("has_focus")})
+        if vis_now == "hidden":
+            # Hidden tab: lazy load may not run — this page cannot be confirmed. Keep the
+            # evidence of earlier passes; do not merge this snapshot; stop the page.
+            hidden_stop = scroll_pass
+            load_status = PAGE_TAB_HIDDEN
+            page_load_coverage = "UNCONFIRMED_TAB_HIDDEN"
+            stop_reason_detail = f"tab_hidden_at_scroll_pass_{scroll_pass}"
+            break
         if expected_page is not None and isinstance(v.get("current_page_hint"), int):
             if v["current_page_hint"] != expected_page and scroll_pass == 0:
                 wait_info["page_hint_mismatch"] = {
@@ -1717,10 +2271,23 @@ def collect_one_page_bsk(
                     "source": v.get("page_source"),
                 }
         cards = list(v.get("cards") or [])
+        snap_ids = {str(c.get("jd_product_id") or c.get("product_id") or "") for c in cards} - {""}
+        if snap_ids:
+            if not last_snapshot_ids and max_snapshot_ids:
+                grid_cleared = True  # an empty read between non-empty reads: the grid re-rendered
+            last_snapshot_ids = snap_ids
+            max_snapshot_ids = max(max_snapshot_ids, len(snap_ids))
+        elif max_snapshot_ids:
+            last_snapshot_ids = set()
         source_url = str(v.get("url") or "")
         rows = cards_to_rows(
             cards, query=query, page_index=page_index, source_url=source_url
         )
+        merge_card_occurrences(
+            card_occurrences,
+            card_occurrence_rows(v, query=query, page_index=page_index, scroll_pass=scroll_pass),
+        )
+        merge_no_sku_tiles(no_sku_tiles, v.get("no_sku_tiles") or [])
         added = 0
         for rec in rows:
             pid = str(rec.get("product_id") or "")
@@ -1734,6 +2301,10 @@ def collect_one_page_bsk(
                 if not (prev.get("title") or "").strip() and (rec.get("title") or "").strip():
                     prev["title"] = rec["title"]
                     prev["title_source"] = rec.get("title_source")
+                if prev.get("card_price_status") != "OK" and rec.get("card_price_status") == "OK":
+                    for k in CARD_PRICE_FIELDS:
+                        if k != "card_abs_y":
+                            prev[k] = rec.get(k)
                 continue
             item = dict(rec)
             item["position_on_page"] = len(by_id) + 1
@@ -1804,13 +2375,17 @@ def collect_one_page_bsk(
         client.run(["wait-ms", str(PAGE_SCROLL_PAUSE_MS)], timeout=15)
         scrolls += 1
 
-    eval_json(client, session_id, SCROLL_TO_NEXT_JS)
-    client.run(["wait-ms", "400"], timeout=10)
-    final = eval_json(client, session_id, EXTRACT_STATE_JS)
-    fv = final.get("value") if isinstance(final.get("value"), dict) else {}
+    if hidden_stop is None:
+        eval_json(client, session_id, SCROLL_TO_NEXT_JS)
+        client.run(["wait-ms", "400"], timeout=10)
+        final = eval_json(client, session_id, EXTRACT_STATE_JS)
+        fv = final.get("value") if isinstance(final.get("value"), dict) else {}
+    else:
+        fv = v  # the hidden snapshot itself: no further page actions while hidden
     pending_rechecks: list[dict[str, Any]] = []
     # Only animation-pending cards and no visible one: wait on the SAME page (no
     # refresh, no re-search, no style change) and re-read; at most PENDING_RECHECKS.
+    # Read-only, so it also runs after a hidden stop; the page status stays hidden.
     for i in range(PENDING_RECHECKS):
         cs_now = fv.get("card_stats") or {}
         if by_id or not int(cs_now.get("animation_pending") or 0):
@@ -1823,6 +2398,11 @@ def collect_one_page_bsk(
             list(fv.get("cards") or []), query=query, page_index=page_index,
             source_url=str(fv.get("url") or ""),
         )
+        merge_card_occurrences(
+            card_occurrences,
+            card_occurrence_rows(fv, query=query, page_index=page_index, scroll_pass=f"pending_recheck_{i + 1}"),
+        )
+        merge_no_sku_tiles(no_sku_tiles, fv.get("no_sku_tiles") or [])
         for rec in rows_rc:
             pid = str(rec.get("product_id") or "")
             if pid and pid not in by_id:
@@ -1848,13 +2428,34 @@ def collect_one_page_bsk(
         stop_reason_detail = "cards_still_animation_pending"
     pager = pager_from_state(fv)
     rows_out = sorted(by_id.values(), key=lambda r: int(r.get("position_on_page") or 0))
+    # Cards seen early (e.g. right after a page turn) but absent from the final grid are not
+    # this page's results. Only judged when the final grid is not smaller than any earlier
+    # read (JD search does not recycle DOM; a shrinking grid would be virtualization).
+    final_snapshot_ids = last_snapshot_ids
+    transient_ids: list[str] = []
+    if hidden_stop is None and final_snapshot_ids and len(final_snapshot_ids) >= max_snapshot_ids:
+        transient_ids = sorted(set(by_id) - final_snapshot_ids)
+    if transient_ids:
+        tset = set(transient_ids)
+        rows_out = [r for r in rows_out if str(r.get("jd_product_id")) not in tset]
+        for o in card_occurrences:
+            if str(o.get("jd_product_id")) in tset:
+                o["transient_not_in_final_grid"] = True  # evidence kept, not counted for this page
+    page_integrity = {
+        "final_grid_ids": len(final_snapshot_ids),
+        "max_grid_ids": max_snapshot_ids,
+        "grid_rerendered_during_scroll": grid_cleared,
+        "transient_count": len(transient_ids),
+        "transient_ids": transient_ids[:60],
+        "rule": "id seen on this page but absent from the final rendered grid → transient (not counted)",
+    }
     peak = (
         max((m.get("data_sku_card_count") or 0) for m in scroll_meta)
         if scroll_meta
         else 0
     )
     titled_n = sum(1 for r in rows_out if (r.get("title") or "").strip())
-    if expected_page is not None and isinstance(fv.get("current_page_hint"), int):
+    if hidden_stop is None and expected_page is not None and isinstance(fv.get("current_page_hint"), int):
         if fv["current_page_hint"] != expected_page:
             load_status = "PAGE_HINT_MISMATCH"
             page_load_coverage = "FAILED_PAGE_HINT"
@@ -1873,6 +2474,17 @@ def collect_one_page_bsk(
         "restriction": None,
         "wait_info": wait_info,
         "rows": rows_out,
+        "card_occurrences": card_occurrences,
+        "no_sku_tiles": no_sku_tiles,
+        "card_fields_version": CARD_FIELDS_VERSION,
+        "page_integrity": page_integrity,
+        "visibility_trace": visibility_trace,
+        "visibility_summary": {
+            "reads": len(visibility_trace),
+            "hidden_reads": sum(1 for x in visibility_trace if x["visibility"] == "hidden"),
+            "unfocused_visible_reads": sum(1 for x in visibility_trace if x["visibility"] == "visible" and x["has_focus"] is False),
+            "hidden_stop_at_pass": hidden_stop,
+        },
         "scroll_meta": scroll_meta,
         "scroll_errors": scroll_errors,
         "pending_rechecks": pending_rechecks,
@@ -1983,7 +2595,7 @@ def open_search(
     host = str(v.get("host") or "")
     url = str(v.get("url") or "")
     login_required = "passport.jd.com" in host or "/login" in url.lower()
-    tip = v.get("restriction_tip")
+    tip = risk_tip_from_state(v) if not login_required else v.get("restriction_tip")
     if login_required and not tip:
         tip = "LOGIN_REQUIRED:passport.jd.com"
     return {

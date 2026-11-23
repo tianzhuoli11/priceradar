@@ -1,0 +1,7 @@
+8039893743a31d7e9988665a196094495cc1ccb0d9040f5cead0f1da0368b313  priceradar-v4.0.0-windows-full.zip
+a342c74e804004c8ced920ff4d66bf99aa957bbe109e2c54b450018426421c9a  priceradar-workbuddy-skill-v4.0.0-windows.zip
+53aa954c0bf6c5b53fb9b3b16ced9ae51f76b0385358ba794ad6d37f355d650c  PriceRadar-v4.0.0-Windows安装说明.md
+1f65698921418f971d8ee5aa8e98ddb06fb37580527ba7c72b1c4bb4a718c79a  PriceRadar-v4.0.0-离线示例报告.html
+790ca546512a8c4eb990d8171ddae0c43356f094d46fec1693f57acc716390a7  PriceRadar-v4.0.0-离线示例报告.xlsx
+120cf1213bea9967a4663127ad34b817a7ed916a6665353898df5b1fe32f3e9f  PriceRadar-v4.0.0-示例-商品红线监控.xlsx
+e556ca30805ec59bf4fc455bbe2e81095464b4c4446cef6efbb22376e1b0398e  PriceRadar-v4.0.0-验收报告.md

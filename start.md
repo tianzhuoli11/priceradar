@@ -1,0 +1,1 @@
+& "$env:USERPROFILE\.local\bin\bsk.exe" daemon start --foreground --daemon-idle 2h

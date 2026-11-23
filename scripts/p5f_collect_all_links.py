@@ -23,6 +23,7 @@ import importlib.util
 import json
 import secrets
 import sys
+import time
 from copy import deepcopy
 from datetime import datetime, timezone
 from pathlib import Path
@@ -46,6 +47,11 @@ DEFAULT_MAX_PAGES = 30
 DEFAULT_SEARCH_TIMEOUT_SECONDS = 900
 # Soft safety only — reaching this is PARTIAL (HIT_SAFETY_CANDIDATE_CAP), not COMPLETE.
 SAFETY_CANDIDATE_CAP = 2000
+# Runaway-loop guard only (real end comes from pager evidence). 60 ≥ longest observed hint (52).
+MAX_PAGES_SAFETY = 60
+# ≥ this share of a page's ids already seen on earlier pages → coverage risk for human review.
+# 20261119: B913A p2 25/59, B915A p2 30/60 (present in the final grid → JD-returned repeats).
+CROSS_PAGE_OVERLAP_RISK = 0.3
 # Per-page scroll-while-collect (virtual list).
 PAGE_MAX_SCROLLS = 16
 PAGE_SCROLL_PAUSE_MS = 700
@@ -88,7 +94,14 @@ def write_json_atomic(path: Path, payload: Any) -> None:
         json.dumps(payload, ensure_ascii=False, indent=2, default=str) + "\n",
         encoding="utf-8",
     )
-    tmp.replace(path)
+    for attempt in range(10):  # Windows: a scanner may briefly hold the file (local IO only)
+        try:
+            tmp.replace(path)
+            return
+        except PermissionError:
+            if attempt == 9:
+                raise
+            time.sleep(0.05 * (attempt + 1))
 
 
 def read_json(path: Path) -> Any:
@@ -519,6 +532,68 @@ def build_deduped_candidates(
     return candidates, occ_out
 
 
+# Card price columns (BSK card-price-v1). Absent on old / playwright runs → empty / NOT_CAPTURED.
+CARD_CSV_FIELDS = [
+    "card_price_main_text",
+    "card_price_gray_text",
+    "card_price_label",
+    "card_price_status",
+    "card_shop_name",
+    "card_shop_status",
+    "card_abs_y",
+]
+
+
+def attach_card_variants(
+    candidates: list[dict[str, Any]], card_occurrences: list[dict[str, Any]]
+) -> None:
+    """Per-ID summary of ALL card slots — never overwrite with the first slot only.
+
+    The canonical candidate keeps its first-seen fields; variants list every distinct
+    title / price / model tag seen for that ID, and flag conflicts for review.
+    """
+    by_id: dict[str, list[dict[str, Any]]] = {}
+    for o in card_occurrences:
+        by_id.setdefault(str(o.get("jd_product_id") or ""), []).append(o)
+    for c in candidates:
+        occ = by_id.get(str(c.get("jd_product_id") or ""), [])
+        titles = list(dict.fromkeys(str(o.get("title") or "") for o in occ))
+        prices = list(dict.fromkeys(
+            f"{o.get('card_price_main_text') or ''}/{o.get('card_price_gray_text') or ''}" for o in occ
+        ))
+        tags = list(dict.fromkeys(str(o.get("model_tag") or "") for o in occ))
+        c["card_occurrence_count"] = len(occ)
+        c["card_title_variants"] = titles
+        c["card_price_variants"] = prices
+        c["card_model_tag_variants"] = tags
+        c["card_evidence_conflict"] = len(titles) > 1 or len(prices) > 1 or len(tags) > 1
+        c.setdefault("card_price_status", "NOT_CAPTURED")
+
+
+def card_price_capture_stats(
+    card_occurrences: list[dict[str, Any]], no_sku_tiles: list[dict[str, Any]]
+) -> dict[str, Any]:
+    ids = {str(o.get("jd_product_id")) for o in card_occurrences if o.get("jd_product_id")}
+    return {
+        "card_fields_version": bsk_rt.CARD_FIELDS_VERSION,
+        "card_occurrences": len(card_occurrences),
+        "unique_ids_in_card_occurrences": len(ids),
+        "price_ok": sum(1 for o in card_occurrences if o.get("card_price_status") == "OK"),
+        "price_status_counts": dict(
+            sorted(
+                {
+                    s: sum(1 for o in card_occurrences if o.get("card_price_status") == s)
+                    for s in {o.get("card_price_status") for o in card_occurrences}
+                }.items(),
+                key=lambda kv: str(kv[0]),
+            )
+        ),
+        "shop_ok": sum(1 for o in card_occurrences if o.get("card_shop_status") == "OK"),
+        "no_sku_ad_tiles": len(no_sku_tiles),
+        "note": "卡片价格仅为搜索页展示价线索；card_occurrences 为空表示本次未采集卡片价格（旧版或 playwright 后端）",
+    }
+
+
 def render_report(coverage: dict[str, Any], candidates: list[dict[str, Any]]) -> str:
     esc = html.escape
     pages = coverage.get("pages") or []
@@ -638,8 +713,8 @@ def run_collect_all(
     query = (query or "").strip()
     if not query:
         raise ValueError("query 不能为空")
-    if max_pages < 1 or max_pages > 50:
-        raise ValueError("max_pages 安全范围 1..50")
+    if max_pages < 1 or max_pages > MAX_PAGES_SAFETY:
+        raise ValueError(f"max_pages 安全范围 1..{MAX_PAGES_SAFETY}")
     if search_timeout_seconds < 30 or search_timeout_seconds > 1800:
         raise ValueError("search_timeout_seconds 安全范围 30..1800")
     backend = (backend or BACKEND_PLAYWRIGHT).strip().lower()
@@ -720,6 +795,18 @@ def run_collect_all(
         except (OSError, json.JSONDecodeError):
             pages_summary = []
 
+    # Card price evidence (BSK card-price-v1): every card slot incl. same-id repeats,
+    # plus no-data-sku ad tiles. Separate from `occurrences` so coverage math is unchanged.
+    card_occurrences: list[dict[str, Any]] = []
+    no_sku_tiles: list[dict[str, Any]] = []
+    for _name, _target in (("card_occurrences.json", card_occurrences), ("no_sku_ad_tiles.json", no_sku_tiles)):
+        _p = run_dir / _name
+        if _p.exists():
+            try:
+                _target.extend(list(read_json(_p)))
+            except (OSError, json.JSONDecodeError):
+                pass
+
     seen_global: set[str] = {
         str(o.get("jd_product_id")) for o in occurrences if o.get("jd_product_id")
     }
@@ -738,6 +825,8 @@ def run_collect_all(
         write_json_atomic(run_dir / "checkpoint.json", checkpoint)
         write_json_atomic(run_dir / "occurrences.json", occurrences)
         write_json_atomic(run_dir / "pages_summary.json", pages_summary)
+        write_json_atomic(run_dir / "card_occurrences.json", card_occurrences)
+        write_json_atomic(run_dir / "no_sku_ad_tiles.json", no_sku_tiles)
 
     try:
         checkpoint["status"] = "RUNNING"
@@ -753,6 +842,12 @@ def run_collect_all(
                 restricted = True
                 stop_reason = p3a.STOP_SEARCH_RESTRICTED
                 page_failures.append(f"page_{page_index}_restricted")
+                # Cards read before the risk/verification page: real evidence for the stage
+                # report, but this page is NOT counted as covered.
+                for co in apply_model_tags(list(page_result.get("card_occurrences_before_restriction") or []), expected_model):
+                    card_occurrences.append({**co, "page": page_index, "source": "search_serp_collect_all",
+                                             "page_not_counted": p3a.STOP_SEARCH_RESTRICTED,
+                                             "card_occurrence_no": len(card_occurrences) + 1})
                 write_json_atomic(
                     run_dir / "pages" / f"page_{page_index:03d}.json",
                     {
@@ -776,6 +871,21 @@ def run_collect_all(
                             "observed_tip"
                         ),
                     }
+                )
+                persist()
+                return False
+            if page_result.get("load_status") == bsk_rt.PAGE_TAB_HIDDEN:
+                # Hidden Agent Window: lazy load not trustworthy. Page NOT counted; its
+                # partial evidence is kept in the page file; checkpoint stays on this page.
+                page_failures.append(f"page_{page_index}_tab_hidden")
+                stop_reason = bsk_rt.TAB_HIDDEN
+                write_json_atomic(
+                    run_dir / "pages" / f"page_{page_index:03d}.json",
+                    {**page_result, "not_counted_success": True, "stopped": bsk_rt.TAB_HIDDEN},
+                )
+                print(
+                    f"第{page_index}页采集时 BrowserSkill Agent Window 处于隐藏状态，已暂停（该页不计入覆盖）。"
+                    f"请保持窗口可见后续跑：--resume {run_id} --max-pages {max_pages}"
                 )
                 persist()
                 return False
@@ -856,6 +966,15 @@ def run_collect_all(
                     persist()
                     return False
 
+            # Card slots of a counted page (each keeps its own title → own model tag).
+            for co in apply_model_tags(list(page_result.get("card_occurrences") or []), expected_model):
+                card_occurrences.append(
+                    {**co, "page": page_index, "source": "search_serp_collect_all",
+                     "card_occurrence_no": len(card_occurrences) + 1}
+                )
+            for t in page_result.get("no_sku_tiles") or []:
+                no_sku_tiles.append({**t, "page": page_index})
+
             write_json_atomic(
                 run_dir / "pages" / f"page_{page_index:03d}.json",
                 {
@@ -892,6 +1011,14 @@ def run_collect_all(
                     "scroll_error_count": len(page_result.get("scroll_errors") or []),
                     "hidden_cards_skipped": (page_result.get("card_stats_last") or {}).get("hidden_skipped"),
                     "visible_candidates": len(rows),
+                    # cross-page overlap: evidence + risk flag only (never decides turn success)
+                    "cross_page_overlap_ratio": round(dup_global / len(rows), 3) if rows else None,
+                    "overlap_risk": (
+                        "HIGH_CROSS_PAGE_OVERLAP"
+                        if rows and page_index > 1 and dup_global / len(rows) >= CROSS_PAGE_OVERLAP_RISK
+                        else None
+                    ),
+                    "page_integrity": page_result.get("page_integrity"),
                     "animation_pending_final": page_result.get("animation_pending_final"),
                     "hidden_reasons_final": (page_result.get("card_stats_last") or {}).get("hidden_reasons"),
                     "document_visibility_final": (page_result.get("card_stats_last") or {}).get("document_visibility"),
@@ -1086,6 +1213,8 @@ def run_collect_all(
                         expected_model=expected_model,
                         checkpoint=checkpoint,
                         occurrences=occurrences,
+                        card_occurrences=card_occurrences,
+                        no_sku_tiles=no_sku_tiles,
                         pages_summary=pages_summary,
                         stop_reason=stop_reason,
                         page_failures=page_failures,
@@ -1143,7 +1272,11 @@ def run_collect_all(
                         bsk_rt.sanitize(nav),
                     )
                     if not nav.get("ok"):
-                        stop_reason = p3a.STOP_NO_PROGRESS
+                        if nav.get("reason") == "SEARCH_RESTRICTED":
+                            restricted = True  # risk page while locating: access stop, not "no progress"
+                            stop_reason = p3a.STOP_SEARCH_RESTRICTED
+                        else:
+                            stop_reason = p3a.STOP_NO_PROGRESS
                         page_failures.append(
                             f"resume_cannot_advance:{nav.get('reason')}"
                         )
@@ -1244,6 +1377,11 @@ def run_collect_all(
                             page_failures.append(
                                 f"nav_from_{page_index}:{stop_reason}"
                             )
+                            if stop_reason == bsk_rt.TAB_HIDDEN:
+                                print(
+                                    f"翻页 {page_index}→{page_index + 1} 前后 Agent Window 处于隐藏状态，已暂停。"
+                                    f"请保持窗口可见后续跑：--resume {run_id} --max-pages {max_pages}"
+                                )
                             break
                         if int(nav.get("page_after") or 0) != page_index + 1:
                             stop_reason = p3a.STOP_NO_PROGRESS
@@ -1273,6 +1411,8 @@ def run_collect_all(
                 expected_model=expected_model,
                 checkpoint=checkpoint,
                 occurrences=occurrences,
+                card_occurrences=card_occurrences,
+                no_sku_tiles=no_sku_tiles,
                 pages_summary=pages_summary,
                 stop_reason=stop_reason,
                 page_failures=page_failures,
@@ -1320,6 +1460,8 @@ def run_collect_all(
                             expected_model=expected_model,
                             checkpoint=checkpoint,
                             occurrences=occurrences,
+                            card_occurrences=card_occurrences,
+                            no_sku_tiles=no_sku_tiles,
                             pages_summary=pages_summary,
                             stop_reason=stop_reason,
                             page_failures=page_failures,
@@ -1521,6 +1663,8 @@ def run_collect_all(
             expected_model=expected_model,
             checkpoint=checkpoint,
             occurrences=occurrences,
+            card_occurrences=card_occurrences,
+            no_sku_tiles=no_sku_tiles,
             pages_summary=pages_summary,
             stop_reason=stop_reason,
             page_failures=page_failures,
@@ -1563,10 +1707,15 @@ def _finalize(
     close_ok: bool = True,
     backend: str = BACKEND_PLAYWRIGHT,
     browser_instance: str | None = None,
+    card_occurrences: list[dict[str, Any]] | None = None,
+    no_sku_tiles: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     candidates, occ_out = build_deduped_candidates(occurrences)
     # Ensure model tags on canonical rows
     candidates = apply_model_tags(candidates, expected_model)
+    card_occ = list(card_occurrences or [])
+    tiles = list(no_sku_tiles or [])
+    attach_card_variants(candidates, card_occ)
     tag_stats = {
         "TITLE_MODEL_HIT": 0,
         "TITLE_NEAR_MODEL": 0,
@@ -1699,6 +1848,7 @@ def _finalize(
         if completeness["integrity"] == "COMPLETE"
         else "本次关键词搜索结果部分遍历",
         "title_is_clue_only": "标题型号匹配只是候选线索，不代表详情规格已核验",
+        "card_price_capture": card_price_capture_stats(card_occ, tiles),
     }
     checkpoint["backend"] = backend
     write_json_atomic(run_dir / "coverage.json", coverage)
@@ -1725,6 +1875,12 @@ def _finalize(
         "discovered_at_utc",
         "discovery_source",
         "parent_product_id",
+        *CARD_CSV_FIELDS,
+        "card_occurrence_count",
+        "card_title_variants",
+        "card_price_variants",
+        "card_model_tag_variants",
+        "card_evidence_conflict",
     ]
     # Attach page_load_status from pages_summary
     pl_map = {
@@ -1751,8 +1907,31 @@ def _finalize(
         "source",
         "scroll_pass_first",
         "parent_product_id",
+        *CARD_CSV_FIELDS,
     ]
     write_csv(run_dir / "occurrences.csv", occ_out, occ_fields)
+    write_json_atomic(run_dir / "card_occurrences.json", card_occ)
+    write_json_atomic(run_dir / "no_sku_ad_tiles.json", tiles)
+    card_occ_fields = [
+        "card_occurrence_no",
+        "page",
+        "position_on_page",
+        "occurrence_kind",
+        "scroll_pass",
+        "jd_product_id",
+        "title",
+        "title_source",
+        "result_region",
+        "normalized_url",
+        "normalize_status",
+        "ad_status",
+        "ad_marked",
+        "model_tag",
+        "model_match",
+        "match_reason",
+        *CARD_CSV_FIELDS,
+    ]
+    write_csv(run_dir / "card_occurrences.csv", card_occ, card_occ_fields)
     (run_dir / "report.html").write_text(
         render_report(coverage, candidates), encoding="utf-8"
     )
@@ -2475,6 +2654,81 @@ def run_offline_self_checks() -> int:
         failures.append(f"pending page must stay unconfirmed: {pres.get('page_load_coverage')}")
     if any(c and c[0] in {"click", "navigate", "reload"} for c in pb.calls):
         failures.append("pending recheck must not click/navigate/reload")
+
+    # ---- hidden Agent Window: pause + checkpoint, evidence kept, resume continues (synthetic) ----
+    _rk = bsk_rt.run_risk_detection_offline_checks()
+    failures.extend(_rk)
+    print(f"risk-page detection checks: {'OK' if not _rk else _rk}")
+    _pi = bsk_rt.run_page_integrity_offline_checks()
+    failures.extend(_pi)
+    print(f"page integrity checks: {'OK' if not _pi else _pi}")
+    _mf = bsk_rt.run_occurrence_merge_offline_checks()
+    failures.extend(_mf)
+    print(f"card-slot merge checks: {'OK' if not _mf else _mf}")
+    _vf = bsk_rt.run_visibility_offline_checks()
+    failures.extend(_vf)
+    print(f"visibility checks: {'OK' if not _vf else _vf}")
+    _root_saved = globals()["COLLECT_ROOT"]
+    import tempfile as _tf
+    with _tf.TemporaryDirectory() as _td:
+        globals()["COLLECT_ROOT"] = Path(_td)  # isolate: synthetic runs never land in collect_all_runs
+        try:
+            state = {"page2_hidden": True}
+
+            def vis_page(page_index: int, query: str) -> dict[str, Any]:
+                ids = [f"p{page_index}_{i}" for i in range(3)]
+                hidden = page_index == 2 and state["page2_hidden"]
+                cli = bsk_rt._VisScriptedBsk([bsk_rt._vis_snap(ids, 0, page=page_index),
+                                           bsk_rt._vis_snap(ids, 1000, vis="hidden" if hidden else "visible", page=page_index)])
+                if hidden:
+                    cli = bsk_rt._VisScriptedBsk([bsk_rt._vis_snap(ids[:1], 0, page=page_index),
+                                               bsk_rt._vis_snap(ids, 500, vis="hidden", page=page_index)])
+                return bsk_rt.collect_one_page_bsk(cli, "S", query=query, page_index=page_index,
+                                                   expected_page=page_index, log=lambda *_a, **_k: None)
+
+            def vis_next(from_page: int, pager: dict[str, Any]) -> dict[str, Any]:
+                return {"ok": True, "page_after": from_page + 1, "ids_changed": True}
+
+            rv = run_collect_all(query="visibility synthetic", max_pages=3, page_fn=vis_page, next_page_fn=vis_next,
+                                 allow_browser=False, backend=BACKEND_BSK)
+            rd = Path(rv["run_dir"])
+            ckv = read_json(rd / "checkpoint.json")
+            covv = read_json(rd / "coverage.json")
+            if covv["completeness"]["stop_reason"] != bsk_rt.TAB_HIDDEN or ckv.get("next_page_to_collect") != 2 \
+                    or ckv.get("pages_completed") != [1]:
+                failures.append(f"hidden page 2 must pause at page 2: stop={covv['completeness']['stop_reason']} ck={ckv.get('pages_completed')}/{ckv.get('next_page_to_collect')}")
+            if [p["page"] for p in covv["pages"]] != [1] or covv["completeness"]["integrity"] == "COMPLETE":
+                failures.append(f"hidden page must not be counted: pages={[p['page'] for p in covv['pages']]}")
+            p2 = read_json(rd / "pages" / "page_002.json")
+            if not p2.get("not_counted_success") or len(p2.get("rows") or []) != 1:
+                failures.append("hidden page evidence must be kept, marked not counted")
+            if len(read_json(rd / "card_occurrences.json")) != 3:
+                failures.append("only counted page card occurrences in run-level evidence")
+            # JD-returned cross-page repeats: kept as real results, flagged as coverage risk only
+            def ov_page(page_index: int, query: str) -> dict[str, Any]:
+                ids = ["a", "b", "c", "d"] if page_index == 1 else ["a", "b", "e", "f"]
+                cli = bsk_rt._VisScriptedBsk([bsk_rt._vis_snap(ids, 0, page=page_index), bsk_rt._vis_snap(ids, 1000, page=page_index)])
+                return bsk_rt.collect_one_page_bsk(cli, "S", query=query, page_index=page_index,
+                                                   expected_page=page_index, log=lambda *_a, **_k: None)
+
+            ro = run_collect_all(query="overlap synthetic", max_pages=2, page_fn=ov_page, next_page_fn=vis_next,
+                                 allow_browser=False, backend=BACKEND_BSK)
+            pso = read_json(Path(ro["run_dir"]) / "pages_summary.json")
+            p2s = next(p for p in pso if p["page"] == 2)
+            occ_o = read_json(Path(ro["run_dir"]) / "card_occurrences.json")
+            if p2s.get("overlap_risk") != "HIGH_CROSS_PAGE_OVERLAP" or p2s.get("cross_page_overlap_ratio") != 0.5 \
+                    or p2s.get("page_load_coverage") != "CONFIRMED" or sum(1 for o in occ_o if o["page"] == 2) != 4:
+                failures.append(f"cross-page repeats must be kept + flagged as risk, page still confirmed: {p2s}")
+
+            state["page2_hidden"] = False
+            rr = run_collect_all(query="visibility synthetic", max_pages=3, page_fn=vis_page, next_page_fn=vis_next,
+                                 allow_browser=False, backend=BACKEND_BSK, resume_run_id=rd.name)
+            covr = read_json(rd / "coverage.json")
+            occ_pages = sorted({o["page"] for o in read_json(rd / "card_occurrences.json")})
+            if [p["page"] for p in covr["pages"]][:2] != [1, 2] or occ_pages[:2] != [1, 2] or not rr["checkpoint"].get("resume_segments"):
+                failures.append(f"resume after visible must continue from page 2 and keep page 1: {[p['page'] for p in covr['pages']]} {occ_pages}")
+        finally:
+            globals()["COLLECT_ROOT"] = _root_saved
 
     print("=== P5-F offline self-check ===")
     if failures:

@@ -1,0 +1,10 @@
+{
+  "name": "PriceRadar runtime",
+  "version": "4.0.0",
+  "platform": "windows",
+  "python": "3.12–3.14 (64-bit)",
+  "entry": "scripts/p10_skill_entry.py",
+  "band_rule": "max(0, red_line - 20) <= card_price < red_line",
+  "source_commit": "437f7be",
+  "source_scripts_uncommitted_changes": true
+}
