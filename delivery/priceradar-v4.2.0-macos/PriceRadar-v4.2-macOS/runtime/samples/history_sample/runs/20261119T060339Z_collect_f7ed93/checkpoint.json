@@ -1,0 +1,30 @@
+{
+  "run_id": "20261119T060339Z_collect_f7ed93",
+  "mode": "COLLECT_ALL_LINKS",
+  "rules_version": "p5f-collect-all-v3-title",
+  "backend": "bsk",
+  "query": "E706A",
+  "expected_model": null,
+  "max_pages": 60,
+  "search_timeout_seconds": 1800,
+  "status": "PAUSED",
+  "pages_completed": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "next_page_to_collect": 5,
+  "stop_reason": "SEARCH_RESTRICTED",
+  "created_at_utc": "2026-11-19T06:03:39+00:00",
+  "updated_at_utc": "2026-11-19T07:24:09+00:00",
+  "resume_segments": [
+    {
+      "resumed_at_utc": "2026-11-19T07:23:26+00:00",
+      "from_page": 5
+    }
+  ],
+  "browser_instance": "redacted-sample",
+  "session_id": "redacted-sample",
+  "integrity": "PARTIAL"
+}

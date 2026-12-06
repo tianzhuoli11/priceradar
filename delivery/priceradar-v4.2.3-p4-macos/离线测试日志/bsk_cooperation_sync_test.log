@@ -1,0 +1,40 @@
+BrowserSkill 未能打开京东搜索页，已停止（滚动 0 次、未采集）：BrowserSkill 协作同步失败或超时，未取得任务标签页控制权；cooperate wait/sync 2 轮后仍未取得控制权。证据：C:\Users\tianz\AppData\Local\Temp\tmp92bvel_c\p5f_runs\20261205T074344Z_collect_0d5feb\bsk_control_failure.json
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmp92bvel_c\p5f_runs\20261205T074344Z_collect_0d5feb
+integrity=PARTIAL stop=BSK_COOPERATION_SYNC_FAILED
+unique=0 pages=[]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 0}
+report=C:\Users\tianz\AppData\Local\Temp\tmp92bvel_c\p5f_runs\20261205T074344Z_collect_0d5feb\report.html
+PASS 01 正常 session 导航成功
+PASS 01b 建立 session 后先只读核对任务标签页
+PASS 02 首次导航 cooperation_sync_required 被识别
+PASS 03 wait + sync 成功后重新取得控制权
+PASS 05 同步成功但仍需导航：只导航一次且携带本次 context/observation
+PASS 03b cooperate wait 有界（--timeout-ms ≤ 25000）
+PASS 03c 同步策略与其余采集调用一致（strict），不使用 --unverified
+PASS 04 同步后目标页已加载，不重复导航
+PASS 04b 已被京东重定向（验证页）：不重复导航，交给风控检测
+PASS 06 同步持续被拒：有界停止（2 轮 wait+sync）
+PASS 06b wait 超时：停止，不同步、不导航
+PASS 06c sync 无 context_id：不执行动作
+PASS 06d 页面加载失败与同步失败区分
+PASS 07 用户仍在操作：停止，不 sync、不抢控制权
+PASS 07b 用户停止任务（user_aborted）：停止且不等待恢复
+PASS 07c 标签页被移出窗口（user_moved_tab）：停止
+PASS 07d 用户把任务页打开到别的网站：不覆盖
+PASS 07e 无人工活动的浏览器起始页：同步后导航一次
+PASS 07f 首次导航即 user_aborted：不 wait/sync，直接停止
+PASS 08 导航超时、结果不确定：不重放导航
+PASS 08b effect_state=unknown 且页面仍空白：不重放
+PASS 08c 同步后的导航也结果不确定：停止，总共只 2 次导航
+PASS 08d 浏览器报告页面加载错误：页面加载失败，不当作空结果
+PASS 02b 真实拒绝 JSON 字段完整保留
+PASS 09 导航明确失败后滚动次数为 0（未进入商品采集循环）
+PASS 09b 失败后不再读取/采集页面（只有协作同步、停止会话与停止后核对）
+PASS 09c p5f 结果：PARTIAL/PAUSED，停止原因为 BrowserSkill 同步失败，不是空结果/末页
+PASS 09d 保存完整原始错误、session 与恢复过程证据
+PASS 10 p5p：BrowserSkill 控制失败 → 批次停止，第二个 SKU 不运行
+PASS 10b p5p：不误报卡位膨胀/提取率/京东访问限制
+PASS 10c WorkBuddy 阶段文字：BrowserSkill 控制权，不是京东限制
+PASS 10d 看板显示 BrowserSkill 暂停说明（深色模板不变）
+PASS 10e 0 张卡片的非 BSK 运行：如实停止，不报卡位/提取率
+BSK_COOP_SYNC_TEST 33/33

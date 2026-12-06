@@ -1,0 +1,267 @@
+{
+  "run_id": "20261119T060339Z_collect_f7ed93",
+  "rules_version": "p5f-collect-all-v3-title",
+  "mode": "COLLECT_ALL_LINKS",
+  "backend": "bsk",
+  "browser_instance": "redacted-sample",
+  "query": "E706A",
+  "expected_model": null,
+  "max_pages_safety": 60,
+  "search_timeout_seconds": 1800,
+  "started_at_utc": "2026-11-19T07:23:26+00:00",
+  "ended_at_utc": "2026-11-19T07:24:09+00:00",
+  "pages_visited": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "pages": [
+    {
+      "page": 1,
+      "raw_observed": 60,
+      "new_global": 60,
+      "duplicate_global": 0,
+      "load_status": "PAGE_LOAD_STABLE",
+      "page_load_coverage": "CONFIRMED",
+      "stop_reason_detail": "bottom_idle_with_pager",
+      "titles_with_text": 60,
+      "title_ratio": 1.0,
+      "page_hint": 1,
+      "id_fingerprint": "ecb13af34b6647d6",
+      "pager_text": "上一页 1 2 3 4 5 6 7 下一页 共7页 到第 页",
+      "next_control_status": "FOUND",
+      "total_pages_hint": 7,
+      "scroll_effect": {
+        "first_scroll_y": 0.0,
+        "max_scroll_y": 5718.88916015625,
+        "last_scroll_y": 5718.88916015625,
+        "scroll_max": 5714.0,
+        "reached_bottom": true,
+        "effective": true
+      },
+      "scroll_error_count": 0,
+      "hidden_cards_skipped": 0,
+      "visible_candidates": 60,
+      "cross_page_overlap_ratio": 0.0,
+      "overlap_risk": null,
+      "page_integrity": {
+        "final_grid_ids": 60,
+        "max_grid_ids": 60,
+        "grid_rerendered_during_scroll": true,
+        "transient_count": 0,
+        "transient_ids": [],
+        "rule": "id seen on this page but absent from the final rendered grid → transient (not counted)"
+      },
+      "animation_pending_final": 0,
+      "hidden_reasons_final": {},
+      "document_visibility_final": "visible",
+      "pending_rechecks": [],
+      "collected_at_utc": "2026-11-19T06:04:01+00:00"
+    },
+    {
+      "page": 2,
+      "raw_observed": 60,
+      "new_global": 60,
+      "duplicate_global": 0,
+      "load_status": "PAGE_LOAD_STABLE",
+      "page_load_coverage": "CONFIRMED",
+      "stop_reason_detail": "bottom_idle_with_pager",
+      "titles_with_text": 60,
+      "title_ratio": 1.0,
+      "page_hint": 2,
+      "id_fingerprint": "ac2a780fbe3cadfb",
+      "pager_text": "上一页 1 2 3 4 5 6 7 下一页 共7页 到第 页",
+      "next_control_status": "FOUND",
+      "total_pages_hint": 7,
+      "scroll_effect": {
+        "first_scroll_y": 0.0,
+        "max_scroll_y": 5718.88916015625,
+        "last_scroll_y": 5718.88916015625,
+        "scroll_max": 5714.0,
+        "reached_bottom": true,
+        "effective": true
+      },
+      "scroll_error_count": 0,
+      "hidden_cards_skipped": 0,
+      "visible_candidates": 60,
+      "cross_page_overlap_ratio": 0.0,
+      "overlap_risk": null,
+      "page_integrity": {
+        "final_grid_ids": 60,
+        "max_grid_ids": 60,
+        "grid_rerendered_during_scroll": true,
+        "transient_count": 0,
+        "transient_ids": [],
+        "rule": "id seen on this page but absent from the final rendered grid → transient (not counted)"
+      },
+      "animation_pending_final": 0,
+      "hidden_reasons_final": {},
+      "document_visibility_final": "visible",
+      "pending_rechecks": [],
+      "collected_at_utc": "2026-11-19T06:04:19+00:00"
+    },
+    {
+      "page": 3,
+      "raw_observed": 60,
+      "new_global": 60,
+      "duplicate_global": 0,
+      "load_status": "PAGE_LOAD_STABLE",
+      "page_load_coverage": "CONFIRMED",
+      "stop_reason_detail": "bottom_idle_with_pager",
+      "titles_with_text": 60,
+      "title_ratio": 1.0,
+      "page_hint": 3,
+      "id_fingerprint": "29392cd4e994f5b4",
+      "pager_text": "上一页 1 2 3 4 5 6 7 下一页 共7页 到第 页",
+      "next_control_status": "FOUND",
+      "total_pages_hint": 7,
+      "scroll_effect": {
+        "first_scroll_y": 0.0,
+        "max_scroll_y": 5718.88916015625,
+        "last_scroll_y": 5718.88916015625,
+        "scroll_max": 5714.0,
+        "reached_bottom": true,
+        "effective": true
+      },
+      "scroll_error_count": 0,
+      "hidden_cards_skipped": 0,
+      "visible_candidates": 60,
+      "cross_page_overlap_ratio": 0.0,
+      "overlap_risk": null,
+      "page_integrity": {
+        "final_grid_ids": 60,
+        "max_grid_ids": 60,
+        "grid_rerendered_during_scroll": true,
+        "transient_count": 0,
+        "transient_ids": [],
+        "rule": "id seen on this page but absent from the final rendered grid → transient (not counted)"
+      },
+      "animation_pending_final": 0,
+      "hidden_reasons_final": {},
+      "document_visibility_final": "visible",
+      "pending_rechecks": [],
+      "collected_at_utc": "2026-11-19T06:04:36+00:00"
+    },
+    {
+      "page": 4,
+      "raw_observed": 30,
+      "new_global": 30,
+      "duplicate_global": 0,
+      "load_status": "PAGE_LOAD_STABLE_SOFT",
+      "page_load_coverage": "UNCONFIRMED_NO_PAGER_EVIDENCE",
+      "stop_reason_detail": "bottom_idle_without_pager",
+      "titles_with_text": 30,
+      "title_ratio": 1.0,
+      "page_hint": null,
+      "id_fingerprint": "1255188a9f71cb26",
+      "pager_text": null,
+      "next_control_status": "NOT_FOUND",
+      "total_pages_hint": null,
+      "scroll_effect": {
+        "first_scroll_y": 0.0,
+        "max_scroll_y": 831.1111450195312,
+        "last_scroll_y": 0.0,
+        "scroll_max": 0.0,
+        "reached_bottom": true,
+        "effective": true
+      },
+      "scroll_error_count": 2,
+      "hidden_cards_skipped": null,
+      "visible_candidates": 30,
+      "cross_page_overlap_ratio": 0.0,
+      "overlap_risk": null,
+      "page_integrity": {
+        "final_grid_ids": 0,
+        "max_grid_ids": 30,
+        "grid_rerendered_during_scroll": false,
+        "transient_count": 0,
+        "transient_ids": [],
+        "rule": "id seen on this page but absent from the final rendered grid → transient (not counted)"
+      },
+      "animation_pending_final": 0,
+      "hidden_reasons_final": null,
+      "document_visibility_final": null,
+      "pending_rechecks": [],
+      "collected_at_utc": "2026-11-19T06:05:00+00:00"
+    }
+  ],
+  "unique_candidates": 210,
+  "occurrence_count": 210,
+  "model_tag_stats": {
+    "TITLE_MODEL_HIT": 0,
+    "TITLE_NEAR_MODEL": 0,
+    "TITLE_MODEL_UNKNOWN": 0,
+    "OTHER": 210
+  },
+  "model_match_stats": {
+    "精确命中": 0,
+    "明确近型号": 0,
+    "未知": 210
+  },
+  "pagination_complete": false,
+  "page_load_coverage": {
+    "pages_confirmed": [
+      1,
+      2,
+      3
+    ],
+    "pages_unconfirmed": [
+      4
+    ],
+    "all_confirmed": false,
+    "note": "CONFIRMED 需到底部+空闲+分页证据；仅无新增不足"
+  },
+  "title_coverage": {
+    "with_title": 210,
+    "total": 210,
+    "ratio": 1.0,
+    "note": "标题为空则保留 UNKNOWN，不用搜索词填标题"
+  },
+  "overall_integrity": "PARTIAL",
+  "completeness": {
+    "integrity": "PARTIAL",
+    "statement_zh": "本次关键词搜索结果页部分完成（覆盖未确认）",
+    "not_platform_wide": "不得写成京东全平台全部同款",
+    "continuous_pages": true,
+    "pagination_reached_end": false,
+    "page_loads_confirmed": false,
+    "next_control_status": "NOT_FOUND",
+    "end_page_evidence": [],
+    "weak_end_signals": [
+      "no_next_control"
+    ],
+    "incomplete_reasons": [
+      "restricted",
+      "page_failures",
+      "no_positive_end_evidence (only next control not found)"
+    ],
+    "page_failures": [
+      "resume_cannot_advance:SEARCH_RESTRICTED"
+    ],
+    "budget_hit": false,
+    "restricted": true,
+    "stop_reason": "SEARCH_RESTRICTED",
+    "pager_text_raw": null,
+    "total_pages_hint_raw": null,
+    "current_page_hint_raw": null,
+    "hint_note": "页数/商品总数文案只作参考，不编造链接或固定每页数量"
+  },
+  "missing_range_note": "未完成范围：自 page>=5 起可能缺失；stop=SEARCH_RESTRICTED; failures=['resume_cannot_advance:SEARCH_RESTRICTED']; reasons=['restricted', 'page_failures', 'no_positive_end_evidence (only next control not found)']",
+  "close_ok": true,
+  "statement_forbidden": "京东全平台全部同款",
+  "statement_ok": "本次关键词搜索结果部分遍历",
+  "title_is_clue_only": "标题型号匹配只是候选线索，不代表详情规格已核验",
+  "card_price_capture": {
+    "card_fields_version": "card-price-v1",
+    "card_occurrences": 210,
+    "unique_ids_in_card_occurrences": 210,
+    "price_ok": 210,
+    "price_status_counts": {
+      "OK": 210
+    },
+    "shop_ok": 210,
+    "no_sku_ad_tiles": 24,
+    "note": "卡片价格仅为搜索页展示价线索；card_occurrences 为空表示本次未采集卡片价格（旧版或 playwright 后端）"
+  }
+}

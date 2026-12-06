@@ -1,0 +1,15 @@
+PriceRadar v4.2.3-p4-macos offline suite — 2026-12-05T07:42:01Z
+zip sha256: 921817f1ac34da58f9559d43c085d02f6b9f7a1a61094eb78489c7659662ca12
+build machine: MINGW64_NT-10.0-26300 3.5.4-395fda67.x86_64; python 3.12.4
+package_acceptance: exit=0 PACKAGE_ACCEPTANCE 29/29
+mac_fileops_test (Windows): exit=0 MAC_FILEOPS_TEST 27/27
+segment_recovery_test: exit=0 SEGMENT_RECOVERY_TEST 36/36
+sku_exact_match_test: exit=0 SKU_EXACT_MATCH_TEST 29/29
+bsk_cooperation_sync_test: exit=0 BSK_COOP_SYNC_TEST 33/33
+bsk_observation_stale_test: exit=0 BSK_OBSERVATION_STALE_TEST 38/38
+bsk_promo_modal_test: exit=0 BSK_PROMO_MODAL_TEST 33/33
+p10_band_report --self-check: exit=0 0 ok-lines
+posix_wsl_test (WSL, root + nobody): POSIX_KERNEL_TEST 15/15 POSIX_KERNEL_TEST 15/15 
+install_sim_test: exit=0 INSTALL_SIM_TEST 13/13
+skill_flow_sim: exit=0 SKILL_FLOW_SIM 10/10
+done

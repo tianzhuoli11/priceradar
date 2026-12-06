@@ -1,0 +1,13 @@
+{
+  "name": "PriceRadar runtime",
+  "version": "4.2.3-p2",
+  "platform": "windows",
+  "build": "test",
+  "python": "3.12–3.14 (64-bit)",
+  "entry": "scripts/p10_skill_entry.py",
+  "band_rule": "max(0, red_line - 20) <= card_price < red_line",
+  "source_commit": "c8e2fd6",
+  "source_scripts_uncommitted_changes": true,
+  "base_version": "4.2.3",
+  "patch": "p1: BrowserSkill 0.6.0 strict observation refreshed once after async page changes (BSK_OBSERVATION_STALE), verified session stop / close_ok | p2: bounded wait (3 s + at most 5 s, 2 rounds) for an ordinary self-closing JD promo popup confirmed from BSK layers + promo text (PROMO_MODAL_TIMEOUT); verification-like layers go to the JD restriction pause"
+}

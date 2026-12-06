@@ -1,0 +1,27 @@
+{
+  "from": "4.2.3-p1",
+  "to": "4.2.3-p2",
+  "platform": "windows",
+  "base": {
+    "scripts/p5_bsk_runtime.py": "a939f21ef4413e8ce7fdb15b9870dfa16a63ededed348f012a16ef9ce78b1053",
+    "scripts/p5f_collect_all_links.py": "e0cef579fcd02ef71dc87947d7e028fd851bb034894d75d8024990c0f8b4dec1",
+    "scripts/p10_band_report.py": "de90500d06e5ff63e3411e10a0f1b22fd2b8134dc50669e925c41fa9102d7e69",
+    "VERSION": "58be2c92b5d5feab30f2d94ee9f9e5e6e03e64537c6ee583f84fe12a9c872402",
+    "PRICERADAR_RUNTIME.json": "55411e0487dbe9dfeef3b695f2d663d9fb2f1a161fa5a0404cf245edfa7727f0",
+    "MANIFEST.json": "5ecab068cdd1a25ffeefd20ad86f5cb844c983dae4ce81368003bca0184e650f"
+  },
+  "files": {
+    "scripts/p5_bsk_runtime.py": "f7d53c6ed5c792856c481cf71b7e8c42547cd3291ec26d0a27a66cb1ebb59127",
+    "scripts/p5f_collect_all_links.py": "8cd57678c5b264f7a066cb3c2789c0be9ef6249718a42cc193ecbb1aee58f74c",
+    "scripts/p10_band_report.py": "c506b62a7c257863c6c643d4b0c4aa2c7651002c1bba002a2c07385a4a5fdc85",
+    "scripts/fixtures/bsk_promo_modal_test.py": "e5b08f28e06d14fe0f699b8d048fdd821306b7f32a1ae3b6461935264008d0c3",
+    "scripts/fixtures/real_bsk060_promo_modal_page3_20261203.json": "883145107331cdfa484fb1d89eee68a5ea819958883c70f79886bf67ac1d0d36",
+    "VERSION": "81c1ca9fee6f25ad8639a4560f3ea609493fc9aeef686fdddcca2f4d2a964d4b",
+    "PRICERADAR_RUNTIME.json": "63b1b3a136623df4f8ded19e5c0371c94b535ba155d954cf425c0dab937e83af",
+    "MANIFEST.json": "494edcf51150165e347d26d6cbbc5a4bf2d5fc5de3d79efba220181434993670"
+  },
+  "new_files": [
+    "scripts/fixtures/bsk_promo_modal_test.py",
+    "scripts/fixtures/real_bsk060_promo_modal_page3_20261203.json"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "from": "4.2.0",
+  "to": "4.2.1",
+  "base": {
+    "PRICERADAR_RUNTIME.json": "cf142aa20d728d9079a5c0cc8a05f83589b717066a23c628d33412d0bd4fa767",
+    "samples/示例-商品红线监控.xlsx": "9821cc2bb7dfdac28f3f37e691100f5430d97c079de72ba64600699ddcaa3d81",
+    "samples/离线示例报告/batch_report.xlsx": "a9bce217fb9186df0d30817c41b3cc0ecbdf1da0c2c34c986c9d2ac10a2c3491",
+    "scripts/p10_skill_entry.py": "acff2dd92b946a26ae58070fec750c62bab2adeef7db9c4329008f0699ee91b7",
+    "scripts/p5p_fast_price_batch.py": "e7f85c8fb25e20ab1c37075d56f5fb2b8bf1a59443c3e256a0ef03259f9fae0e",
+    "VERSION": "8fb33dadbe981cf5847df269c10c2a3fe107f2b269d5ccb6db37d1f61ffc3bba",
+    "MANIFEST.json": "4ee64375a715000fcb8c82b095b41947258a35e23783b9bccb959402153f3564"
+  },
+  "files": {
+    "PRICERADAR_RUNTIME.json": "73abe7bc2c6dcd3c603f41f4964f7978802a77384fab193b1e45a8090d8d86a4",
+    "samples/示例-商品红线监控.xlsx": "37bf3f7609e80edad281bdeba2ac6418501a5555a0d3c7981b90f4a9dc307265",
+    "samples/离线示例报告/batch_report.xlsx": "b9fc1cdf5667ed3aee4c5153dfa3ea4fa0a2d0b360bb9922d596fb3435b309f3",
+    "scripts/p10_skill_entry.py": "0aa8f1def9d73c43e496c875709b10a3df4e2880c4b4f9c16a2c5f9b7fc989da",
+    "scripts/p5p_fast_price_batch.py": "474b4e1680033f7ffec873df148ac79901e7a3e848dfd343871ae64795faf9b8",
+    "VERSION": "e5d77a995a7d89c4b24498cb8947c3b40e53f4d2c0ba2380796cdb059d237848",
+    "MANIFEST.json": "4ff744ca619ce26d5386d2a6a173421380c5820eefb9f4bb0fc50cddfc7eea2a"
+  }
+}

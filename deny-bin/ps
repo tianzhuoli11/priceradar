@@ -1,0 +1,3 @@
+#!/bin/sh
+echo DENIED >> /mnt/c/Users/tianz/Desktop/love/jasmineskill/priceradar/ps_calls.log
+exit 1

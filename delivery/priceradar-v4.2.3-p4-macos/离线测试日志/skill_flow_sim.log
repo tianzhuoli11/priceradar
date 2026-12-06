@@ -1,0 +1,11 @@
+PASS S0 SKILL.md 调用行：读 runtime_home.txt / data_home.txt，导出 PRICERADAR_DATA_DIR，python -B
+PASS S1 PR version：4.2.3-p4，分段 4 页 / 330 秒 / 硬上限 480 秒，每 SKU 60 页，每批 5 个
+PASS S2 PR diagnose：数据文件夹内真实文件操作自检 ALL_OK（目录幂等、原子覆盖写、独占锁、跨进程锁）
+PASS S3 PR plan（自带示例表）：建立任务 20261205T074437Z_2f438351，不访问京东
+PASS S4 任务写在数据文件夹（WorkBuddy 工作空间）内，而不是程序文件夹
+PASS S5 程序文件夹里没有任务目录（WorkBuddy 只读程序，不在工作空间外写断点）
+PASS S6 PR status --job：返回任务状态（不采集）
+PASS S7 PR report（未采集任何 SKU）：深色看板生成，SKU 状态标为「未采集」（不会把 0 候选说成没有破价）
+PASS S8 结果里带文件写入方式（file_io.write_mode=atomic）
+PASS S9 PR selftest --only sku_exact_match_test：在数据文件夹 _selftest 隔离目录中运行自带回归，通过
+SKILL_FLOW_SIM 10/10

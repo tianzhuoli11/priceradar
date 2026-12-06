@@ -1,0 +1,30 @@
+PASS A1 SHA256SUMS.txt：4 个文件哈希全部一致，含两个 zip
+PASS A2 交付清单.json：绝对路径、大小、SHA256 与磁盘一致
+PASS B1 完整安装包：106 个条目全部在顶层文件夹 PriceRadar-v4.2.3-p4-macOS-AppleSilicon/ 下
+PASS B2 Unix 权限：.command / .sh 为 755（可双击运行），其余文件 644，文件夹 755
+PASS B3 顶层：9 个双击文件 + 安装说明 + 卸载与数据说明
+PASS B4 每个双击文件只调用 runtime/tools 中对应脚本（/bin/bash，无其他操作）
+PASS B5 关键文件齐全（入口、文件操作模块、安装 / 检查脚本、自带回归、示例表、示例报告、技能包）
+PASS C1 没有 Windows 文件（.ps1 / .bat / .cmd / .exe / .dll / .pyd / .lnk …）
+PASS C2 依赖离线文件只有 Apple 芯片可用的版本：8 个，平台 ['any', 'macosx_11_0_arm64', 'macosx_11_0_universal2']
+PASS C3 72 个文本文件：UTF-8、LF 换行（CSV 按标准为 CRLF 行）
+PASS C4 没有硬编码的 Windows 路径（盘符、\Users\、AppData、%USERPROFILE%、.venv\Scripts、python.exe）
+PASS C5 隐私：不含打包机用户名 / 家目录 / 邮箱 / 开发目录 / 真实浏览器实例号
+PASS C6（说明）共享代码中保留的 Windows 分支只在 os.name == "nt" 时执行，Mac 上不会运行：mac_fileops_test.py, p10_skill_entry.py, p5_bsk_runtime.py, p5f_collect_all_links.py, p5g_bsk_search_page2_probe.py, priceradar_fsio.py, priceradar_tools.py
+PASS D1 runtime/MANIFEST.json：61 个文件 + 8 个依赖哈希一致，没有清单外文件
+PASS D2 运行时状态标记：BUILD_COMPLETE=true，MAC_INSTALL / MAC_WORKBUDDY / MAC_JD_VERIFIED=false（不虚报实机结果）
+PASS D3 采集限制与 Windows p4 相同：分段 4 页 / 330 秒 / 硬上限 480 秒，每 SKU 60 页，每批 5 个，20 元区间规则
+PASS D4 VERSION 文件 = 4.2.3-p4
+PASS E1 技能包与安装包内的副本逐字节相同
+PASS E2 技能包内容：SKILL.md + references/setup.md + references/results.md（与已成功导入的历次技能包相同的根目录结构）
+PASS E3 SKILL.md 头信息：name: priceradar，version: 4.2.3-p4，有 description
+PASS E4 技能包没有 PowerShell / Windows 路径
+PASS E5 技能调用行：macOS 路径（~/Library/Application Support/PriceRadar），导出数据文件夹，.venv/bin/python -B
+PASS E6 技能覆盖 6 句用户说法（按这个 Excel… / 查这五个 SKU / 继续上次巡检 / 查到哪一步 / 打开报告 / 重新生成报告）
+PASS E7 技能处理分段续采、已知深页限制、文件被拦截、数据文件夹、状态标签
+PASS F1 12 个 shell 文件 bash -n 语法检查通过
+PASS F2 23 个 Python 文件可编译（Python 3.12.4）
+PASS F3 文件操作模块：二进制写入（O_BINARY 兼容）、O_EXCL 临时文件、fsync、os.replace、日志兼容写法
+PASS F4 示例报告一致：HTML 破价候选 1 = CSV 1 行 = Excel「区间候选」1 行 = 证据中展示的 1 条（展示 = 在 20 元区间 且 精确匹配可比价）
+PASS F5 示例报告是 v4.2 深色看板：3 个统计数字（本次查询 SKU / 查询商品链接 / 破价候选），SKU 分组可折叠
+PACKAGE_ACCEPTANCE 29/29

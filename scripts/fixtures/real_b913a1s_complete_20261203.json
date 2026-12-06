@@ -1,0 +1,6082 @@
+{
+"_source": {
+"job_id": "20261202T135421Z_ff8bc81a",
+"run_id": "20261203T103438Z_collect_110588",
+"status": "COMPLETE 7/7 pages",
+"card_occurrences_sha256": "70c402f594df7d6515c3ffdcada491f71f6036203aaa86e9710d82621d232106",
+"batch_candidates_sku_sha256": "47ff9f114ed37f3f4f9297a68a083e7c84ec0500ea4b8f21bab700bc7c4eefac",
+"targets_snapshot_sha256": "8ebaf2a09807e61e9aa269995eb43b09270fea89c9eeedd1dc454217754db67e",
+"old_report_csv_sha256": "7c97469cb932f129e3033fcc3f8f813884a72edd91f1009d67b004e9abee6f98",
+"note": "products = p5n.load_p5f_run + p5n.screen of the run (one entry per JD id, all its card titles); candidates = batch_candidates_sku.json verbatim; old_dashboard = the delivered report's batch_candidates.csv"
+},
+"target": {
+"source_row": 10,
+"sku_cell": "B913A1S",
+"red_line_raw": "89",
+"packaging": {
+"category": "HT",
+"name": "清风1层200张/包*20擦手纸B913A1S",
+"layers": "1",
+"spec": "200张/包",
+"mid": "-",
+"box": "20",
+"unit": "箱"
+},
+"decision": "FAST_ELIGIBLE",
+"decision_zh": "可用于高速模式",
+"business_sku": "B913A1S",
+"expected_model": "B913A1S",
+"red_line": "89.00",
+"red_line_source": "本次上传表格「AFH监控SKU」第10行（26年新管控价 89.00；sha256 ff8bc81a0e13…）",
+"expected_brand": null,
+"expected_brand_source": null,
+"search_query": "B913A1S",
+"search_query_source": "型号本身",
+"in_strict_batch": false,
+"packaging_text": "清风1层200张/包*20擦手纸B913A1S｜1层｜200张/包｜中包/提 -｜箱规 20箱"
+},
+"products": [
+{
+"data_sku": "10180653495939",
+"all_titles": [
+"清风B913A1S擦手纸200抽20包商用整箱酒店卫生间厕所专用檫手纸巾一次 【B913A1S】225*198mm商用优选 整箱20包",
+"清风B913A1S擦手纸200抽*20包"
+],
+"screen_min": "89",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10180653495938",
+"all_titles": [
+"清风B913A1S擦手纸200抽*10包"
+],
+"screen_min": "46.99",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10238556825203",
+"all_titles": [
+"洗手间抹手纸整箱单层200抽*20包"
+],
+"screen_min": "89",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "100117733914",
+"all_titles": [
+"清风商用擦手纸200抽*20包"
+],
+"screen_min": "113.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10077793081702",
+"all_titles": [
+"清风擦手纸B913A1S 单层200张"
+],
+"screen_min": "7.9",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10100139524459",
+"all_titles": [
+"商用擦手纸三折抹手1层200抽*1包"
+],
+"screen_min": "6.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10216829195926",
+"all_titles": [
+"清风 擦手纸商用卫生纸酒店商场洗手间用抽纸物业办公用纸 单层200张/20包 B913A1S"
+],
+"screen_min": "104",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10099650975331",
+"all_titles": [
+"商场酒店卫生间商用吸油抽纸巾"
+],
+"screen_min": "89",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10239236524763",
+"all_titles": [
+"清风B913A1S擦手纸商用整箱家用厕所厨房檫手纸洗手间抽纸巾200抽 200抽/包 整箱4000抽 【开票】 20包"
+],
+"screen_min": "198.7",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10217748642198",
+"all_titles": [
+"清风卫生纸200抽整箱20包商务专用檫卫生纸巾B913A1S酒店一次性抹 10包"
+],
+"screen_min": "79.98",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10164793699233",
+"all_titles": [
+"擦手纸200抽一次性厨房商用20包"
+],
+"screen_min": "89",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10172238537815",
+"all_titles": [
+"清风擦手纸洗手间抹手纸吸水20包"
+],
+"screen_min": "88",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10099650975329",
+"all_titles": [
+"卫生间商用厨房吸油抽纸巾1层"
+],
+"screen_min": "23.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10235586052291",
+"all_titles": [
+"韵清风B913A1S擦手纸吸水纸200抽20包商用公用商务纸巾经济 默认"
+],
+"screen_min": "126.2",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10239445347489",
+"all_titles": [
+"清风B913A1S擦手纸商用3折200抽洗手间抹手纸吸油吸水20包/箱 20包清风擦手纸B913A1S"
+],
+"screen_min": "99.9",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10099650975328",
+"all_titles": [
+"商场商用吸水纸厨房吸油1层"
+],
+"screen_min": "7.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10100139524461",
+"all_titles": [
+"懒人抹布家用三折1层200抽*6包"
+],
+"screen_min": "31.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10230272663622",
+"all_titles": [
+"清风B913A1S擦手纸商用整箱200抽厕所卫生间家用一次性檫手纸巾抽 35"
+],
+"screen_min": "77.1",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10237766166381",
+"all_titles": [
+"清风擦手纸商用家用抽取式抹手纸 B913A1S 200张1包体验装【每日推荐】"
+],
+"screen_min": "25.95",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10230246885311",
+"all_titles": [
+"清风擦手纸商用家用抽取式抹手纸 B913A1S 1层200张*20包整箱装"
+],
+"screen_min": "99",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10237764150705",
+"all_titles": [
+"清风B913A1S擦手纸商用3折200抽清洁吸油吸水整箱20包日用抽纸批发 1层 200抽*20包"
+],
+"screen_min": "89",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10237582537979",
+"all_titles": [
+"韵清风清风B913A1S擦手纸吸水纸200抽20包商用公用商务纸巾 默认"
+],
+"screen_min": "133.2",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10231555934469",
+"all_titles": [
+"B913A1S卫生纸吸水纸200抽20包商用公用商务纸巾经济型干卫生纸 72"
+],
+"screen_min": "133.2",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10230993428564",
+"all_titles": [
+"清风擦手纸B913A1S商用整箱酒店卫生间专用一次性家用厕所擦手巾"
+],
+"screen_min": "94.5",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10214447119586",
+"all_titles": [
+"清风擦手纸家用干手纸20包"
+],
+"screen_min": "138",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10237980454439",
+"all_titles": [
+"韵清风定制清风B913A1S擦手纸吸水纸200抽20包商用公用商务 默认"
+],
+"screen_min": "142.4",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10099650975330",
+"all_titles": [
+"商场酒店商用吸水纸厨房卫生1层"
+],
+"screen_min": "35.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10233167558828",
+"all_titles": [
+"家用洗手间吸油擦手纸5包"
+],
+"screen_min": "29.3",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10236429961091",
+"all_titles": [
+"韵清风定制清风B913A1S擦手纸吸水纸200抽20包商用公用商务 默认"
+],
+"screen_min": "133.2",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10099780061199",
+"all_titles": [
+"洗手间抹手纸短款经济型"
+],
+"screen_min": "95",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10235874924656",
+"all_titles": [
+"韵清风清风B913A1S擦手纸吸水纸200抽20包商用公用商务纸巾 默认"
+],
+"screen_min": "133.2",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10236158493187",
+"all_titles": [
+"清风擦手纸200抽20包"
+],
+"screen_min": "130.17",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10235695304934",
+"all_titles": [
+"韵清风清风B913A1S擦手纸吸水纸200抽20包商用公用商务纸巾 默认"
+],
+"screen_min": "133.2",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10225413242778",
+"all_titles": [
+"清风B913A1S擦手纸吸水纸200抽20包商用公用商务纸巾"
+],
+"screen_min": "133.2",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10164993979028",
+"all_titles": [
+"清风B913A1S擦手纸200抽加厚20包"
+],
+"screen_min": "89",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10233628450581",
+"all_titles": [
+"清风擦手纸B913A1S商用整箱酒店卫生间专用一次性家用厕所擦手巾"
+],
+"screen_min": "94.5",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10231521640379",
+"all_titles": [
+"B913A1S卫生纸吸水纸200抽20包商用公用商务纸巾经济型干卫生纸 36"
+],
+"screen_min": "133.2",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10236411111316",
+"all_titles": [
+"韵清风定制清风擦手纸B913A1S商用整箱酒店卫生间厕所专用檫手纸 默认"
+],
+"screen_min": "159.6",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10175300508589",
+"all_titles": [
+"吸水吸油纸厨房卫生间商用20包"
+],
+"screen_min": "89",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10161336045907",
+"all_titles": [
+"清风擦手纸200张*20包"
+],
+"screen_min": "89",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10235787434040",
+"all_titles": [
+"韵清风清风B913A1S擦手纸吸水纸200抽20包商用公用商务纸巾 默认"
+],
+"screen_min": "133.2",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10095329913125",
+"all_titles": [
+"清风清风B913A1S擦手纸商用3折200抽洗手间抹手纸吸油吸水整箱20包/箱"
+],
+"screen_min": "99",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10231380188949",
+"all_titles": [
+"B913A1S卫生纸吸水纸200抽20包商用公用商务纸巾经济型干卫生纸 18"
+],
+"screen_min": "133.2",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10233628077699",
+"all_titles": [
+"清风擦手纸B913A1S商用整箱酒店卫生间专用一次性家用厕所擦手巾"
+],
+"screen_min": "94.5",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10235407512568",
+"all_titles": [
+"韵清风清风B913A1S擦手纸吸水纸200抽20包商用公用商务纸巾 默认"
+],
+"screen_min": "133.2",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10237217732540",
+"all_titles": [
+"韵清风擦手纸200抽20包"
+],
+"screen_min": "133.2",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10235731171155",
+"all_titles": [
+"韵清风清风B913A1S擦手纸吸水纸200抽20包商用公用商务纸巾 默认"
+],
+"screen_min": "143.13",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10237093693970",
+"all_titles": [
+"韵清风清风擦手纸B913A1S商用整箱酒店卫生间厕所专用檫手纸巾一 默认"
+],
+"screen_min": "159.6",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10235679587687",
+"all_titles": [
+"韵清风清风B913A1S擦手纸吸水纸200抽20包商用公用商务纸巾 默认"
+],
+"screen_min": "130.17",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10237779196492",
+"all_titles": [
+"韵清风清风B913A1S擦手纸吸水纸200抽20包商用公用商务纸巾 默认"
+],
+"screen_min": "133.2",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10236115540877",
+"all_titles": [
+"韵清风清风B913A1S擦手纸吸水纸200抽20包商用公用商务纸巾 默认"
+],
+"screen_min": "133.2",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10237774137556",
+"all_titles": [
+"清风B913A1S擦手纸商用3折200抽洗手间抹手纸批发吸油吸水 B913A1S擦手纸/箱 1层 1抽*20包"
+],
+"screen_min": "108.96",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10193879219360",
+"all_titles": [
+"清风B913A1S卫生纸商用200抽化妆室厕所厨房专用商务纸巾酒店加厚 10包"
+],
+"screen_min": "74.02",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10239358877216",
+"all_titles": [
+"清风B913A1S擦手纸吸水纸200抽20包商用公用商务纸巾经济型干手纸 B913A1S20020用公用商务纸巾经济型干手纸"
+],
+"screen_min": "126.16",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10237774137555",
+"all_titles": [
+"清风B913A1S擦手纸商用3折200抽洗手间抹手纸批发吸油吸水 B913A1S擦手纸/件 1层 1抽*5包"
+],
+"screen_min": "34.06",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10100139524462",
+"all_titles": [
+"擦手纸一次性懒人家用三折抹手"
+],
+"screen_min": "89",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10193874723205",
+"all_titles": [
+"清风B913A1S擦手纸吸水纸200抽20包商用公用商务纸巾经济型干手纸 B913A1S20020用公用商务纸巾经济型干手纸"
+],
+"screen_min": "125.01",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10193879219361",
+"all_titles": [
+"清风B913A1S卫生纸商用200抽化妆室厕所厨房专用商务纸巾酒店加厚 20包整箱"
+],
+"screen_min": "145.62",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10237766166382",
+"all_titles": [
+"清风擦手纸商用家用抽取式抹手纸 B913A1S 1层200张*20包整箱装"
+],
+"screen_min": "120.86",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10231589154471",
+"all_titles": [
+"B913A1S卫生纸吸水纸200抽20包商用公用商务纸巾经济型干卫生纸 89"
+],
+"screen_min": "133.2",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10237343311968",
+"all_titles": [
+"韵清风清风擦手纸B913A1S商用整箱酒店卫生间厕所专用檫手纸巾一 默认"
+],
+"screen_min": "157.8",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10210461308126",
+"all_titles": [
+"清风擦手纸水纸200抽20商用公用商务纸巾B913A1S经济型干手纸 20020用公用商务纸巾B913A1S经济型干手纸"
+],
+"screen_min": "139.97",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10234823132692",
+"all_titles": [
+"B913A1S擦手纸吸水纸200抽20包商用公用商务纸巾经济 默认"
+],
+"screen_min": "139.2",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10231282710392",
+"all_titles": [
+"B913A1S卫生纸吸水纸200抽20包商用公用商务纸巾经济型干卫生纸 17"
+],
+"screen_min": "133.2",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10224930294611",
+"all_titles": [
+"清风擦手纸商用200抽20包酒店卫生间专用纸巾B913A1S"
+],
+"screen_min": "148.7",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10236213961893",
+"all_titles": [
+"韵清风清风B913A1S擦手纸吸水纸200抽20包商用公用商务纸巾 默认"
+],
+"screen_min": "151.3",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10231542357687",
+"all_titles": [
+"B913A1S卫生纸吸水纸200抽20包商用公用商务纸巾经济型干卫生纸 79"
+],
+"screen_min": "133.2",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10236766770753",
+"all_titles": [
+"定制清风擦手纸B913A1S商用整箱酒店卫生间厕所专用檫手纸 默认"
+],
+"screen_min": "159.6",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10233167558827",
+"all_titles": [
+"洗手间吸水清风擦手纸20包/箱"
+],
+"screen_min": "122.8",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10234558732552",
+"all_titles": [
+"擦手纸B913A1S商用整箱酒店卫生间厕所专用檫手纸巾一 默认"
+],
+"screen_min": "159.6",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10239359691443",
+"all_titles": [
+"清风B913A1S卫生纸商用200抽化妆室厕所厨房专用商务纸巾酒店加厚 20包整箱 1层 1张*1包"
+],
+"screen_min": "146.32",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10227296984536",
+"all_titles": [
+"清风B913A1S擦手纸吸水纸200抽20包商用公用商务纸巾"
+],
+"screen_min": "151.3",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10111450210538",
+"all_titles": [
+"清风酒店干水纸整箱200抽*20包"
+],
+"screen_min": "132",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10226594400984",
+"all_titles": [
+"清风擦手纸商用200抽20包酒店卫生间专用纸巾B913A1S"
+],
+"screen_min": "136.32",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10235911171061",
+"all_titles": [
+"韵清风清风B913A1S擦手纸吸水纸200抽20包商用公用商务纸巾 默认"
+],
+"screen_min": "133.2",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10235487182890",
+"all_titles": [
+"韵清风清风B913A1S擦手纸吸水纸200抽20包商用公用商务纸巾 默认"
+],
+"screen_min": "133.2",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10231282558256",
+"all_titles": [
+"B913A1S卫生纸吸水纸200抽20包商用公用商务纸巾经济型干卫生纸 45"
+],
+"screen_min": "133.2",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10235672581663",
+"all_titles": [
+"韵清风清风B913A1S擦手纸吸水纸200抽20包商用公用商务纸巾 默认"
+],
+"screen_min": "133.2",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10236681270872",
+"all_titles": [
+"定制清风擦手纸B913A1S商用整箱酒店卫生间厕所专用檫手纸 默认"
+],
+"screen_min": "159.6",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10230810504550",
+"all_titles": [
+"清风擦手纸商用200抽20包酒店卫生间专用纸巾B913A1S"
+],
+"screen_min": "136.32",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10211087698641",
+"all_titles": [
+"清风B913A1S擦手纸商用酒店卫生间专用檫手纸整箱批抹手插手200抽 风B913A1S225*198mm*200抽100原生木浆 20"
+],
+"screen_min": "165.24",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10230679582408",
+"all_titles": [
+"清风B913A1S擦手纸吸水纸200抽20包商用公用商务纸巾"
+],
+"screen_min": "135.2",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10209418390777",
+"all_titles": [
+"清风擦手纸吸水纸200抽20包商用公用商务纸巾B913A1S经济型干手纸 20020用公用商务纸巾B913A1S经济型干手纸"
+],
+"screen_min": "152.15",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10228265652742",
+"all_titles": [
+"清风擦手纸商用200抽20包酒店卫生间专用纸巾B913A1S"
+],
+"screen_min": "136.32",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10228565554433",
+"all_titles": [
+"清风擦手纸B913A1S商用整箱酒店卫生间厕所专用檫手纸巾一"
+],
+"screen_min": "155.8",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10231049101719",
+"all_titles": [
+"清风擦手纸商用200抽20包酒店卫生间专用纸巾B913A1S"
+],
+"screen_min": "136.32",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10219141092292",
+"all_titles": [
+"清风B913A1S擦手纸吸水纸200抽20包商用公用商务纸巾"
+],
+"screen_min": "147.3",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10230653306066",
+"all_titles": [
+"清风擦手纸商用200抽20包酒店卫生间专用纸巾B913A1S"
+],
+"screen_min": "136.32",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10193917181498",
+"all_titles": [
+"清风B913A1S擦手纸吸水纸200抽20包商用公用商务纸巾经济型干手纸 B913A1S20020用公用商务纸巾经济型干手纸"
+],
+"screen_min": "125.01",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10222481642119",
+"all_titles": [
+"清风擦手纸商用200抽20包酒店卫生间专用纸巾B913A1S"
+],
+"screen_min": "136.32",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10217185506676",
+"all_titles": [
+"清风擦手纸商用200抽20包酒店卫生间专用纸巾B913A1S"
+],
+"screen_min": "136.32",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10230419619282",
+"all_titles": [
+"清风擦手纸商用200抽20包酒店卫生间专用纸巾B913A1S"
+],
+"screen_min": "134.48",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10229440622803",
+"all_titles": [
+"清风B913A1S擦手纸吸水纸200抽20包商用公用商务纸巾"
+],
+"screen_min": "133.2",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10209141812149",
+"all_titles": [
+"清风B913A1S卫生纸商用整箱家用厕所厨房檫卫生纸洗手间抽取式卫生纸2 200抽包整箱4000抽开票 20包"
+],
+"screen_min": "177.55",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10225218433861",
+"all_titles": [
+"清风擦手纸商用200抽20包酒店卫生间专用纸巾B913A1S"
+],
+"screen_min": "154.7",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10223828182287",
+"all_titles": [
+"清风擦手纸商用200抽20包酒店卫生间专用纸巾B913A1S"
+],
+"screen_min": "136.32",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10224887592757",
+"all_titles": [
+"清风擦手纸商用200抽20包酒店卫生间专用纸巾B913A1S"
+],
+"screen_min": "136.32",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10231091230773",
+"all_titles": [
+"清风擦手纸商用200抽20包酒店卫生间专用纸巾B913A1S"
+],
+"screen_min": "136.32",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10231137852771",
+"all_titles": [
+"清风擦手纸B913A1S商用整箱酒店卫生间厕所专用檫手纸巾一"
+],
+"screen_min": "157.8",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10230891988412",
+"all_titles": [
+"清风擦手纸商用200抽20包酒店卫生间专用纸巾B913A1S"
+],
+"screen_min": "136.32",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10095349857111",
+"all_titles": [
+"清风B913A1S三折擦手纸抹手纸吸油吸水 单层200抽/包*20包整箱装"
+],
+"screen_min": "106",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10239762130321",
+"all_titles": [
+"清风B913A1S擦手纸巾酒店专用 2层 200抽*1包 一箱20包/（拍下就是一箱）"
+],
+"screen_min": "160",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10207897430306",
+"all_titles": [
+"B913A1S擦手纸吸水纸200抽20包商用公用商务纸巾经济型干手纸 B913A1S20020用公用商务纸巾经济型干手纸"
+],
+"screen_min": "151.3",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10236753107826",
+"all_titles": [
+"韵清风清风B913A1S擦手纸吸水纸200抽20包商用公用商务纸巾 默认"
+],
+"screen_min": "130.17",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10224829988277",
+"all_titles": [
+"清风擦手纸商用200抽20包酒店卫生间专用纸巾B913A1S"
+],
+"screen_min": "136.32",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10229233700830",
+"all_titles": [
+"清风擦手纸商用200抽20包酒店卫生间专用纸巾B913A1S"
+],
+"screen_min": "136.32",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10228490148613",
+"all_titles": [
+"清风擦手纸商用200抽20包酒店卫生间专用纸巾B913A1S"
+],
+"screen_min": "154.7",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10228475311305",
+"all_titles": [
+"清风擦手纸B913A1S商用整箱酒店卫生间厕所专用檫手纸巾一"
+],
+"screen_min": "180",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10239359691441",
+"all_titles": [
+"清风B913A1S卫生纸商用200抽化妆室厕所厨房专用商务纸巾酒店加厚 5包 1层 1张*1包"
+],
+"screen_min": "35",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10239359691442",
+"all_titles": [
+"清风B913A1S卫生纸商用200抽化妆室厕所厨房专用商务纸巾酒店加厚 10包 1层 1张*1包"
+],
+"screen_min": "74.32",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10219619034377",
+"all_titles": [
+"清风B913A1s擦手纸整箱200抽 20张*0包 225*198mm*200抽/ 1箱"
+],
+"screen_min": "147.57",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "100007410059",
+"all_titles": [
+"维达擦手纸单层200抽*20包L码 商用酒店洗手间商场 新旧随机VS2290"
+],
+"screen_min": "92",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10236749008420",
+"all_titles": [
+"【门店同款】36098 新款数显花洒X1系列26年新款数显氛围花洒 36098-A61/1B-1电镀银"
+],
+"screen_min": "1300",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10236349861189",
+"all_titles": [
+"老板9B1-i1/9B8-i1/9B600/9B601/9B237/9B233/9B051/9B391/9B325/9B511/9B515/9B312/9G311燃气灶 9B312 天燃气"
+],
+"screen_min": "2179",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "100271429960",
+"all_titles": [
+"林氏家居办公椅学习椅转椅电脑椅舒适家用升降老板靠背椅座椅BY009满额赠"
+],
+"screen_min": "472.6",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "854253",
+"all_titles": [
+"维达擦手纸1层200抽*20包 L码 商用纸巾酒店洗手间抽纸整箱VS2156"
+],
+"screen_min": "130",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10236349861191",
+"all_titles": [
+"老板9B1-i1/9B8-i1/9B600/9B601/9B237/9B233/9B051/9B391/9B325/9B511/9B515/9B312/9G311燃气灶 9G311 天燃气"
+],
+"screen_min": "2279",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10225004283791",
+"all_titles": [
+"线下门店款洗菜盆水槽阳台衣池抽拉式冷热水龙头33231-912 33231-912/HBS-Z 枪灰色"
+],
+"screen_min": "657",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10144956437791",
+"all_titles": [
+"老板（Robam）净水器滤芯合集 JH371A/JH371 RO滤芯套装"
+],
+"screen_min": "650",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "276077",
+"all_titles": [
+"维达擦手纸单层200抽*20包XL码加大 卫生间酒店商用抽纸巾整箱VS2056"
+],
+"screen_min": "137",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10236349861192",
+"all_titles": [
+"老板9B1-i1/9B8-i1/9B600/9B601/9B237/9B233/9B051/9B391/9B325/9B511/9B515/9B312/9G311燃气灶 9G311 液化气"
+],
+"screen_min": "2279",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10220798281983",
+"all_titles": [
+"老板（Robam）9B5B1/9B5U1/9B0B1L/9B3B1/9B6B1/9B391/9B237/9B7U2燃气灶具 9B391 线下同款 天然气"
+],
+"screen_min": "2248",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10236444501594",
+"all_titles": [
+"【门店同款】36098 新款数显花洒X1系列26年新款数显氛围花洒 36098-A61/HBS-1枪灰色"
+],
+"screen_min": "1350",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "100271429764",
+"all_titles": [
+"林氏家居办公椅学习椅转椅电脑椅舒适家用升降老板靠背椅座椅BY009满额赠"
+],
+"screen_min": "472.6",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10237639442980",
+"all_titles": [
+"老板CXW-260-80C1/80C2/8013S欧式平板抽油烟机，厨房焕新免改装 8013S+7B000烟灶套餐"
+],
+"screen_min": "3479",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10236019835381",
+"all_titles": [
+"老板（Robam）【专柜同款】7B025/7B022/7B192/7B000/7B200/9B32灶具 9b32 老款"
+],
+"screen_min": "2135",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10236349861188",
+"all_titles": [
+"老板9B1-i1/9B8-i1/9B600/9B601/9B237/9B233/9B051/9B391/9B325/9B511/9B515/9B312/9G311燃气灶 9B391 液化气"
+],
+"screen_min": "3279",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "100005149674",
+"all_titles": [
+"清风商用擦手纸抽纸1层200张*20包纸巾商场卫生间整箱批发B913A"
+],
+"screen_min": "135",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10237314916172",
+"all_titles": [
+"老板9B600/9B601/9B007/9B237/9B327/9B391/9B051/9B233/9B312燃气灶家用大火力双灶 9B391 天然气"
+],
+"screen_min": "2999",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10236970066194",
+"all_titles": [
+"老板CXW-200-8118S/82C2S超薄平嵌抽油烟机，换装免改柜，油烟瞬吸无踪 8118S+9B007烟灶套餐"
+],
+"screen_min": "4779",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10237314916173",
+"all_titles": [
+"老板9B600/9B601/9B007/9B237/9B327/9B391/9B051/9B233/9B312燃气灶家用大火力双灶 9B391 液化气"
+],
+"screen_min": "2999",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10237639442984",
+"all_titles": [
+"老板CXW-260-80C1/80C2/8013S欧式平板抽油烟机，厨房焕新免改装 8013S+9B237烟灶套餐"
+],
+"screen_min": "4379",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "100013302677",
+"all_titles": [
+"双飞燕（A4TECH）FG1120 86键 无线键鼠套装 无线键盘鼠标套装无线鼠标键盘套装小尺寸小型小巧 飞时代 遂空灰 无线"
+],
+"screen_min": "85",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10236019835377",
+"all_titles": [
+"老板（Robam）【专柜同款】7B025/7B022/7B192/7B000/7B200/9B32灶具 7b192 专柜款 5kw"
+],
+"screen_min": "1010",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10236019651602",
+"all_titles": [
+"老板（Robam）9B600/9B601/9B312/9B6U1P/9B7U1P/9B7U2/9B1-i1/9B325燃气灶 9B312 线下同款 天然气"
+],
+"screen_min": "2273",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10236637126538",
+"all_titles": [
+"老板CXW-260-8360S/8359S双腔大吸力抽油烟机，双腔对双灶，速净不留痕 8359S+9B1-i1烟灶套餐"
+],
+"screen_min": "6699",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "100003168027",
+"all_titles": [
+"清风商用擦手纸2层200抽*36盒酒店擦手纸卫生间整箱批发B338AFD"
+],
+"screen_min": "165",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "100003948395",
+"all_titles": [
+"维达商用擦手纸1层200抽*20包酒店餐厅办公洗手间干手纸整箱VS2060"
+],
+"screen_min": "161.9",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10237661215138",
+"all_titles": [
+"九牧（JOMOO）P32819家用冷热面盆龙头可旋转防飞溅气泡水洗手盆龙头 P32819-123/1B-Z银 九牧线下门店同款"
+],
+"screen_min": "174.03",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "100041140706",
+"all_titles": [
+"心相印擦手纸 1层200张*20包 加厚檫手纸酒店商场卫生间商用CS001蓝馨"
+],
+"screen_min": "125.9",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10213792658735",
+"all_titles": [
+"老板（Robam） 9B315/9B312/9G311/9B313/9B1-i1/9B325/9B6U1P/9B600燃气灶 9G311 线下同款 天然气"
+],
+"screen_min": "2428",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "64815050242",
+"all_titles": [
+"双飞燕（A4TECH）3100N 104键无线鼠标键盘套装防水办公商务家用键鼠套件轻薄省电键盘 3100N 无线键盘鼠标套装"
+],
+"screen_min": "88",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10220798281984",
+"all_titles": [
+"老板（Robam）9B5B1/9B5U1/9B0B1L/9B3B1/9B6B1/9B391/9B237/9B7U2燃气灶具 9B391 线下同款 液化气"
+],
+"screen_min": "2248",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "100003350007",
+"all_titles": [
+"清风擦手纸1层200抽*20包商用抽取式吸油纸酒店加厚洗手间干手A913BBL"
+],
+"screen_min": "122.9",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10236970066192",
+"all_titles": [
+"老板CXW-200-8118S/82C2S超薄平嵌抽油烟机，换装免改柜，油烟瞬吸无踪 8118S+9B233烟灶套餐"
+],
+"screen_min": "5579",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10237639442989",
+"all_titles": [
+"老板CXW-260-80C1/80C2/8013S欧式平板抽油烟机，厨房焕新免改装 8013S+9B3-B1烟灶套餐"
+],
+"screen_min": "4779",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "100006704482",
+"all_titles": [
+"清风商务黑白硬盒抽纸2层200抽9盒 办公商用面巾纸卫生手纸巾 B338A2"
+],
+"screen_min": "62.8",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10234322977011",
+"all_titles": [
+"恒洁机械臂多水型易洁除垢科技感面盆龙头FML301-111(不包安装) FML301-111-SN(拉丝枪灰色)"
+],
+"screen_min": "659",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "100006704494",
+"all_titles": [
+"霏羽抽纸3层136抽*9盒硬盒装抽纸家用商务用抽取式面巾纸车载F1007"
+],
+"screen_min": "40.9",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10213792658736",
+"all_titles": [
+"老板（Robam） 9B315/9B312/9G311/9B313/9B1-i1/9B325/9B6U1P/9B600燃气灶 9G311 线下同款 液化气"
+],
+"screen_min": "2428",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10236653337833",
+"all_titles": [
+"老板（Robam）批发零售28A32-C5 28A32-C5 下单前咨询当地库存价格，直接下单发小礼品"
+],
+"screen_min": "3680",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10074418807512",
+"all_titles": [
+"潜水艇（Submarine）厨房烟道止逆阀 碳钢防火防烟防返味加厚 抽油烟机通用止回阀 【圆形免打孔】厨房止逆阀+烟管"
+],
+"screen_min": "196",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "100162718018",
+"all_titles": [
+"清风抽纸 厚柔4层75抽*48包M码 家庭装纸巾纸抽 面巾纸餐巾纸 整箱装"
+],
+"screen_min": "60.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "100299707349",
+"all_titles": [
+"唯洁雅婴童乳霜纸面巾加大加厚云柔巾婴儿柔纸巾4层70抽8包"
+],
+"screen_min": "49.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "100169516323",
+"all_titles": [
+"斑布手帕纸2层35抽*36包 随身抽 便携小包装纸巾抽纸原生竹浆无刺激"
+],
+"screen_min": "40.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10531697598",
+"all_titles": [
+"新飞（Frestec） 电热水龙头 即热式厨房家用快速加热冷热两用电热水器小厨宝 新飞K2白+漏保"
+],
+"screen_min": "89",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10056655259246",
+"all_titles": [
+"箭牌（ARROW）陶瓷一体盆单盆洗手盆浴室柜盆台面洗漱台卫生间陶瓷洗脸盆台盆 1米AE30352B单孔盆AP352B款"
+],
+"screen_min": "489.25",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10181319794486",
+"all_titles": [
+"清风抽纸3层150抽M码金装抽纸巾餐巾卫生纸柔韧婴儿适用湿水 加大M码 3层 150抽*40包 （共2箱）"
+],
+"screen_min": "95.8",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10184599754255",
+"all_titles": [
+"老板（Robam） 9B315/9B312/9G311/9B313/9B919/9B325/9B6U1P/9B600瓦斯炉 9G311线线下同款 瓦斯"
+],
+"screen_min": "2323",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10079369665358",
+"all_titles": [
+"潜水艇（Submarine）抽油烟机止逆阀烟道止回阀厨房卫生间专用逆止阀防烟宝通用 【视窗】一厨两卫套装"
+],
+"screen_min": "152",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "100134989565",
+"all_titles": [
+"清风【李昀锐推荐】抽纸悬挂式 棉柔挂抽4层250抽*10提挂抽擦手纸整箱"
+],
+"screen_min": "29.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10184601477632",
+"all_titles": [
+"老板（Robam）/ 7B191/7B192/7B193/7B195/7B100/7B200/33B3K瓦斯炉具 7B191线下同款 液化气"
+],
+"screen_min": "1707",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "100065236425",
+"all_titles": [
+"清风原木纯品无香手帕纸4层*5张90小包 纸巾小包便携装 箱装 大尺寸"
+],
+"screen_min": "27.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "100044631157",
+"all_titles": [
+"清风抽纸【李昀锐同款】金装柔厚 4层80抽*24包面巾纸家用 升级整箱"
+],
+"screen_min": "54.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "1556260334",
+"all_titles": [
+"清风商用擦手纸 1层200抽20包酒店商场洗手间一次性抹手纸 B913A 1层 200抽*20包 整箱装"
+],
+"screen_min": "146.7",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10228963560189",
+"all_titles": [
+"唯洁雅罗小黑联名款纸巾抽纸家用整箱4层加厚 【罗小黑-S码】 4层 90抽*20包"
+],
+"screen_min": "52.53",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10220806119934",
+"all_titles": [
+"老板（Robam）9B1-i1/9B0-B1L/9B3-B1/9B5-U1/7B037/9B391/7B025燃气灶具 9B391线下同款 液化气"
+],
+"screen_min": "2248",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10033420973797",
+"all_titles": [
+"潜水艇（Submarine）油烟机烟道止逆阀厨房专用烟道阀方太止回阀老板止烟阀通用 【ABS材质】油烟机止逆阀含胶+铝箔纸+螺钉"
+],
+"screen_min": "85",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "26534688982",
+"all_titles": [
+"瑞沃（SVAVO） 擦手纸 洗手间卫生抽纸 商用纸抽 酒店专用擦手纸巾 舒适手感 1层 200张*20包 整箱装 擦手纸盒纸V-SC200"
+],
+"screen_min": "198",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "28319121312",
+"all_titles": [
+"心相印DT230方型餐巾纸50抽*72包整箱批商务专用抽纸巾面巾纸餐饮实惠装 2层 50抽*72包 (230mm×230mm)"
+],
+"screen_min": "89.9",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10024344107895",
+"all_titles": [
+"清风B702A方巾纸餐巾纸230款面巾纸酒店宾馆餐饮单层纸50抽/96包/箱 B702A50抽96包"
+],
+"screen_min": "108",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "100003948423",
+"all_titles": [
+"清风擦手纸商用加厚1层200抽*20包抹手干手家用洗手间抽纸酒店B913A"
+],
+"screen_min": "177",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "55102541439",
+"all_titles": [
+"清风餐巾纸B702A商务方巾纸1层50张230mm*230mm方块面巾纸整箱96包 清风B702A餐巾纸1层230mm*230mm 50抽*96包"
+],
+"screen_min": "102.9",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10020195805580",
+"all_titles": [
+"一靓万家乐海尔隔电墙电热水器通用防电墙樱花电热水器配件史密斯防电墙 漏电显示隔电墙【两个装】"
+],
+"screen_min": "38",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10180653495941",
+"all_titles": [
+"清风B913A1S擦手纸200抽20包商用整箱酒店卫生间厕所专用檫手纸巾一次 【B913A1C】230*225mm加大加厚 整箱20包"
+],
+"screen_min": "119",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10049924037307",
+"all_titles": [
+"维达双层23封商用餐巾纸VS1008-1 酒店家庭餐厅用餐巾纸方巾纸72包/箱 2层 50抽*72包"
+],
+"screen_min": "139",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10233905109641",
+"all_titles": [
+"老板（Robam）9B6B1/9B313/9G311/9B511/9B515/9B391/9B8i1燃气灶 9B237 线下同款 液化气"
+],
+"screen_min": "1624",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10076555096349",
+"all_titles": [
+"清风擦手纸B915A 商用酒店卫生间抽取式擦手用纸整箱实惠装 三折压花1层200张*20包"
+],
+"screen_min": "104.9",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10054154630564",
+"all_titles": [
+"医用一次性使用凡士林纱布无菌油纱布块 10片独包10*10cm1层"
+],
+"screen_min": "18",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10074878969500",
+"all_titles": [
+"通用九阳养生壶配件壶体DGD1506BQ/WY4121/WY155玻璃杯单玻璃壶身 DGD1506BQ/玻璃杯"
+],
+"screen_min": "35",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10180653495940",
+"all_titles": [
+"清风B913A1S擦手纸200抽20包商用整箱酒店卫生间厕所专用檫手纸巾一次 【B913A1C】230*225mm加大加厚 整箱10包"
+],
+"screen_min": "61.5",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10028009262851",
+"all_titles": [
+"致荟树海尔电热水器外置隔电墙万家乐万和小厨宝冷热水通用型防电墙配件 冷热隔电墙两个装"
+],
+"screen_min": "32.2",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "100051517348",
+"all_titles": [
+"清风抽纸 丝柔臻品4层80抽*4包S码 卫生纸巾 面巾纸 加厚 纸抽提装"
+],
+"screen_min": "11.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10099651517234",
+"all_titles": [
+"清风擦手纸加厚200抽20包抹手纸干手家用卫生纸酒店厨房用纸B913A 1层200抽*20包"
+],
+"screen_min": "127",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10225623328255",
+"all_titles": [
+"箭牌普通马桶AX1311(不包安装） 400mm"
+],
+"screen_min": "1099",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10100763909073",
+"all_titles": [
+"清风擦手纸B913A1C 原木纯品商用酒店卫生间干手纸 单层200张*20包整箱【耐用实惠】"
+],
+"screen_min": "119.9",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10070107458708",
+"all_titles": [
+"清风抽纸300张48包4层75抽纸巾面巾纸餐巾纸擦手纸卫生纸家用整箱 4层 300张*48包"
+],
+"screen_min": "67.45",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10230442432058",
+"all_titles": [
+"清风B913A1S擦手纸200抽20包商用整箱酒店卫生间厕所专用檫手纸巾一次 【A913AYS】225*198mm新品上新 整箱20包"
+],
+"screen_min": "79",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10054214515810",
+"all_titles": [
+"清风擦手纸B913A 加厚200抽整箱20包 干手纸吸水纸卫生间用纸 1层 200抽*20包 整箱装"
+],
+"screen_min": "127.9",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "100024876321",
+"all_titles": [
+"沐唯（muvi）防电墙电热水器通用防漏电保护器配件PBT全套黄铜接口冷热型GDQ02"
+],
+"screen_min": "19.76",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10206017471314",
+"all_titles": [
+"清风抽纸原木纯品面巾纸双层XL加大码200抽餐巾纸巾 XL码软抽 2层 200抽*48包"
+],
+"screen_min": "259",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "100017505589",
+"all_titles": [
+"嘉医制氧机配件吸氧管一次性使用鼻氧管头挂式2米*5根医用无菌通用型"
+],
+"screen_min": "14.45",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10196911756019",
+"all_titles": [
+"清风金装抽纸4层90抽24包s码抽纸整箱卫生纸婴儿用纸纸巾 清风金装抽纸4层90抽48包"
+],
+"screen_min": "52.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10172242325441",
+"all_titles": [
+"清风B913A1C擦手纸家用抽取式厕所卫生间酒店纸巾单层200抽*20包"
+],
+"screen_min": "116",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10037204136608",
+"all_titles": [
+"清风舒柔纯品双层擦手纸酒店商务面巾纸抽纸150抽*20包整箱 2层150张*20包"
+],
+"screen_min": "99.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10166301992863",
+"all_titles": [
+"清风抽纸4层90抽纸巾原木金装家用餐巾纸 面巾纸卫生纸抽实惠装 清风金装 4层 90抽*24包"
+],
+"screen_min": "27.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "33996180857",
+"all_titles": [
+"妙天成适用于Midea/美的 全铜安全阀泄压阀单向0.75M电热水器通用配件 加强版（漏水选用）"
+],
+"screen_min": "35",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10034666875487",
+"all_titles": [
+"沐唯（muvi）抽油烟机止逆阀烟道阀老板厨房专用公共烟道防烟止回阀排烟通用型 烟道止逆阀【水平仪+免打孔】蓝"
+],
+"screen_min": "24.6",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10233616909426",
+"all_titles": [
+"唯洁雅罗小黑联名纯水湿厕纸大包家用婴儿可用湿厕纸80片 80片*4包"
+],
+"screen_min": "41.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10032542275661",
+"all_titles": [
+"隔电墙 万家乐海尔电热水器通用防电墙樱花电热水器配件史密斯防电墙 铜牙防电墙"
+],
+"screen_min": "24.5",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10051036308091",
+"all_titles": [
+"清风擦手纸商用酒店宾馆专用卫生间厕所家用抽取式200抽整箱B913A 1层 200抽 10包 清风擦手纸 10包"
+],
+"screen_min": "78.9",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10158425725243",
+"all_titles": [
+"清风抽纸原木纯品4层80抽纸巾卫生纸大包加厚抽纸面巾纸餐巾纸整箱 4层 80抽*48包"
+],
+"screen_min": "59.8",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10132684964604",
+"all_titles": [
+"清风抽纸S码30包加厚300张4层75抽餐巾纸面巾纸卫生纸擦手纸批发整箱 S码 4层 75抽*30包"
+],
+"screen_min": "69.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10027188622001",
+"all_titles": [
+"同城热水器维保上门服务太阳能壁挂炉天然气燃气灶煤气灶空气能打不着火抽油烟机清洗家电修理检测师傅 燃气热水器维修服务上门"
+],
+"screen_min": "29.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10233904881941",
+"all_titles": [
+"老板（Robam）9B1-i1/9B6U1P/9B7U1P/9B7U2/9B325/9B051/9G311/9B312燃气灶 9B233 天然气"
+],
+"screen_min": "2348",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10208311547842",
+"all_titles": [
+"清风抽纸4层90抽M码卡皮巴拉擦手纸餐巾纸卫生纸面巾纸批发整箱 M码加大 4层 90抽*40包"
+],
+"screen_min": "59.8",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10041335720968",
+"all_titles": [
+"脉秀美的 万家乐万和电热水器防电墙隔电墙 防漏电配件 神兽大流量防电墙(1只价)"
+],
+"screen_min": "66.8",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10033517427689",
+"all_titles": [
+"海尔电热水器外置隔电墙万家乐万和小厨宝冷热水通用型防电墙配件铜螺纹 冷热隔电墙两个装"
+],
+"screen_min": "31.45",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10093597461085",
+"all_titles": [
+"清风抽纸巾【包邮】4层80抽8包金装升级实惠装餐巾纸卫生纸擦手纸 4层 80抽*8包"
+],
+"screen_min": "14.31",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10031498099365",
+"all_titles": [
+"浴安特海尔电热水器防电墙万家乐隔电墙配件外置型防漏电小厨宝通用配件 红蓝一对"
+],
+"screen_min": "26.6",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10233904544592",
+"all_titles": [
+"老板（Robam）/老板 9G23三眼燃气灶煤气灶家用天然气液化猛火嵌入式39B1A 39B1A钢化玻璃 液化气"
+],
+"screen_min": "2015",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10029783286831",
+"all_titles": [
+"浴安特海尔电热水器防电墙万家乐隔电墙配件外置型防漏电小厨宝通用配件 防电墙一对"
+],
+"screen_min": "21.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10078648244553",
+"all_titles": [
+"心相印DT100抽纸简装软抽纸面巾纸汽车遮阳板酒店宾馆客房用纸20包/件 2层 100抽*20包"
+],
+"screen_min": "34.95",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10118990579936",
+"all_titles": [
+"清风原木纯品200抽纸巾抽纸面巾纸餐巾纸48包/箱BR38SC2"
+],
+"screen_min": "205.88",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10148747789989",
+"all_titles": [
+"清风抽纸金装厚柔可湿水面巾纸餐巾纸巾批发卫生纸家庭实惠装抽纸整箱 厚柔 4层 80抽*48包 【2箱装】"
+],
+"screen_min": "67.8",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10104200193353",
+"all_titles": [
+"清风抽纸 盒装纸抽 硬纸盒面巾纸 餐巾纸 清风纸巾 200抽 2层 200抽*36盒 整箱"
+],
+"screen_min": "195",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10081368466107",
+"all_titles": [
+"潮禹适配海尔茶吧机通用烧水壶304不锈钢单个壶加热壶配件 高硼硅蓝光水壶(免开盖A)"
+],
+"screen_min": "87",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "5330810",
+"all_titles": [
+"名典上品 透明口罩 MS-100 单面防雾 食品级 10只/盒 微笑卫生防唾沫飞沫 不勒耳可重复用 餐饮食堂厨师酒店厨房餐厅"
+],
+"screen_min": "22",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "30835617959",
+"all_titles": [
+"清风B913A三折擦手纸干手纸吸水纸巾商务200抽20包卫生间用纸商用物业"
+],
+"screen_min": "128",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10236019651604",
+"all_titles": [
+"老板（Robam）9B600/9B601/9B312/9B6U1P/9B7U1P/9B7U2/9B1-i1/9B325燃气灶 9B313 线下同款 天然气"
+],
+"screen_min": "2273",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10206017471315",
+"all_titles": [
+"清风抽纸原木纯品面巾纸双层XL加大码200抽餐巾纸巾 盒装 2层 200抽*36盒"
+],
+"screen_min": "238",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10213554389271",
+"all_titles": [
+"老板（Robam）/老板8357S/8358S/8359S/8360S/8256/8255/8606/8353S油烟机 8359S 线下同款"
+],
+"screen_min": "3990",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10148277199718",
+"all_titles": [
+"清风清风原木纯品金装系列120抽纸120抽*10包/提 6提"
+],
+"screen_min": "129",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10231511631021",
+"all_titles": [
+"【开学季】原木小包便携抽纸餐巾纸面巾纸卫生纸学生用纸儿童 小熊抽纸 5层 100张*2包"
+],
+"screen_min": "3.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10067392021288",
+"all_titles": [
+"起点如日（QIDIANRURI）厨房冷热水龙头陶瓷阀芯通用安装热水器混水阀芯开关维修配件大全 35mm深蓝分体胶垫阀芯 优质阀芯丨加厚垫圈丨杜绝漏水"
+],
+"screen_min": "14.8",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10047852509003",
+"all_titles": [
+"同城热水器维保上门服务太阳能壁挂炉天然气燃气灶煤气灶空气能打不着火抽油烟机清洗家电修理检测师傅 天然气灶维修服务"
+],
+"screen_min": "29.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10039464233595",
+"all_titles": [
+"防电墙 电热水器防电墙接头海尔电热水器防电墙接头美的通用隔电墙 铜牙防电墙"
+],
+"screen_min": "28.42",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10100142243153",
+"all_titles": [
+"清风B913A擦手纸干手纸吸水纸酒店宾馆物业商用三折200抽20包整箱 B913A擦手纸 6包体验装"
+],
+"screen_min": "40.9",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10175768235724",
+"all_titles": [
+"清风擦手纸200抽20包吸水干手纸 【B915A】20包"
+],
+"screen_min": "149",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10176565275096",
+"all_titles": [
+"清风抽纸金装3层150抽20包中规格M号整箱面纸巾餐巾纸家用批发 清风金装加大M码 3层 150抽*20包 整箱装"
+],
+"screen_min": "43.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "31000178059",
+"all_titles": [
+"清风 清风擦手纸干手纸二折240抽擦手卫生纸公用卫生间用纸20包B900A"
+],
+"screen_min": "168",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10189662576378",
+"all_titles": [
+"清风抽纸200抽烧烤火锅酒店餐巾纸2合1层B7AAA实惠小包装擦手卫生纸 整箱装 1层 200抽*96包"
+],
+"screen_min": "107.74",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10145482110318",
+"all_titles": [
+"清风B338C3N原木纯品盒装抽纸餐巾纸面巾纸巾2层200抽36盒包邮 清风B338C2原木盒抽整箱 1层 1抽*1包"
+],
+"screen_min": "233",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10056776232725",
+"all_titles": [
+"医用一次性使用聚氨酯封闭创伤负压引流套装(VSD)医用负压吸引器 三通"
+],
+"screen_min": "18",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10230415576254",
+"all_titles": [
+"抽纸软软熊系列5层300张柔厚便携式纸巾餐巾纸家庭餐厅实惠装 5层 60抽*10包"
+],
+"screen_min": "7.98",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10184887183093",
+"all_titles": [
+"清风抽纸厚柔金装4层加厚100抽原生木浆柔软面巾纸餐巾纸擦手纸 4层 100抽*8包"
+],
+"screen_min": "13.3",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10197394964710",
+"all_titles": [
+"清风抽纸4层90抽M码卡皮巴拉擦手纸餐巾纸卫生纸面巾纸批发整箱 【360张/包】 4层 90抽*40包"
+],
+"screen_min": "59.8",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10049511633274",
+"all_titles": [
+"浴冠辰 各品牌储水式电热水器通用内置隔电墙防电墙防漏电配件冷热水管 热水管34公分(40~50升用)"
+],
+"screen_min": "25.25",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10043643165386",
+"all_titles": [
+"起点如日海尔公牛美的电热水器通用防电墙隔电墙热水器配件安全阀套装 加厚升级款【买1送1发2个】白色"
+],
+"screen_min": "15.8",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10046843151211",
+"all_titles": [
+"清风 清风原木纯品硬盒抽纸2层200抽36盒 12提整箱B338C3N"
+],
+"screen_min": "185.9",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10052029160354",
+"all_titles": [
+"清风擦手纸B913A干手纸200抽20包厕所卫生纸抽纸写字楼宾馆抹手纸"
+],
+"screen_min": "132.9",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10067392021289",
+"all_titles": [
+"起点如日（QIDIANRURI）厨房冷热水龙头陶瓷阀芯通用安装热水器混水阀芯开关维修配件大全 40mm深蓝分体胶垫阀芯 优质阀芯丨加厚垫圈丨杜绝漏水"
+],
+"screen_min": "17.8",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10139467370284",
+"all_titles": [
+"清风高级擦手纸B913A实惠整箱家用商用特厚干手纸三折压花耐用大包 1层200抽*20包整箱装"
+],
+"screen_min": "127.9",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10027188622004",
+"all_titles": [
+"同城热水器维保上门服务太阳能壁挂炉天然气燃气灶煤气灶空气能打不着火抽油烟机清洗家电修理检测师傅 壁挂炉维修服务"
+],
+"screen_min": "29.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10214982749",
+"all_titles": [
+"清风A913BBL 擦手纸200抽洗手间用抽取式抽纸巾厕纸卫生纸手纸 -20包 擦手纸 200抽*20包"
+],
+"screen_min": "129",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "68397880374",
+"all_titles": [
+"忆壶茶 玻璃杯内胆原装配件 玻璃杯壶配件内胆滤芯 下单请联系客服备注 内胆配件"
+],
+"screen_min": "15",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10211087698643",
+"all_titles": [
+"清风B913A1S擦手纸商用酒店卫生间专用檫手纸整箱批抹手插手200抽 风BJ02A1C3层卷纸净重800200卷100原生木浆 1212卷"
+],
+"screen_min": "243.99",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10221381673164",
+"all_titles": [
+"清风纸巾原木盒装纸抽 硬纸盒面巾纸2层200抽盒装家用擦手餐纸卫生纸 2层 200抽*6盒"
+],
+"screen_min": "28.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10237311583036",
+"all_titles": [
+"韵清风清风B913A1S擦手纸吸水纸200抽20包商用公用商务纸巾 默认"
+],
+"screen_min": "125.2",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10058543741838",
+"all_titles": [
+"东贝医疗东贝 绑带口罩系带式头戴一次性医用外科不勒耳 灭菌级 10只/包 绑带式外科口罩50只/5包 医用外科口罩绑带式"
+],
+"screen_min": "16.28",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "12626920888",
+"all_titles": [
+"名荣 水龙头阀芯铜单冷热龙头快开陶瓷阀芯手柄把手手轮开关维修配件 瓷片+胶垫【正】"
+],
+"screen_min": "4",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10221554598569",
+"all_titles": [
+"清风抽纸面巾纸卫生纸餐巾纸四层加厚原木纯品纸巾实惠装 5层 300张*30包 【家庭囤货装】（60抽/包）"
+],
+"screen_min": "33.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10236487910709",
+"all_titles": [
+"老板（Robam） 9G23三眼燃气灶煤气灶家用天然气液化猛火嵌入式39B1A 39B1A钢化玻璃 液化气"
+],
+"screen_min": "2249.1",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10220806119933",
+"all_titles": [
+"老板（Robam）9B1-i1/9B0-B1L/9B3-B1/9B5-U1/7B037/9B391/7B025燃气灶具 9B391线下同款 天然气"
+],
+"screen_min": "2248",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10190190727006",
+"all_titles": [
+"清风擦手纸层200抽20包商场卫生间一次性抹手纸整箱B913A1S"
+],
+"screen_min": "97.3",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10153593331504",
+"all_titles": [
+"清风清风原木系列200抽盒装面巾纸抽纸会议室抽纸清风B338C3N盒装抽纸 2层 200抽*36盒 整箱装"
+],
+"screen_min": "158",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10123215360185",
+"all_titles": [
+"清风平板纸家用卫生纸2层175抽压花方包纸巾商用酒店厕所用手纸8包邮 清风平板纸 175抽*8包"
+],
+"screen_min": "36.8",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10223590272282",
+"all_titles": [
+"纸音厨房用纸商务擦手纸120抽酒店卫生间干手纸厨房用纸整箱批发 1层 120抽*20包"
+],
+"screen_min": "39.99",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10038115349366",
+"all_titles": [
+"适用于原装格兰仕微波炉配件通用高压电容单向二极管保险组件高压二极管"
+],
+"screen_min": "22",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10189887052197",
+"all_titles": [
+"清风软抽纸2层200抽BR38AC1家用便携装抽取式面巾纸餐巾纸经济3包/提 2层 200抽*48包"
+],
+"screen_min": "123.44",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10239218685642",
+"all_titles": [
+"老板（Robam）/9B600/9B0B1L/9B5U1/9B5B1/9B6B1/9B3B1/9B391燃气灶 9B391 门店同款 液化气"
+],
+"screen_min": "2982.4",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10225747913856",
+"all_titles": [
+"老板吸油烟机CXW-260-29A9S"
+],
+"screen_min": "4299",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10046715786334",
+"all_titles": [
+"华厦金牛全铜加厚电热水器安全阀家用泄压阀排气阀减压阀止水阀通用配件 防电墙1只装"
+],
+"screen_min": "6.8",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10160119332521",
+"all_titles": [
+"清风BR10AP长抽纸2层80抽家用商用吸水抽纸整箱实惠装专用纸巾 清风BR10AP 2层 80抽*96包 整箱装"
+],
+"screen_min": "136",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10046624378253",
+"all_titles": [
+"适用美的海尔电热水器泄压阀排水管 安全阀泄压阀引流管导流管排水软管通用配件 2米（不带阀体不带固定扣）"
+],
+"screen_min": "15.12",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "1621546092",
+"all_titles": [
+"清风原木经典100抽面巾纸抽纸纸巾餐巾纸210*198mm96包装酒店商用家用 原木L码超大包 2层 100抽*96包"
+],
+"screen_min": "159",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10067996599060",
+"all_titles": [
+"浴冠辰热水器防电墙通用型电热水器隔电墙进出水接口配件配大全阻电墙 美的海尔冷水"
+],
+"screen_min": "45",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10235844246340",
+"all_titles": [
+"韵清风清风擦手纸B913A1S商用整箱酒店卫生间厕所专用檫手纸巾一 默认"
+],
+"screen_min": "159.6",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10208815256202",
+"all_titles": [
+"【官方直降】花麦厨房用纸擦手纸整箱商用批发吸油吸水厨房专用 【吸油吸水】 1层 100抽*20包"
+],
+"screen_min": "49.99",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10220665171250",
+"all_titles": [
+"老板（Robam）9B7-U2/9B6-U1P/9B312/9B313/9B315/9B5B1/9B325/9B600燃气灶 9B312线下同款 液化气"
+],
+"screen_min": "2495",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10235425787565",
+"all_titles": [
+"韵清风清风擦手纸B913A1S商用整箱酒店卫生间厕所专用檫手纸巾一 默认"
+],
+"screen_min": "159.6",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10213558085080",
+"all_titles": [
+"老板（Robam） 9B5U1/9B0B1L/9B3B1/9B5B1/9B6B1/9B391/9B237/9B7U2燃气灶 9B391 线下同款 液化气"
+],
+"screen_min": "2215",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10049511633275",
+"all_titles": [
+"浴冠辰 各品牌储水式电热水器通用内置隔电墙防电墙防漏电配件冷热水管 热水管37公分(50~60升用)"
+],
+"screen_min": "25.25",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10157391194863",
+"all_titles": [
+"清风软抽纸2层200抽BR38AC1家用便携装抽取式面巾纸餐巾纸经济3包/提 2层 200抽*6包"
+],
+"screen_min": "17.8",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10042779184098",
+"all_titles": [
+"白设绘格兰仕微波炉配件高压电容通用美的电源保险丝高压二极管云母片定"
+],
+"screen_min": "22",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10092870980904",
+"all_titles": [
+"清风BR10AP长抽纸2层80抽家用商用吸水抽纸整箱实惠装专用纸巾 清风BR10AP 2层 80抽*24包 散装"
+],
+"screen_min": "39.8",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "16708881405",
+"all_titles": [
+"杰洲 冷热水龙头铜杆阀心 厨房面盆混水阀阀芯35/40mm进口陶瓷阀芯卫浴五金开关维修配件 阀芯压盖扳手"
+],
+"screen_min": "11",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10179649461313",
+"all_titles": [
+"百适柔便携式抽纸面巾纸家用整箱随身包抽纸 百适柔熊宝宝 5层 24抽*28包 随身装"
+],
+"screen_min": "8.89",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10214544207293",
+"all_titles": [
+"老板（Robam）9B600/9B6U1P/9B312/9B313/9B315/9G311/9B325/9B919燃气灶具 9B312 线下同款 天然气"
+],
+"screen_min": "2215",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "63876260994",
+"all_titles": [
+"艾莱曼 美的万和电热水器防电墙铜外置通用型热水器防漏电隔电装置配件 A款防电墙"
+],
+"screen_min": "10",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10143542911423",
+"all_titles": [
+"老板（Robam）Robam/ 7B19K/33B3K/7B191/7B192/7B193/7B195/7B100燃气灶具 ' 7B19电商款 天然气"
+],
+"screen_min": "1058",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "63876260995",
+"all_titles": [
+"艾莱曼 美的万和电热水器防电墙铜外置通用型热水器防漏电隔电装置配件 B款白色防电墙"
+],
+"screen_min": "14",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10236203136475",
+"all_titles": [
+"老板CXW-260-8360S/8359S双腔大吸力抽油烟机，双腔对双灶，速净不留痕 8359S+7B010烟灶套餐"
+],
+"screen_min": "5579",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10236452097660",
+"all_titles": [
+"韵清风清风擦手纸B913A1S商用整箱酒店卫生间厕所专用檫手纸巾一 默认"
+],
+"screen_min": "180",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10095532864344",
+"all_titles": [
+"清风抽纸金装/原木纯品面巾提装纸巾家用餐巾纸 金装M码 4层 90抽*8包"
+],
+"screen_min": "26.6",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10058601987621",
+"all_titles": [
+"首力 电热水器防电墙通用接头海尔美的小厨宝万和冷热水隔电墙防漏电 【升级加厚】红+蓝防电墙·2个装"
+],
+"screen_min": "16.89",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10079667979741",
+"all_titles": [
+"清风手帕纸Wiggle联名纸巾4层6张24包加大加厚餐巾纸小纸巾 4层 6张*24包"
+],
+"screen_min": "8.01",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10231475239348",
+"all_titles": [
+"200抽折叠加厚擦手纸洗手间用纸商用纸厨房吸水软包抽纸B913A 20包"
+],
+"screen_min": "209.9",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10236970066195",
+"all_titles": [
+"老板CXW-200-8118S/82C2S超薄平嵌抽油烟机，换装免改柜，油烟瞬吸无踪 8118S+9B3-B1烟灶套餐"
+],
+"screen_min": "5879",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10233905109643",
+"all_titles": [
+"老板（Robam）9B6B1/9B313/9G311/9B511/9B515/9B391/9B8i1燃气灶 9B233 线下同款 液化气"
+],
+"screen_min": "2386",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10237228051501",
+"all_titles": [
+"韵清风清风擦手纸B913A1S商用整箱酒店卫生间厕所专用檫手纸巾一 默认"
+],
+"screen_min": "159.6",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10214825940157",
+"all_titles": [
+"老板（Robam）/老板 39B1A/9G23/9B333-M3/9B330-M1嵌入式三眼燃气灶具 39B1A 电商款 天然气"
+],
+"screen_min": "2178",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10099651517233",
+"all_titles": [
+"清风擦手纸加厚200抽20包抹手纸干手家用卫生纸酒店厨房用纸B913A 1层200抽*6包"
+],
+"screen_min": "40.9",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10164803456047",
+"all_titles": [
+"清风三折擦手纸B913A干手纸吸水纸酒店商务公用厕纸巾200抽*20包 20包"
+],
+"screen_min": "135",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10237735981833",
+"all_titles": [
+"韵清风清风擦手纸B913A1S商用整箱酒店卫生间厕所专用檫手纸巾一 默认"
+],
+"screen_min": "148",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10235895609184",
+"all_titles": [
+"韵清风清风擦手纸B913A1S商用整箱酒店卫生间厕所专用檫手纸巾一 默认"
+],
+"screen_min": "159.6",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10177948956803",
+"all_titles": [
+"清风悬挂式抽纸4层M码350抽壁挂式纸巾家用实惠装擦手纸卫生纸巾 4层350抽/提【BG35MSX】"
+],
+"screen_min": "21.45",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10225731123766",
+"all_titles": [
+"清风擦手纸B913A大尺寸特厚200抽干手纸吸水不易破原生木浆大包装 1层200抽x4包超值装"
+],
+"screen_min": "29.9",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10237157521680",
+"all_titles": [
+"老板（Robam）净水器家用RO反渗透厨下直饮机1200G双出水JV272A 100JV272A01"
+],
+"screen_min": "2765.5",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "69660738449",
+"all_titles": [
+"大尾牛适用万家乐海尔电热水器通用防电墙樱花电热水器配件史密斯隔电墙 铜牙防电墙1个装"
+],
+"screen_min": "24.01",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10233954422908",
+"all_titles": [
+"老板（Robam）8360S/8359S/8358S/8357S/8256/8255/8606油烟机 8359S"
+],
+"screen_min": "4164",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10110206124154",
+"all_titles": [
+"清风柔韧抽纸面巾纸200抽20包纯品纸巾抽取式餐巾纸擦手纸整箱 清风小绿花 2层 200抽*20包"
+],
+"screen_min": "34.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10220806051771",
+"all_titles": [
+"老板（Robam）9B7-U2/9B6-U1P/9B312/9B313/9B315/9B5B1/9B325/9B600燃气灶 9G311线下同款 天然气"
+],
+"screen_min": "2623",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "61607920945",
+"all_titles": [
+"清风擦手纸B913A家用厨房吸水油纸1层200抽商务酒店厕所抹干手纸5包"
+],
+"screen_min": "36.8",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10237558530520",
+"all_titles": [
+"清风纯品原木抽纸4层320张软抽原木纯品家用卫生纸面巾纸餐巾纸巾 4层 80抽*2包"
+],
+"screen_min": "3.1",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10236203136468",
+"all_titles": [
+"老板CXW-260-8360S/8359S双腔大吸力抽油烟机，双腔对双灶，速净不留痕 8359S+9B237烟灶套餐"
+],
+"screen_min": "5879",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10233904881942",
+"all_titles": [
+"老板（Robam）9B1-i1/9B6U1P/9B7U1P/9B7U2/9B325/9B051/9G311/9B312燃气灶 9B233 液化气"
+],
+"screen_min": "2348",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10233905805394",
+"all_titles": [
+"老板（Robam）9B1-i1/9B0-B1L/9B1-B1L/9B5-U1/9B3-B1/9B237/7B025燃气灶具 9B391线下同款 天然气"
+],
+"screen_min": "2284",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10211661432153",
+"all_titles": [
+"清风擦手纸B913A大尺寸特厚200抽干手纸吸水不易破原生木浆大包装 1层200抽x2包实惠装"
+],
+"screen_min": "16.9",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10134618142942",
+"all_titles": [
+"老板（Robam）专柜同款Robam 9B312/9B315/9B313/9B919/9B325/9G311燃气灶 ' 9G311线下同款 液化气"
+],
+"screen_min": "2468",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10233904763998",
+"all_titles": [
+"老板（Robam）9B600/9B601/9B312/9B6U1P/9B7U1P/9B7U2/9B1-i1/9B325燃气灶 9G311 线下同款 液化气"
+],
+"screen_min": "2513",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10235656139248",
+"all_titles": [
+"韵清风B913A1S擦手纸吸水纸200抽20包商用公用商务纸巾经济 默认"
+],
+"screen_min": "139.2",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10235491357544",
+"all_titles": [
+"韵清风清风擦手纸B913A1S商用整箱酒店卫生间厕所专用檫手纸巾一 默认"
+],
+"screen_min": "159.6",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10235323654777",
+"all_titles": [
+"韵清风清风擦手纸B913A1S商用整箱酒店卫生间厕所专用檫手纸巾一 默认"
+],
+"screen_min": "159.6",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10026082846162",
+"all_titles": [
+"致荟树适用美的海尔电热水器泄压阀排水管 安全阀泄压阀引流管导流管排 2米（不带阀体+固定扣）"
+],
+"screen_min": "15.8",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10071088328130",
+"all_titles": [
+"适用全铜电热水器安全阀止回阀泄压阀减压阀通用配件"
+],
+"screen_min": "17",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10213052513102",
+"all_titles": [
+"清风抽纸餐巾纸面巾纸卫生纸出游便携大号手帕手帕纸4层丝柔 4层 20抽*10包 【提装】"
+],
+"screen_min": "13.91",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10207070907129",
+"all_titles": [
+"清风手帕纸 金装原木纯品72包/12包小包面巾纸 餐巾纸卫生纸随身便携 金装原木【2条24包】 4层 8片*24包"
+],
+"screen_min": "23.25",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10233905109649",
+"all_titles": [
+"老板（Robam）9B6B1/9B313/9G311/9B511/9B515/9B391/9B8i1燃气灶 9G311 线下同款 液化气"
+],
+"screen_min": "2386",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10233905109648",
+"all_titles": [
+"老板（Robam）9B6B1/9B313/9G311/9B511/9B515/9B391/9B8i1燃气灶 9G311 线下同款 天然气"
+],
+"screen_min": "2386",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10237194623562",
+"all_titles": [
+"韵清风清风擦手纸B913A1S商用整箱酒店卫生间厕所专用檫手纸巾一 默认"
+],
+"screen_min": "159.6",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10189887052196",
+"all_titles": [
+"清风软抽纸2层200抽BR38AC1家用便携装抽取式面巾纸餐巾纸经济3包/提 2层 200抽*9包"
+],
+"screen_min": "26.7",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10134619378457",
+"all_titles": [
+"老板（Robam）5558S+9B312/9B315/9B919/9B012/7B031/9B515烟灶套装侧吸油烟机 5558S+9B312全国联保+免费 液化气"
+],
+"screen_min": "7738",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10134619378460",
+"all_titles": [
+"老板（Robam）5558S+9B312/9B315/9B919/9B012/7B031/9B515烟灶套装侧吸油烟机 5558S+9B313全国联保+免费 天然气"
+],
+"screen_min": "7738",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10236020106075",
+"all_titles": [
+"老板（Robam）8360S/8359S/8358S/8357S/8256/8255/8606油烟机 8359S"
+],
+"screen_min": "4110",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10157486430733",
+"all_titles": [
+"心相印商用擦手纸200抽大包实惠装家用厨房抽纸干手纸厕所吸水纸整箱批L 【CS001蓝馨】200抽*20包"
+],
+"screen_min": "99",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10126146301970",
+"all_titles": [
+"清风 原木纯品 2层200抽*3盒盒装抽纸 卫生纸 纸巾 餐巾纸 200抽*6盒"
+],
+"screen_min": "31.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10235964693435",
+"all_titles": [
+"韵清风清风擦手纸B913A1S商用整箱酒店卫生间厕所专用檫手纸巾一 默认"
+],
+"screen_min": "159.6",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10213558307408",
+"all_titles": [
+"老板（Robam） 9B315/9B312/9G311/9B313/9B1-i1/9B325/9B6U1P/9B600燃气灶 9G311 线下同款 液化气"
+],
+"screen_min": "2428",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10211087698642",
+"all_titles": [
+"清风B913A1S擦手纸商用酒店卫生间专用檫手纸整箱批抹手插手200抽 风B913A1C225*230mm加加厚40g原纸 4000张"
+],
+"screen_min": "243.99",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10207070907131",
+"all_titles": [
+"清风手帕纸 金装原木纯品72包/12包小包面巾纸 餐巾纸卫生纸随身便携 金装原木【4条48包】 4层 8片*48包"
+],
+"screen_min": "45.57",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10135199315535",
+"all_titles": [
+"清风【厚实柔软】清风手帕纸金装系列8张4层加厚餐巾纸可爱迷你小包随 清风手帕纸36包(3条)"
+],
+"screen_min": "28.93",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10213558307407",
+"all_titles": [
+"老板（Robam） 9B315/9B312/9G311/9B313/9B1-i1/9B325/9B6U1P/9B600燃气灶 9G311 线下同款 天然气"
+],
+"screen_min": "2428",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10207626531878",
+"all_titles": [
+"清风无香三层柔韧抽取式面巾纸家用100抽纸餐巾BR40AQ整箱价格 1层 1抽*1包"
+],
+"screen_min": "65.96",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10236569984927",
+"all_titles": [
+"老板CXW-260-83C8S/8311S超薄平嵌抽油烟机，平嵌融于厨，烟过不留痕 8311S+9B0-B1L烟灶套餐"
+],
+"screen_min": "5999",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10034111280020",
+"all_titles": [
+"京加明万家乐海尔隔电墙电热水器通用防电墙樱花电热水器配件史密斯防电 铜牙防电墙"
+],
+"screen_min": "45",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10236569984916",
+"all_titles": [
+"老板CXW-260-83C8S/8311S超薄平嵌抽油烟机，平嵌融于厨，烟过不留痕 8311S+9B237烟灶套餐"
+],
+"screen_min": "5679",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10233904881934",
+"all_titles": [
+"老板（Robam）9B1-i1/9B6U1P/9B7U1P/9B7U2/9B325/9B051/9G311/9B312燃气灶 9G311 液化气"
+],
+"screen_min": "2411",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10233904881933",
+"all_titles": [
+"老板（Robam）9B1-i1/9B6U1P/9B7U1P/9B7U2/9B325/9B051/9G311/9B312燃气灶 9G311 天然气"
+],
+"screen_min": "2411",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10238550622761",
+"all_titles": [
+"九阳（Joyoung）茶吧机遥控温热型家用下置水桶双壶智能触控立式饮水机WH470 PR1C36椰子灰浅有钛 制冷制热型 温热"
+],
+"screen_min": "1614.15",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10233905109647",
+"all_titles": [
+"老板（Robam）9B6B1/9B313/9G311/9B511/9B515/9B391/9B8i1燃气灶 9B391 线下同款 液化气"
+],
+"screen_min": "2284",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10134619378461",
+"all_titles": [
+"老板（Robam）5558S+9B312/9B315/9B919/9B012/7B031/9B515烟灶套装侧吸油烟机 5558S+9B313全国联保+免费 液化气"
+],
+"screen_min": "7738",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10235798209894",
+"all_titles": [
+"韵清风清风擦手纸B913A1S商用整箱酒店卫生间厕所专用檫手纸巾一 默认"
+],
+"screen_min": "156",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10231511083465",
+"all_titles": [
+"【新人专享】原木抽纸餐巾纸面巾纸卫生纸家庭装实惠装整箱 彩花原木抽纸 5层 220张*2包"
+],
+"screen_min": "4.1",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "69832076451",
+"all_titles": [
+"高迪朗面盆厨房冷热水龙头开关维修配件大全阀芯淋浴花洒把手混水阀手柄 35全铜阀芯压盖"
+],
+"screen_min": "7",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10237630538150",
+"all_titles": [
+"韵清风清风擦手纸B913A1S商用整箱酒店卫生间厕所专用檫手纸巾一 默认"
+],
+"screen_min": "159.6",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10236203136465",
+"all_titles": [
+"老板CXW-260-8360S/8359S双腔大吸力抽油烟机，双腔对双灶，速净不留痕 8359S+9B601烟灶套餐"
+],
+"screen_min": "6599",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10206919349465",
+"all_titles": [
+"老板7763G30/9B8G30/W64G30/C92G30/W76G30/TH7G30/8869G30油烟机 9B8-G30"
+],
+"screen_min": "3189",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10211661432152",
+"all_titles": [
+"清风擦手纸B913A大尺寸特厚200抽干手纸吸水不易破原生木浆大包装 1层200抽x1包试用装"
+],
+"screen_min": "8.9",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10112762200406",
+"all_titles": [
+"清风 抽纸 B913A原生木浆1层三折200张 擦手纸*4包 绿色"
+],
+"screen_min": "31.69",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10235687418104",
+"all_titles": [
+"韵清风清风擦手纸B913A1S商用整箱酒店卫生间厕所专用檫手纸巾一 默认"
+],
+"screen_min": "159.6",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10213554389279",
+"all_titles": [
+"老板（Robam）/老板8357S/8358S/8359S/8360S/8256/8255/8606/8353S油烟机 8351 线下同款"
+],
+"screen_min": "3178",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10233905145039",
+"all_titles": [
+"老板（Robam）9B7-U2/9B6-U1P/9B7-U1P/9B8-i1/9B5-B1/9B325/9B600燃气灶具 9B313线下同款 液化气"
+],
+"screen_min": "2513",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10233905145036",
+"all_titles": [
+"老板（Robam）9B7-U2/9B6-U1P/9B7-U1P/9B8-i1/9B5-B1/9B325/9B600燃气灶具 9B312线下同款 天然气"
+],
+"screen_min": "2386",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10067903853067",
+"all_titles": [
+"双菱【药房直售】 热敷灵辅助促进血液循环热敷包热敷贴暖保暖护理 热敷灵10袋"
+],
+"screen_min": "28.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10236203136477",
+"all_titles": [
+"老板CXW-260-8360S/8359S双腔大吸力抽油烟机，双腔对双灶，速净不留痕 8359S+9B771-N1烟灶套餐"
+],
+"screen_min": "7199",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10236558713403",
+"all_titles": [
+"韵清风清风擦手纸B913A1S商用整箱酒店卫生间厕所专用檫手纸巾一 默认"
+],
+"screen_min": "156",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10236013491389",
+"all_titles": [
+"图嘉星DL-419鼓架适用奔图M6709DW/M7109D/M7209FD/P3019DW打印机P3019DN P3019dw 粉盒硒鼓碳粉盒TL-419鼓架 标准 标准"
+],
+"screen_min": "59",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10114911377534",
+"all_titles": [
+"清风原木纯品手帕纸3层50包天然无香随身外出便捷式小包纸巾便携旅行 清风原木纯品手帕纸 3层 8片*50包"
+],
+"screen_min": "15.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10236012613904",
+"all_titles": [
+"图嘉星适用惠普CF247A硒鼓M30A碳粉M17W M17A M28W M28A激光打印机墨粉 标准版+一瓶专用碳粉"
+],
+"screen_min": "56",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10145482008243",
+"all_titles": [
+"清风整箱商用纸生活用纸商务盒装面巾纸抽纸2层200抽原浆B338A2 3包 1层 1抽*1包 套餐一"
+],
+"screen_min": "32",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10236012613901",
+"all_titles": [
+"图嘉星适用惠普CF247A硒鼓M30A碳粉M17W M17A M28W M28A激光打印机墨粉 标准版1500页"
+],
+"screen_min": "47",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10143340394292",
+"all_titles": [
+"老板（Robam）CXW-260-5010S/5009S/5008-U1/7765-U1M烟机灶具套餐 5009S+9B013"
+],
+"screen_min": "8567",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10157393675510",
+"all_titles": [
+"LG S651MB78B制冰机冰箱家用智能变频544MEH85D/664MPY88D/MWW87D [三合一制冰+白对门]S653MWW87D6"
+],
+"screen_min": "23458",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10237639442986",
+"all_titles": [
+"老板CXW-260-80C1/80C2/8013S欧式平板抽油烟机，厨房焕新免改装 8013S+9B051烟灶套餐"
+],
+"screen_min": "4479",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10239218685641",
+"all_titles": [
+"老板（Robam）/9B600/9B0B1L/9B5U1/9B5B1/9B6B1/9B3B1/9B391燃气灶 9B391 门店同款 天然气"
+],
+"screen_min": "2982.4",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10237639442985",
+"all_titles": [
+"老板CXW-260-80C1/80C2/8013S欧式平板抽油烟机，厨房焕新免改装 8013S+9B233烟灶套餐"
+],
+"screen_min": "4479",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10236020300385",
+"all_titles": [
+"老板（Robam）9B312/9B313/9B315/9g311/9B391/9G53定时大火燃气灶 9b39"
+],
+"screen_min": "2885",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10239218500290",
+"all_titles": [
+"老板（Robam）/9G23三眼燃气灶煤气灶家用天然气液化猛火嵌入式39B1A 39B1A钢化玻璃 液化气"
+],
+"screen_min": "3238.4",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10236153410721",
+"all_titles": [
+"老板CXW-260-83-i1/81-i1抽油烟机家用抽油烟机AI自动控烟，下厨清新自来 83-i1+9B325烟灶套餐"
+],
+"screen_min": "7899",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10236020300382",
+"all_titles": [
+"老板（Robam）9B312/9B313/9B315/9g311/9B391/9G53定时大火燃气灶 9g311不锈钢 线下同款"
+],
+"screen_min": "2385",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10236569984918",
+"all_titles": [
+"老板CXW-260-83C8S/8311S超薄平嵌抽油烟机，平嵌融于厨，烟过不留痕 8311S+9B233烟灶套餐"
+],
+"screen_min": "5779",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10236569984923",
+"all_titles": [
+"老板CXW-260-83C8S/8311S超薄平嵌抽油烟机，平嵌融于厨，烟过不留痕 8311S+7B010烟灶套餐"
+],
+"screen_min": "5279",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10214544207292",
+"all_titles": [
+"老板（Robam）9B600/9B6U1P/9B312/9B313/9B315/9G311/9B325/9B919燃气灶具 9B312 线下同款 液化气"
+],
+"screen_min": "2215",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10220675951352",
+"all_titles": [
+"老板（Robam）9B5B1/9B5U1/9B0B1L/9B3B1/9B6B1/9B391/9B237/9B7U2燃气灶具 9B391 线下同款 天然气"
+],
+"screen_min": "2268",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10236019888369",
+"all_titles": [
+"老板（Robam）9B6B1/9B313/9G311/9B511/9B515/9B391/9B8i1燃气灶 9G311 线下同款 液化气"
+],
+"screen_min": "2360",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10236970066191",
+"all_titles": [
+"老板CXW-200-8118S/82C2S超薄平嵌抽油烟机，换装免改柜，油烟瞬吸无踪 8118S+9B237烟灶套餐"
+],
+"screen_min": "5479",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10214544380384",
+"all_titles": [
+"老板（Robam）9B5U1/9B0B1L/9B5B1/9B3B1/9B6B1/9B391/9B327/9B7U2燃气灶具 9B391 线下同款 液化气"
+],
+"screen_min": "2215",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10207224535162",
+"all_titles": [
+"老板（Robam）7763G30/9B8G30/W64G30/C92G30/W76G30/TH7G30/8869G30油烟机 9B8-G30"
+],
+"screen_min": "3189",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10212035012434",
+"all_titles": [
+"老板（Robam）9B333-M3/9B330-M1/39B1A/9G23子三眼灶具大火力 39B1A 天然气"
+],
+"screen_min": "2240",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10220664939347",
+"all_titles": [
+"老板（Robam）9B600/9B6-U1P/9B1-i1/9B325/9B315/9G311/9B312/9B313燃气灶 9B313 线下同款 液化气"
+],
+"screen_min": "2306",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10145482008244",
+"all_titles": [
+"清风整箱商用纸生活用纸商务盒装面巾纸抽纸2层200抽原浆B338A2 36包 1层 1抽*1包 套餐一"
+],
+"screen_min": "291",
+"model_judgement": "其他型号"
+},
+{
+"data_sku": "10213794979462",
+"all_titles": [
+"老板（Robam）8357S/8358S/8359S/8360S/8255/8256/8606/8353S油烟机 8359S 线下同款"
+],
+"screen_min": "3990",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10207224300144",
+"all_titles": [
+"老板（Robam）【门店款】28A7CS抽油烟机侧吸挥手智控变频24m风量 28A7CS+9B313天然气"
+],
+"screen_min": "6865",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10157393675518",
+"all_titles": [
+"LG S651MB78B制冰机冰箱家用智能变频544MEH85D/664MPY88D/MWW87D [双对开星河色]S674MPY11D664L"
+],
+"screen_min": "12758",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "100029182918",
+"all_titles": [
+"潜水艇（Submarine） 油烟机排烟管厨房止逆阀套装厨房逆止阀公共烟道防烟出风口（定制）"
+],
+"screen_min": "115",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10123215011915",
+"all_titles": [
+"清风平板卫生纸2层175抽压花方包纸商用酒店厕所手纸家用草纸厕纸5包 清风平板纸 175抽*5包"
+],
+"screen_min": "25.9",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10202301078950",
+"all_titles": [
+"清风原木纯品抽纸3层100抽经典装家庭实惠装 官方正品 3层 100抽*10包 190mm*120mm 100抽"
+],
+"screen_min": "31.3",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10049511642117",
+"all_titles": [
+"浴冠辰 适用于万家乐各品牌储水式电热水器通用内置隔电墙防电墙进冷水 44长热水管(尼)"
+],
+"screen_min": "26.95",
+"model_judgement": "型号信息不足"
+},
+{
+"data_sku": "10237988237911",
+"all_titles": [
+"韵清风定制清风擦手纸B913A1S商用整箱酒店卫生间厕所专用檫手纸 默认"
+],
+"screen_min": "169.41",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10238002156827",
+"all_titles": [
+"韵清风定制清风擦手纸B913A1S商用整箱酒店卫生间厕所专用檫手纸 默认"
+],
+"screen_min": "169.41",
+"model_judgement": "明确匹配"
+},
+{
+"data_sku": "10233905145038",
+"all_titles": [
+"老板（Robam）9B7-U2/9B6-U1P/9B7-U1P/9B8-i1/9B5-B1/9B325/9B600燃气灶具 9B313线下同款 天然气"
+],
+"screen_min": "2386",
+"model_judgement": "型号信息不足"
+}
+],
+"candidates": [
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10110206124154",
+"title": "清风柔韧抽纸面巾纸200抽20包纯品纸巾抽取式餐巾纸擦手纸整箱 清风小绿花 2层 200抽*20包",
+"all_titles": [
+"清风柔韧抽纸面巾纸200抽20包纯品纸巾抽取式餐巾纸擦手纸整箱 清风小绿花 2层 200抽*20包"
+],
+"shop": "长真清洁纸品店",
+"main_price": "34.9",
+"gray_price": "39.9",
+"labels": "到手价",
+"screen_min": "34.9",
+"screen_min_from": "主价",
+"below_by": "54.10",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "疑似目标整箱",
+"pack_hint_detail": "标题含 20，原表箱规 20",
+"tier": "B",
+"pages": [
+6
+],
+"product_url": "https://item.jd.com/10110206124154.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10223590272282",
+"title": "纸音厨房用纸商务擦手纸120抽酒店卫生间干手纸厨房用纸整箱批发 1层 120抽*20包",
+"all_titles": [
+"纸音厨房用纸商务擦手纸120抽酒店卫生间干手纸厨房用纸整箱批发 1层 120抽*20包"
+],
+"shop": "京喜自营官方店",
+"main_price": "39.99",
+"gray_price": null,
+"labels": "",
+"screen_min": "39.99",
+"screen_min_from": "主价",
+"below_by": "49.01",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "疑似目标整箱",
+"pack_hint_detail": "标题含 20，原表箱规 20",
+"tier": "B",
+"pages": [
+5
+],
+"product_url": "https://item.jd.com/10223590272282.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10176565275096",
+"title": "清风抽纸金装3层150抽20包中规格M号整箱面纸巾餐巾纸家用批发 清风金装加大M码 3层 150抽*20包 整箱装",
+"all_titles": [
+"清风抽纸金装3层150抽20包中规格M号整箱面纸巾餐巾纸家用批发 清风金装加大M码 3层 150抽*20包 整箱装"
+],
+"shop": "星期八日用纸品店",
+"main_price": "43.9",
+"gray_price": null,
+"labels": "",
+"screen_min": "43.9",
+"screen_min_from": "主价",
+"below_by": "45.10",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "疑似目标整箱",
+"pack_hint_detail": "标题含 20，原表箱规 20",
+"tier": "B",
+"pages": [
+5
+],
+"product_url": "https://item.jd.com/10176565275096.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10208815256202",
+"title": "【官方直降】花麦厨房用纸擦手纸整箱商用批发吸油吸水厨房专用 【吸油吸水】 1层 100抽*20包",
+"all_titles": [
+"【官方直降】花麦厨房用纸擦手纸整箱商用批发吸油吸水厨房专用 【吸油吸水】 1层 100抽*20包"
+],
+"shop": "京喜自营官方店",
+"main_price": "49.99",
+"gray_price": null,
+"labels": "",
+"screen_min": "49.99",
+"screen_min_from": "主价",
+"below_by": "39.01",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "疑似目标整箱",
+"pack_hint_detail": "标题含 20，原表箱规 20",
+"tier": "B",
+"pages": [
+5
+],
+"product_url": "https://item.jd.com/10208815256202.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10228963560189",
+"title": "唯洁雅罗小黑联名款纸巾抽纸家用整箱4层加厚 【罗小黑-S码】 4层 90抽*20包",
+"all_titles": [
+"唯洁雅罗小黑联名款纸巾抽纸家用整箱4层加厚 【罗小黑-S码】 4层 90抽*20包"
+],
+"shop": "唯洁雅官方旗舰店",
+"main_price": "52.53",
+"gray_price": null,
+"labels": "",
+"screen_min": "52.53",
+"screen_min_from": "主价",
+"below_by": "36.47",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "疑似目标整箱",
+"pack_hint_detail": "标题含 20，原表箱规 20",
+"tier": "B",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/10228963560189.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10230442432058",
+"title": "清风B913A1S擦手纸200抽20包商用整箱酒店卫生间厕所专用檫手纸巾一次 【A913AYS】225*198mm新品上新 整箱20包",
+"all_titles": [
+"清风B913A1S擦手纸200抽20包商用整箱酒店卫生间厕所专用檫手纸巾一次 【A913AYS】225*198mm新品上新 整箱20包"
+],
+"shop": "清风 BREEZE元源专卖店",
+"main_price": "79",
+"gray_price": "89.77",
+"labels": "到手价",
+"screen_min": "79",
+"screen_min_from": "主价",
+"below_by": "10.00",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "疑似目标整箱",
+"pack_hint_detail": "标题含 20，原表箱规 20",
+"tier": "B",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/10230442432058.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10172238537815",
+"title": "清风擦手纸洗手间抹手纸吸水20包",
+"all_titles": [
+"清风擦手纸洗手间抹手纸吸水20包"
+],
+"shop": "清风洗手间用品旗舰店",
+"main_price": "88",
+"gray_price": "100",
+"labels": "到手价 / 到手价",
+"screen_min": "88",
+"screen_min_from": "主价",
+"below_by": "1.00",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "疑似目标整箱",
+"pack_hint_detail": "标题含 20，原表箱规 20",
+"tier": "B",
+"pages": [
+1,
+2
+],
+"product_url": "https://item.jd.com/10172238537815.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10077793081702",
+"title": "清风擦手纸B913A1S 单层200张",
+"all_titles": [
+"清风擦手纸B913A1S 单层200张"
+],
+"shop": "清风清洁旗舰店",
+"main_price": "7.9",
+"gray_price": null,
+"labels": "",
+"screen_min": "7.9",
+"screen_min_from": "主价",
+"below_by": "81.10",
+"bucket": "优先低价候选",
+"model_judgement": "明确匹配",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "A2",
+"pages": [
+1
+],
+"product_url": "https://item.jd.com/10077793081702.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10230272663622",
+"title": "清风B913A1S擦手纸商用整箱200抽厕所卫生间家用一次性檫手纸巾抽 35",
+"all_titles": [
+"清风B913A1S擦手纸商用整箱200抽厕所卫生间家用一次性檫手纸巾抽 35"
+],
+"shop": "堂圆索洁居店",
+"main_price": "77.1",
+"gray_price": "90",
+"labels": "到手价 / 到手价 / 到手价",
+"screen_min": "77.1",
+"screen_min_from": "主价",
+"below_by": "11.90",
+"bucket": "优先低价候选",
+"model_judgement": "明确匹配",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "A2",
+"pages": [
+1,
+2
+],
+"product_url": "https://item.jd.com/10230272663622.html",
+"ad_any": true,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10217748642198",
+"title": "清风卫生纸200抽整箱20包商务专用檫卫生纸巾B913A1S酒店一次性抹 10包",
+"all_titles": [
+"清风卫生纸200抽整箱20包商务专用檫卫生纸巾B913A1S酒店一次性抹 10包"
+],
+"shop": "燕菲文孕期洗护叁店",
+"main_price": "79.98",
+"gray_price": null,
+"labels": "",
+"screen_min": "79.98",
+"screen_min_from": "主价",
+"below_by": "9.02",
+"bucket": "优先低价候选",
+"model_judgement": "明确匹配",
+"pack_hint": "包装线索矛盾",
+"pack_hint_detail": "标题同时含 20 与 10；原表箱规 20",
+"tier": "A2",
+"pages": [
+1,
+2
+],
+"product_url": "https://item.jd.com/10217748642198.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10237766166381",
+"title": "清风擦手纸商用家用抽取式抹手纸 B913A1S 200张1包体验装【每日推荐】",
+"all_titles": [
+"清风擦手纸商用家用抽取式抹手纸 B913A1S 200张1包体验装【每日推荐】"
+],
+"shop": "古丰纸巾专营店",
+"main_price": "25.95",
+"gray_price": "34.06",
+"labels": "到手价",
+"screen_min": "25.95",
+"screen_min_from": "主价",
+"below_by": "63.05",
+"bucket": "优先低价候选",
+"model_judgement": "明确匹配",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题：体验装 数量 1；原表箱规 20",
+"tier": "C",
+"pages": [
+1
+],
+"product_url": "https://item.jd.com/10237766166381.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10237774137555",
+"title": "清风B913A1S擦手纸商用3折200抽洗手间抹手纸批发吸油吸水 B913A1S擦手纸/件 1层 1抽*5包",
+"all_titles": [
+"清风B913A1S擦手纸商用3折200抽洗手间抹手纸批发吸油吸水 B913A1S擦手纸/件 1层 1抽*5包"
+],
+"shop": "古丰纸巾专营店",
+"main_price": "34.06",
+"gray_price": "43.6",
+"labels": "到手价",
+"screen_min": "34.06",
+"screen_min_from": "主价",
+"below_by": "54.94",
+"bucket": "优先低价候选",
+"model_judgement": "明确匹配",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题： 数量 5,5；原表箱规 20",
+"tier": "C",
+"pages": [
+1
+],
+"product_url": "https://item.jd.com/10237774137555.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10239359691441",
+"title": "清风B913A1S卫生纸商用200抽化妆室厕所厨房专用商务纸巾酒店加厚 5包 1层 1张*1包",
+"all_titles": [
+"清风B913A1S卫生纸商用200抽化妆室厕所厨房专用商务纸巾酒店加厚 5包 1层 1张*1包"
+],
+"shop": "青稔铺店",
+"main_price": "35",
+"gray_price": "40",
+"labels": "到手价",
+"screen_min": "35",
+"screen_min_from": "主价",
+"below_by": "54.00",
+"bucket": "优先低价候选",
+"model_judgement": "明确匹配",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题： 数量 5,1,1；原表箱规 20",
+"tier": "C",
+"pages": [
+3
+],
+"product_url": "https://item.jd.com/10239359691441.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10180653495938",
+"title": "清风B913A1S擦手纸200抽*10包",
+"all_titles": [
+"清风B913A1S擦手纸200抽*10包"
+],
+"shop": "清风 BREEZE元源专卖店",
+"main_price": "46.99",
+"gray_price": "53.4",
+"labels": "到手价 / 到手价",
+"screen_min": "46.99",
+"screen_min_from": "主价",
+"below_by": "42.01",
+"bucket": "优先低价候选",
+"model_judgement": "明确匹配",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题： 数量 10,10；原表箱规 20",
+"tier": "C",
+"pages": [
+1,
+2
+],
+"product_url": "https://item.jd.com/10180653495938.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10193879219360",
+"title": "清风B913A1S卫生纸商用200抽化妆室厕所厨房专用商务纸巾酒店加厚 10包",
+"all_titles": [
+"清风B913A1S卫生纸商用200抽化妆室厕所厨房专用商务纸巾酒店加厚 10包"
+],
+"shop": "麟蓝清洁店",
+"main_price": "74.02",
+"gray_price": "84.8",
+"labels": "到手价",
+"screen_min": "74.02",
+"screen_min_from": "主价",
+"below_by": "14.98",
+"bucket": "优先低价候选",
+"model_judgement": "明确匹配",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题： 数量 10；原表箱规 20",
+"tier": "C",
+"pages": [
+1
+],
+"product_url": "https://item.jd.com/10193879219360.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10239359691442",
+"title": "清风B913A1S卫生纸商用200抽化妆室厕所厨房专用商务纸巾酒店加厚 10包 1层 1张*1包",
+"all_titles": [
+"清风B913A1S卫生纸商用200抽化妆室厕所厨房专用商务纸巾酒店加厚 10包 1层 1张*1包"
+],
+"shop": "青稔铺店",
+"main_price": "74.32",
+"gray_price": "84.8",
+"labels": "到手价",
+"screen_min": "74.32",
+"screen_min_from": "主价",
+"below_by": "14.68",
+"bucket": "优先低价候选",
+"model_judgement": "明确匹配",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题： 数量 10,1,1；原表箱规 20",
+"tier": "C",
+"pages": [
+3
+],
+"product_url": "https://item.jd.com/10239359691442.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10237558530520",
+"title": "清风纯品原木抽纸4层320张软抽原木纯品家用卫生纸面巾纸餐巾纸巾 4层 80抽*2包",
+"all_titles": [
+"清风纯品原木抽纸4层320张软抽原木纯品家用卫生纸面巾纸餐巾纸巾 4层 80抽*2包"
+],
+"shop": "清风纸业官方旗舰店",
+"main_price": "3.1",
+"gray_price": null,
+"labels": "",
+"screen_min": "3.1",
+"screen_min_from": "主价",
+"below_by": "85.90",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题： 数量 2,2；原表箱规 20",
+"tier": "D",
+"pages": [
+6
+],
+"product_url": "https://item.jd.com/10237558530520.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10231511631021",
+"title": "【开学季】原木小包便携抽纸餐巾纸面巾纸卫生纸学生用纸儿童 小熊抽纸 5层 100张*2包",
+"all_titles": [
+"【开学季】原木小包便携抽纸餐巾纸面巾纸卫生纸学生用纸儿童 小熊抽纸 5层 100张*2包"
+],
+"shop": "京喜自营官方店",
+"main_price": "3.9",
+"gray_price": null,
+"labels": "",
+"screen_min": "3.9",
+"screen_min_from": "主价",
+"below_by": "85.10",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题：便携 数量 2,2；原表箱规 20",
+"tier": "D",
+"pages": [
+5
+],
+"product_url": "https://item.jd.com/10231511631021.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "12626920888",
+"title": "名荣 水龙头阀芯铜单冷热龙头快开陶瓷阀芯手柄把手手轮开关维修配件 瓷片+胶垫【正】",
+"all_titles": [
+"名荣 水龙头阀芯铜单冷热龙头快开陶瓷阀芯手柄把手手轮开关维修配件 瓷片+胶垫【正】"
+],
+"shop": "名荣卫浴洁具店",
+"main_price": "4",
+"gray_price": null,
+"labels": "",
+"screen_min": "4",
+"screen_min_from": "主价",
+"below_by": "85.00",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+5
+],
+"product_url": "https://item.jd.com/12626920888.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10231511083465",
+"title": "【新人专享】原木抽纸餐巾纸面巾纸卫生纸家庭装实惠装整箱 彩花原木抽纸 5层 220张*2包",
+"all_titles": [
+"【新人专享】原木抽纸餐巾纸面巾纸卫生纸家庭装实惠装整箱 彩花原木抽纸 5层 220张*2包"
+],
+"shop": "京喜自营官方店",
+"main_price": "4.1",
+"gray_price": null,
+"labels": "",
+"screen_min": "4.1",
+"screen_min_from": "主价",
+"below_by": "84.90",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题： 数量 2,2；原表箱规 20",
+"tier": "D",
+"pages": [
+7
+],
+"product_url": "https://item.jd.com/10231511083465.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10046715786334",
+"title": "华厦金牛全铜加厚电热水器安全阀家用泄压阀排气阀减压阀止水阀通用配件 防电墙1只装",
+"all_titles": [
+"华厦金牛全铜加厚电热水器安全阀家用泄压阀排气阀减压阀止水阀通用配件 防电墙1只装"
+],
+"shop": "华厦金牛官方旗舰店",
+"main_price": "6.8",
+"gray_price": null,
+"labels": "",
+"screen_min": "6.8",
+"screen_min_from": "主价",
+"below_by": "82.20",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+5
+],
+"product_url": "https://item.jd.com/10046715786334.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10100139524459",
+"title": "商用擦手纸三折抹手1层200抽*1包",
+"all_titles": [
+"商用擦手纸三折抹手1层200抽*1包"
+],
+"shop": "淘淘清洁纸品店",
+"main_price": "6.9",
+"gray_price": null,
+"labels": "",
+"screen_min": "6.9",
+"screen_min_from": "主价",
+"below_by": "82.10",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题： 数量 1,1；原表箱规 20",
+"tier": "D",
+"pages": [
+1
+],
+"product_url": "https://item.jd.com/10100139524459.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "69832076451",
+"title": "高迪朗面盆厨房冷热水龙头开关维修配件大全阀芯淋浴花洒把手混水阀手柄 35全铜阀芯压盖",
+"all_titles": [
+"高迪朗面盆厨房冷热水龙头开关维修配件大全阀芯淋浴花洒把手混水阀手柄 35全铜阀芯压盖"
+],
+"shop": "高迪朗卫浴旗舰店",
+"main_price": "7",
+"gray_price": null,
+"labels": "",
+"screen_min": "7",
+"screen_min_from": "主价",
+"below_by": "82.00",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+7
+],
+"product_url": "https://item.jd.com/69832076451.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10099650975328",
+"title": "商场商用吸水纸厨房吸油1层",
+"all_titles": [
+"商场商用吸水纸厨房吸油1层"
+],
+"shop": "东东清洁纸品店",
+"main_price": "7.9",
+"gray_price": null,
+"labels": "",
+"screen_min": "7.9",
+"screen_min_from": "主价",
+"below_by": "81.10",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+1
+],
+"product_url": "https://item.jd.com/10099650975328.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10230415576254",
+"title": "抽纸软软熊系列5层300张柔厚便携式纸巾餐巾纸家庭餐厅实惠装 5层 60抽*10包",
+"all_titles": [
+"抽纸软软熊系列5层300张柔厚便携式纸巾餐巾纸家庭餐厅实惠装 5层 60抽*10包"
+],
+"shop": "京喜自营官方店",
+"main_price": "7.98",
+"gray_price": "9.98",
+"labels": "到手价",
+"screen_min": "7.98",
+"screen_min_from": "主价",
+"below_by": "81.02",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题：便携 数量 10,10；原表箱规 20",
+"tier": "D",
+"pages": [
+5
+],
+"product_url": "https://item.jd.com/10230415576254.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10079667979741",
+"title": "清风手帕纸Wiggle联名纸巾4层6张24包加大加厚餐巾纸小纸巾 4层 6张*24包",
+"all_titles": [
+"清风手帕纸Wiggle联名纸巾4层6张24包加大加厚餐巾纸小纸巾 4层 6张*24包"
+],
+"shop": "清风官方旗舰店",
+"main_price": "8.01",
+"gray_price": "8.9",
+"labels": "到手价",
+"screen_min": "8.01",
+"screen_min_from": "主价",
+"below_by": "80.99",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装数量与原表不同",
+"pack_hint_detail": "标题数量 24,24,24，原表箱规 20",
+"tier": "D",
+"pages": [
+6
+],
+"product_url": "https://item.jd.com/10079667979741.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10179649461313",
+"title": "百适柔便携式抽纸面巾纸家用整箱随身包抽纸 百适柔熊宝宝 5层 24抽*28包 随身装",
+"all_titles": [
+"百适柔便携式抽纸面巾纸家用整箱随身包抽纸 百适柔熊宝宝 5层 24抽*28包 随身装"
+],
+"shop": "京喜自营官方店",
+"main_price": "8.89",
+"gray_price": "11.89",
+"labels": "到手价",
+"screen_min": "8.89",
+"screen_min_from": "主价",
+"below_by": "80.11",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题：便携 数量 28,28；原表箱规 20",
+"tier": "D",
+"pages": [
+6
+],
+"product_url": "https://item.jd.com/10179649461313.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "63876260994",
+"title": "艾莱曼 美的万和电热水器防电墙铜外置通用型热水器防漏电隔电装置配件 A款防电墙",
+"all_titles": [
+"艾莱曼 美的万和电热水器防电墙铜外置通用型热水器防漏电隔电装置配件 A款防电墙"
+],
+"shop": "延燊家装专营店",
+"main_price": "10",
+"gray_price": null,
+"labels": "",
+"screen_min": "10",
+"screen_min_from": "主价",
+"below_by": "79.00",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+6
+],
+"product_url": "https://item.jd.com/63876260994.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "16708881405",
+"title": "杰洲 冷热水龙头铜杆阀心 厨房面盆混水阀阀芯35/40mm进口陶瓷阀芯卫浴五金开关维修配件 阀芯压盖扳手",
+"all_titles": [
+"杰洲 冷热水龙头铜杆阀心 厨房面盆混水阀阀芯35/40mm进口陶瓷阀芯卫浴五金开关维修配件 阀芯压盖扳手"
+],
+"shop": "杰洲旗舰店",
+"main_price": "11",
+"gray_price": null,
+"labels": "",
+"screen_min": "11",
+"screen_min_from": "主价",
+"below_by": "78.00",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+6
+],
+"product_url": "https://item.jd.com/16708881405.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "100051517348",
+"title": "清风抽纸 丝柔臻品4层80抽*4包S码 卫生纸巾 面巾纸 加厚 纸抽提装",
+"all_titles": [
+"清风抽纸 丝柔臻品4层80抽*4包S码 卫生纸巾 面巾纸 加厚 纸抽提装"
+],
+"shop": "清风京东自营旗舰店",
+"main_price": "11.9",
+"gray_price": null,
+"labels": "",
+"screen_min": "11.9",
+"screen_min_from": "主价",
+"below_by": "77.10",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题： 数量 4,4；原表箱规 20",
+"tier": "D",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/100051517348.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10184887183093",
+"title": "清风抽纸厚柔金装4层加厚100抽原生木浆柔软面巾纸餐巾纸擦手纸 4层 100抽*8包",
+"all_titles": [
+"清风抽纸厚柔金装4层加厚100抽原生木浆柔软面巾纸餐巾纸擦手纸 4层 100抽*8包"
+],
+"shop": "清风家清旗舰店",
+"main_price": "13.3",
+"gray_price": null,
+"labels": "",
+"screen_min": "13.3",
+"screen_min_from": "主价",
+"below_by": "75.70",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题： 数量 8,8；原表箱规 20",
+"tier": "D",
+"pages": [
+5
+],
+"product_url": "https://item.jd.com/10184887183093.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10213052513102",
+"title": "清风抽纸餐巾纸面巾纸卫生纸出游便携大号手帕手帕纸4层丝柔 4层 20抽*10包 【提装】",
+"all_titles": [
+"清风抽纸餐巾纸面巾纸卫生纸出游便携大号手帕手帕纸4层丝柔 4层 20抽*10包 【提装】"
+],
+"shop": "清风纸巾官方旗舰店",
+"main_price": "13.91",
+"gray_price": null,
+"labels": "",
+"screen_min": "13.91",
+"screen_min_from": "主价",
+"below_by": "75.09",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题：便携 数量 10,10；原表箱规 20",
+"tier": "D",
+"pages": [
+6
+],
+"product_url": "https://item.jd.com/10213052513102.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "63876260995",
+"title": "艾莱曼 美的万和电热水器防电墙铜外置通用型热水器防漏电隔电装置配件 B款白色防电墙",
+"all_titles": [
+"艾莱曼 美的万和电热水器防电墙铜外置通用型热水器防漏电隔电装置配件 B款白色防电墙"
+],
+"shop": "延燊家装专营店",
+"main_price": "14",
+"gray_price": null,
+"labels": "",
+"screen_min": "14",
+"screen_min_from": "主价",
+"below_by": "75.00",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+6
+],
+"product_url": "https://item.jd.com/63876260995.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10093597461085",
+"title": "清风抽纸巾【包邮】4层80抽8包金装升级实惠装餐巾纸卫生纸擦手纸 4层 80抽*8包",
+"all_titles": [
+"清风抽纸巾【包邮】4层80抽8包金装升级实惠装餐巾纸卫生纸擦手纸 4层 80抽*8包"
+],
+"shop": "清风官方旗舰店",
+"main_price": "14.31",
+"gray_price": "15.9",
+"labels": "到手价",
+"screen_min": "14.31",
+"screen_min_from": "主价",
+"below_by": "74.69",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题： 数量 8,8,8；原表箱规 20",
+"tier": "D",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/10093597461085.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "100017505589",
+"title": "嘉医制氧机配件吸氧管一次性使用鼻氧管头挂式2米*5根医用无菌通用型",
+"all_titles": [
+"嘉医制氧机配件吸氧管一次性使用鼻氧管头挂式2米*5根医用无菌通用型"
+],
+"shop": "嘉医京东自营旗舰店",
+"main_price": "14.45",
+"gray_price": null,
+"labels": "",
+"screen_min": "14.45",
+"screen_min_from": "主价",
+"below_by": "74.55",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题： 数量 5；原表箱规 20",
+"tier": "D",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/100017505589.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10067392021288",
+"title": "起点如日（QIDIANRURI）厨房冷热水龙头陶瓷阀芯通用安装热水器混水阀芯开关维修配件大全 35mm深蓝分体胶垫阀芯 优质阀芯丨加厚垫圈丨杜绝漏水",
+"all_titles": [
+"起点如日（QIDIANRURI）厨房冷热水龙头陶瓷阀芯通用安装热水器混水阀芯开关维修配件大全 35mm深蓝分体胶垫阀芯 优质阀芯丨加厚垫圈丨杜绝漏水"
+],
+"shop": "起点如日官方旗舰店",
+"main_price": "14.8",
+"gray_price": null,
+"labels": "",
+"screen_min": "14.8",
+"screen_min_from": "主价",
+"below_by": "74.20",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+5
+],
+"product_url": "https://item.jd.com/10067392021288.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "68397880374",
+"title": "忆壶茶 玻璃杯内胆原装配件 玻璃杯壶配件内胆滤芯 下单请联系客服备注 内胆配件",
+"all_titles": [
+"忆壶茶 玻璃杯内胆原装配件 玻璃杯壶配件内胆滤芯 下单请联系客服备注 内胆配件"
+],
+"shop": "忆壶茶茶具旗舰店",
+"main_price": "15",
+"gray_price": null,
+"labels": "",
+"screen_min": "15",
+"screen_min_from": "主价",
+"below_by": "74.00",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+5
+],
+"product_url": "https://item.jd.com/68397880374.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10046624378253",
+"title": "适用美的海尔电热水器泄压阀排水管 安全阀泄压阀引流管导流管排水软管通用配件 2米（不带阀体不带固定扣）",
+"all_titles": [
+"适用美的海尔电热水器泄压阀排水管 安全阀泄压阀引流管导流管排水软管通用配件 2米（不带阀体不带固定扣）"
+],
+"shop": "流浪家装建材专营店",
+"main_price": "15.12",
+"gray_price": null,
+"labels": "",
+"screen_min": "15.12",
+"screen_min_from": "主价",
+"below_by": "73.88",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+5
+],
+"product_url": "https://item.jd.com/10046624378253.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10043643165386",
+"title": "起点如日海尔公牛美的电热水器通用防电墙隔电墙热水器配件安全阀套装 加厚升级款【买1送1发2个】白色",
+"all_titles": [
+"起点如日海尔公牛美的电热水器通用防电墙隔电墙热水器配件安全阀套装 加厚升级款【买1送1发2个】白色"
+],
+"shop": "起点如日官方旗舰店",
+"main_price": "15.8",
+"gray_price": null,
+"labels": "",
+"screen_min": "15.8",
+"screen_min_from": "主价",
+"below_by": "73.20",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+5
+],
+"product_url": "https://item.jd.com/10043643165386.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10026082846162",
+"title": "致荟树适用美的海尔电热水器泄压阀排水管 安全阀泄压阀引流管导流管排 2米（不带阀体+固定扣）",
+"all_titles": [
+"致荟树适用美的海尔电热水器泄压阀排水管 安全阀泄压阀引流管导流管排 2米（不带阀体+固定扣）"
+],
+"shop": "美姿五金工具专营店",
+"main_price": "15.8",
+"gray_price": null,
+"labels": "",
+"screen_min": "15.8",
+"screen_min_from": "主价",
+"below_by": "73.20",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+6
+],
+"product_url": "https://item.jd.com/10026082846162.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10114911377534",
+"title": "清风原木纯品手帕纸3层50包天然无香随身外出便捷式小包纸巾便携旅行 清风原木纯品手帕纸 3层 8片*50包",
+"all_titles": [
+"清风原木纯品手帕纸3层50包天然无香随身外出便捷式小包纸巾便携旅行 清风原木纯品手帕纸 3层 8片*50包"
+],
+"shop": "大森林清洁用品专营店",
+"main_price": "15.9",
+"gray_price": null,
+"labels": "",
+"screen_min": "15.9",
+"screen_min_from": "主价",
+"below_by": "73.10",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题：便携 数量 50,50,50；原表箱规 20",
+"tier": "D",
+"pages": [
+7
+],
+"product_url": "https://item.jd.com/10114911377534.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10058543741838",
+"title": "东贝医疗东贝 绑带口罩系带式头戴一次性医用外科不勒耳 灭菌级 10只/包 绑带式外科口罩50只/5包 医用外科口罩绑带式",
+"all_titles": [
+"东贝医疗东贝 绑带口罩系带式头戴一次性医用外科不勒耳 灭菌级 10只/包 绑带式外科口罩50只/5包 医用外科口罩绑带式"
+],
+"shop": "旭璟堂医疗保健专营店",
+"main_price": "16.28",
+"gray_price": null,
+"labels": "",
+"screen_min": "16.28",
+"screen_min_from": "主价",
+"below_by": "72.72",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题： 数量 5；原表箱规 20",
+"tier": "D",
+"pages": [
+5
+],
+"product_url": "https://item.jd.com/10058543741838.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10058601987621",
+"title": "首力 电热水器防电墙通用接头海尔美的小厨宝万和冷热水隔电墙防漏电 【升级加厚】红+蓝防电墙·2个装",
+"all_titles": [
+"首力 电热水器防电墙通用接头海尔美的小厨宝万和冷热水隔电墙防漏电 【升级加厚】红+蓝防电墙·2个装"
+],
+"shop": "首力家装建材旗舰店",
+"main_price": "16.89",
+"gray_price": "20.33",
+"labels": "新人价",
+"screen_min": "16.89",
+"screen_min_from": "主价",
+"below_by": "72.11",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+6
+],
+"product_url": "https://item.jd.com/10058601987621.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10071088328130",
+"title": "适用全铜电热水器安全阀止回阀泄压阀减压阀通用配件",
+"all_titles": [
+"适用全铜电热水器安全阀止回阀泄压阀减压阀通用配件"
+],
+"shop": "乾门家电配件小店",
+"main_price": "17",
+"gray_price": "20",
+"labels": "到手价",
+"screen_min": "17",
+"screen_min_from": "主价",
+"below_by": "72.00",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+6
+],
+"product_url": "https://item.jd.com/10071088328130.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10067392021289",
+"title": "起点如日（QIDIANRURI）厨房冷热水龙头陶瓷阀芯通用安装热水器混水阀芯开关维修配件大全 40mm深蓝分体胶垫阀芯 优质阀芯丨加厚垫圈丨杜绝漏水",
+"all_titles": [
+"起点如日（QIDIANRURI）厨房冷热水龙头陶瓷阀芯通用安装热水器混水阀芯开关维修配件大全 40mm深蓝分体胶垫阀芯 优质阀芯丨加厚垫圈丨杜绝漏水"
+],
+"shop": "起点如日官方旗舰店",
+"main_price": "17.8",
+"gray_price": null,
+"labels": "",
+"screen_min": "17.8",
+"screen_min_from": "主价",
+"below_by": "71.20",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+5
+],
+"product_url": "https://item.jd.com/10067392021289.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10054154630564",
+"title": "医用一次性使用凡士林纱布无菌油纱布块 10片独包10*10cm1层",
+"all_titles": [
+"医用一次性使用凡士林纱布无菌油纱布块 10片独包10*10cm1层"
+],
+"shop": "枫林啸医疗器械官方旗舰店",
+"main_price": "18",
+"gray_price": null,
+"labels": "",
+"screen_min": "18",
+"screen_min_from": "主价",
+"below_by": "71.00",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题： 数量 10；原表箱规 20",
+"tier": "D",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/10054154630564.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10056776232725",
+"title": "医用一次性使用聚氨酯封闭创伤负压引流套装(VSD)医用负压吸引器 三通",
+"all_titles": [
+"医用一次性使用聚氨酯封闭创伤负压引流套装(VSD)医用负压吸引器 三通"
+],
+"shop": "嘉仁保健器械专营店",
+"main_price": "18",
+"gray_price": null,
+"labels": "",
+"screen_min": "18",
+"screen_min_from": "主价",
+"below_by": "71.00",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+5
+],
+"product_url": "https://item.jd.com/10056776232725.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10029783286831",
+"title": "浴安特海尔电热水器防电墙万家乐隔电墙配件外置型防漏电小厨宝通用配件 防电墙一对",
+"all_titles": [
+"浴安特海尔电热水器防电墙万家乐隔电墙配件外置型防漏电小厨宝通用配件 防电墙一对"
+],
+"shop": "浴安特旗舰店",
+"main_price": "21.9",
+"gray_price": null,
+"labels": "",
+"screen_min": "21.9",
+"screen_min_from": "主价",
+"below_by": "67.10",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/10029783286831.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "5330810",
+"title": "名典上品 透明口罩 MS-100 单面防雾 食品级 10只/盒 微笑卫生防唾沫飞沫 不勒耳可重复用 餐饮食堂厨师酒店厨房餐厅",
+"all_titles": [
+"名典上品 透明口罩 MS-100 单面防雾 食品级 10只/盒 微笑卫生防唾沫飞沫 不勒耳可重复用 餐饮食堂厨师酒店厨房餐厅"
+],
+"shop": "名典上品个人安全防护京东自营旗舰店",
+"main_price": "22",
+"gray_price": "26.7",
+"labels": "新人价",
+"screen_min": "22",
+"screen_min_from": "主价",
+"below_by": "67.00",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+5
+],
+"product_url": "https://item.jd.com/5330810.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10038115349366",
+"title": "适用于原装格兰仕微波炉配件通用高压电容单向二极管保险组件高压二极管",
+"all_titles": [
+"适用于原装格兰仕微波炉配件通用高压电容单向二极管保险组件高压二极管"
+],
+"shop": "开麦家装建材专营店",
+"main_price": "22",
+"gray_price": null,
+"labels": "",
+"screen_min": "22",
+"screen_min_from": "主价",
+"below_by": "67.00",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+5
+],
+"product_url": "https://item.jd.com/10038115349366.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10042779184098",
+"title": "白设绘格兰仕微波炉配件高压电容通用美的电源保险丝高压二极管云母片定",
+"all_titles": [
+"白设绘格兰仕微波炉配件高压电容通用美的电源保险丝高压二极管云母片定"
+],
+"shop": "多乐普五金工具专营店",
+"main_price": "22",
+"gray_price": null,
+"labels": "",
+"screen_min": "22",
+"screen_min_from": "主价",
+"below_by": "67.00",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+6
+],
+"product_url": "https://item.jd.com/10042779184098.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10207070907129",
+"title": "清风手帕纸 金装原木纯品72包/12包小包面巾纸 餐巾纸卫生纸随身便携 金装原木【2条24包】 4层 8片*24包",
+"all_titles": [
+"清风手帕纸 金装原木纯品72包/12包小包面巾纸 餐巾纸卫生纸随身便携 金装原木【2条24包】 4层 8片*24包"
+],
+"shop": "健康生活百货店",
+"main_price": "23.25",
+"gray_price": "25",
+"labels": "到手价",
+"screen_min": "23.25",
+"screen_min_from": "主价",
+"below_by": "65.75",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题：便携 数量 72,12,24,24,24；原表箱规 20",
+"tier": "D",
+"pages": [
+6
+],
+"product_url": "https://item.jd.com/10207070907129.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10099650975329",
+"title": "卫生间商用厨房吸油抽纸巾1层",
+"all_titles": [
+"卫生间商用厨房吸油抽纸巾1层"
+],
+"shop": "东东清洁纸品店",
+"main_price": "23.9",
+"gray_price": null,
+"labels": "",
+"screen_min": "23.9",
+"screen_min_from": "主价",
+"below_by": "65.10",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+1,
+2
+],
+"product_url": "https://item.jd.com/10099650975329.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "69660738449",
+"title": "大尾牛适用万家乐海尔电热水器通用防电墙樱花电热水器配件史密斯隔电墙 铜牙防电墙1个装",
+"all_titles": [
+"大尾牛适用万家乐海尔电热水器通用防电墙樱花电热水器配件史密斯隔电墙 铜牙防电墙1个装"
+],
+"shop": "大尾牛专营店",
+"main_price": "24.01",
+"gray_price": null,
+"labels": "",
+"screen_min": "24.01",
+"screen_min_from": "主价",
+"below_by": "64.99",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+6
+],
+"product_url": "https://item.jd.com/69660738449.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10032542275661",
+"title": "隔电墙 万家乐海尔电热水器通用防电墙樱花电热水器配件史密斯防电墙 铜牙防电墙",
+"all_titles": [
+"隔电墙 万家乐海尔电热水器通用防电墙樱花电热水器配件史密斯防电墙 铜牙防电墙"
+],
+"shop": "博鼎五金工具专营店",
+"main_price": "24.5",
+"gray_price": null,
+"labels": "",
+"screen_min": "24.5",
+"screen_min_from": "主价",
+"below_by": "64.50",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/10032542275661.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10034666875487",
+"title": "沐唯（muvi）抽油烟机止逆阀烟道阀老板厨房专用公共烟道防烟止回阀排烟通用型 烟道止逆阀【水平仪+免打孔】蓝",
+"all_titles": [
+"沐唯（muvi）抽油烟机止逆阀烟道阀老板厨房专用公共烟道防烟止回阀排烟通用型 烟道止逆阀【水平仪+免打孔】蓝"
+],
+"shop": "MUVI 沐唯旗舰店",
+"main_price": "24.6",
+"gray_price": "26.6",
+"labels": "新人价",
+"screen_min": "24.6",
+"screen_min_from": "主价",
+"below_by": "64.40",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/10034666875487.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10049511633274",
+"title": "浴冠辰 各品牌储水式电热水器通用内置隔电墙防电墙防漏电配件冷热水管 热水管34公分(40~50升用)",
+"all_titles": [
+"浴冠辰 各品牌储水式电热水器通用内置隔电墙防电墙防漏电配件冷热水管 热水管34公分(40~50升用)"
+],
+"shop": "京淘厨卫配件专营店",
+"main_price": "25.25",
+"gray_price": null,
+"labels": "",
+"screen_min": "25.25",
+"screen_min_from": "主价",
+"below_by": "63.75",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+5
+],
+"product_url": "https://item.jd.com/10049511633274.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10049511633275",
+"title": "浴冠辰 各品牌储水式电热水器通用内置隔电墙防电墙防漏电配件冷热水管 热水管37公分(50~60升用)",
+"all_titles": [
+"浴冠辰 各品牌储水式电热水器通用内置隔电墙防电墙防漏电配件冷热水管 热水管37公分(50~60升用)"
+],
+"shop": "京淘厨卫配件专营店",
+"main_price": "25.25",
+"gray_price": null,
+"labels": "",
+"screen_min": "25.25",
+"screen_min_from": "主价",
+"below_by": "63.75",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+6
+],
+"product_url": "https://item.jd.com/10049511633275.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10123215011915",
+"title": "清风平板卫生纸2层175抽压花方包纸商用酒店厕所手纸家用草纸厕纸5包 清风平板纸 175抽*5包",
+"all_titles": [
+"清风平板卫生纸2层175抽压花方包纸商用酒店厕所手纸家用草纸厕纸5包 清风平板纸 175抽*5包"
+],
+"shop": "森洁家庭清洁店",
+"main_price": "25.9",
+"gray_price": null,
+"labels": "",
+"screen_min": "25.9",
+"screen_min_from": "主价",
+"below_by": "63.10",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题： 数量 5,5,5；原表箱规 20",
+"tier": "D",
+"pages": [
+7
+],
+"product_url": "https://item.jd.com/10123215011915.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10031498099365",
+"title": "浴安特海尔电热水器防电墙万家乐隔电墙配件外置型防漏电小厨宝通用配件 红蓝一对",
+"all_titles": [
+"浴安特海尔电热水器防电墙万家乐隔电墙配件外置型防漏电小厨宝通用配件 红蓝一对"
+],
+"shop": "浴安特旗舰店",
+"main_price": "26.6",
+"gray_price": null,
+"labels": "",
+"screen_min": "26.6",
+"screen_min_from": "主价",
+"below_by": "62.40",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/10031498099365.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10095532864344",
+"title": "清风抽纸金装/原木纯品面巾提装纸巾家用餐巾纸 金装M码 4层 90抽*8包",
+"all_titles": [
+"清风抽纸金装/原木纯品面巾提装纸巾家用餐巾纸 金装M码 4层 90抽*8包"
+],
+"shop": "纸品惠纸品经营部",
+"main_price": "26.6",
+"gray_price": "28",
+"labels": "到手价",
+"screen_min": "26.6",
+"screen_min_from": "主价",
+"below_by": "62.40",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题： 数量 8,8；原表箱规 20",
+"tier": "D",
+"pages": [
+6
+],
+"product_url": "https://item.jd.com/10095532864344.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10049511642117",
+"title": "浴冠辰 适用于万家乐各品牌储水式电热水器通用内置隔电墙防电墙进冷水 44长热水管(尼)",
+"all_titles": [
+"浴冠辰 适用于万家乐各品牌储水式电热水器通用内置隔电墙防电墙进冷水 44长热水管(尼)"
+],
+"shop": "京淘厨卫配件专营店",
+"main_price": "26.95",
+"gray_price": null,
+"labels": "",
+"screen_min": "26.95",
+"screen_min_from": "主价",
+"below_by": "62.05",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+7
+],
+"product_url": "https://item.jd.com/10049511642117.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "100065236425",
+"title": "清风原木纯品无香手帕纸4层*5张90小包 纸巾小包便携装 箱装 大尺寸",
+"all_titles": [
+"清风原木纯品无香手帕纸4层*5张90小包 纸巾小包便携装 箱装 大尺寸"
+],
+"shop": "清风京东自营旗舰店",
+"main_price": "27.9",
+"gray_price": "29.9",
+"labels": "新人价",
+"screen_min": "27.9",
+"screen_min_from": "主价",
+"below_by": "61.10",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题：便携 数量 5；原表箱规 20",
+"tier": "D",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/100065236425.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10166301992863",
+"title": "清风抽纸4层90抽纸巾原木金装家用餐巾纸 面巾纸卫生纸抽实惠装 清风金装 4层 90抽*24包",
+"all_titles": [
+"清风抽纸4层90抽纸巾原木金装家用餐巾纸 面巾纸卫生纸抽实惠装 清风金装 4层 90抽*24包"
+],
+"shop": "长真清洁纸品店",
+"main_price": "27.9",
+"gray_price": "34.9",
+"labels": "到手价",
+"screen_min": "27.9",
+"screen_min_from": "主价",
+"below_by": "61.10",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装数量与原表不同",
+"pack_hint_detail": "标题数量 24,24，原表箱规 20",
+"tier": "D",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/10166301992863.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10039464233595",
+"title": "防电墙 电热水器防电墙接头海尔电热水器防电墙接头美的通用隔电墙 铜牙防电墙",
+"all_titles": [
+"防电墙 电热水器防电墙接头海尔电热水器防电墙接头美的通用隔电墙 铜牙防电墙"
+],
+"shop": "京快家装建材专营店",
+"main_price": "28.42",
+"gray_price": null,
+"labels": "",
+"screen_min": "28.42",
+"screen_min_from": "主价",
+"below_by": "60.58",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+5
+],
+"product_url": "https://item.jd.com/10039464233595.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10221381673164",
+"title": "清风纸巾原木盒装纸抽 硬纸盒面巾纸2层200抽盒装家用擦手餐纸卫生纸 2层 200抽*6盒",
+"all_titles": [
+"清风纸巾原木盒装纸抽 硬纸盒面巾纸2层200抽盒装家用擦手餐纸卫生纸 2层 200抽*6盒"
+],
+"shop": "嘉和嘉旺纸品专营店",
+"main_price": "28.9",
+"gray_price": null,
+"labels": "",
+"screen_min": "28.9",
+"screen_min_from": "主价",
+"below_by": "60.10",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题： 数量 6；原表箱规 20",
+"tier": "D",
+"pages": [
+5
+],
+"product_url": "https://item.jd.com/10221381673164.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10067903853067",
+"title": "双菱【药房直售】 热敷灵辅助促进血液循环热敷包热敷贴暖保暖护理 热敷灵10袋",
+"all_titles": [
+"双菱【药房直售】 热敷灵辅助促进血液循环热敷包热敷贴暖保暖护理 热敷灵10袋"
+],
+"shop": "米之朵医疗器械专营店",
+"main_price": "28.9",
+"gray_price": "34",
+"labels": "到手价",
+"screen_min": "28.9",
+"screen_min_from": "主价",
+"below_by": "60.10",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题： 数量 10；原表箱规 20",
+"tier": "D",
+"pages": [
+7
+],
+"product_url": "https://item.jd.com/10067903853067.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10135199315535",
+"title": "清风【厚实柔软】清风手帕纸金装系列8张4层加厚餐巾纸可爱迷你小包随 清风手帕纸36包(3条)",
+"all_titles": [
+"清风【厚实柔软】清风手帕纸金装系列8张4层加厚餐巾纸可爱迷你小包随 清风手帕纸36包(3条)"
+],
+"shop": "明纳厂商店",
+"main_price": "28.93",
+"gray_price": null,
+"labels": "",
+"screen_min": "28.93",
+"screen_min_from": "主价",
+"below_by": "60.07",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装数量与原表不同",
+"pack_hint_detail": "标题数量 36，原表箱规 20",
+"tier": "D",
+"pages": [
+6
+],
+"product_url": "https://item.jd.com/10135199315535.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10233167558828",
+"title": "家用洗手间吸油擦手纸5包",
+"all_titles": [
+"家用洗手间吸油擦手纸5包"
+],
+"shop": "铄沣清洁纸品专营店",
+"main_price": "29.3",
+"gray_price": "38",
+"labels": "到手价",
+"screen_min": "29.3",
+"screen_min_from": "主价",
+"below_by": "59.70",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题： 数量 5；原表箱规 20",
+"tier": "D",
+"pages": [
+1
+],
+"product_url": "https://item.jd.com/10233167558828.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "100134989565",
+"title": "清风【李昀锐推荐】抽纸悬挂式 棉柔挂抽4层250抽*10提挂抽擦手纸整箱",
+"all_titles": [
+"清风【李昀锐推荐】抽纸悬挂式 棉柔挂抽4层250抽*10提挂抽擦手纸整箱"
+],
+"shop": "清风京东自营旗舰店",
+"main_price": "29.9",
+"gray_price": null,
+"labels": "",
+"screen_min": "29.9",
+"screen_min_from": "主价",
+"below_by": "59.10",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题： 数量 10,10；原表箱规 20",
+"tier": "D",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/100134989565.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10027188622001",
+"title": "同城热水器维保上门服务太阳能壁挂炉天然气燃气灶煤气灶空气能打不着火抽油烟机清洗家电修理检测师傅 燃气热水器维修服务上门",
+"all_titles": [
+"同城热水器维保上门服务太阳能壁挂炉天然气燃气灶煤气灶空气能打不着火抽油烟机清洗家电修理检测师傅 燃气热水器维修服务上门"
+],
+"shop": "到家维修专营店",
+"main_price": "29.9",
+"gray_price": null,
+"labels": "",
+"screen_min": "29.9",
+"screen_min_from": "主价",
+"below_by": "59.10",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/10027188622001.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10047852509003",
+"title": "同城热水器维保上门服务太阳能壁挂炉天然气燃气灶煤气灶空气能打不着火抽油烟机清洗家电修理检测师傅 天然气灶维修服务",
+"all_titles": [
+"同城热水器维保上门服务太阳能壁挂炉天然气燃气灶煤气灶空气能打不着火抽油烟机清洗家电修理检测师傅 天然气灶维修服务"
+],
+"shop": "到家维修专营店",
+"main_price": "29.9",
+"gray_price": null,
+"labels": "",
+"screen_min": "29.9",
+"screen_min_from": "主价",
+"below_by": "59.10",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+5
+],
+"product_url": "https://item.jd.com/10047852509003.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10027188622004",
+"title": "同城热水器维保上门服务太阳能壁挂炉天然气燃气灶煤气灶空气能打不着火抽油烟机清洗家电修理检测师傅 壁挂炉维修服务",
+"all_titles": [
+"同城热水器维保上门服务太阳能壁挂炉天然气燃气灶煤气灶空气能打不着火抽油烟机清洗家电修理检测师傅 壁挂炉维修服务"
+],
+"shop": "到家维修专营店",
+"main_price": "29.9",
+"gray_price": null,
+"labels": "",
+"screen_min": "29.9",
+"screen_min_from": "主价",
+"below_by": "59.10",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+5
+],
+"product_url": "https://item.jd.com/10027188622004.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10202301078950",
+"title": "清风原木纯品抽纸3层100抽经典装家庭实惠装 官方正品 3层 100抽*10包 190mm*120mm 100抽",
+"all_titles": [
+"清风原木纯品抽纸3层100抽经典装家庭实惠装 官方正品 3层 100抽*10包 190mm*120mm 100抽"
+],
+"shop": "雅悦甄选店",
+"main_price": "31.3",
+"gray_price": null,
+"labels": "",
+"screen_min": "31.3",
+"screen_min_from": "主价",
+"below_by": "57.70",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装数量与原表不同",
+"pack_hint_detail": "标题数量 10,10,120，原表箱规 20",
+"tier": "D",
+"pages": [
+7
+],
+"product_url": "https://item.jd.com/10202301078950.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10033517427689",
+"title": "海尔电热水器外置隔电墙万家乐万和小厨宝冷热水通用型防电墙配件铜螺纹 冷热隔电墙两个装",
+"all_titles": [
+"海尔电热水器外置隔电墙万家乐万和小厨宝冷热水通用型防电墙配件铜螺纹 冷热隔电墙两个装"
+],
+"shop": "流浪家装建材专营店",
+"main_price": "31.45",
+"gray_price": "37",
+"labels": "到手价",
+"screen_min": "31.45",
+"screen_min_from": "主价",
+"below_by": "57.55",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/10033517427689.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10100139524461",
+"title": "懒人抹布家用三折1层200抽*6包",
+"all_titles": [
+"懒人抹布家用三折1层200抽*6包"
+],
+"shop": "淘淘清洁纸品店",
+"main_price": "31.9",
+"gray_price": null,
+"labels": "",
+"screen_min": "31.9",
+"screen_min_from": "主价",
+"below_by": "57.10",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题： 数量 6,6；原表箱规 20",
+"tier": "D",
+"pages": [
+1,
+2
+],
+"product_url": "https://item.jd.com/10100139524461.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10126146301970",
+"title": "清风 原木纯品 2层200抽*3盒盒装抽纸 卫生纸 纸巾 餐巾纸 200抽*6盒",
+"all_titles": [
+"清风 原木纯品 2层200抽*3盒盒装抽纸 卫生纸 纸巾 餐巾纸 200抽*6盒"
+],
+"shop": "名酒个护薄利店小店",
+"main_price": "31.9",
+"gray_price": null,
+"labels": "",
+"screen_min": "31.9",
+"screen_min_from": "主价",
+"below_by": "57.10",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题： 数量 3,6；原表箱规 20",
+"tier": "D",
+"pages": [
+6
+],
+"product_url": "https://item.jd.com/10126146301970.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10028009262851",
+"title": "致荟树海尔电热水器外置隔电墙万家乐万和小厨宝冷热水通用型防电墙配件 冷热隔电墙两个装",
+"all_titles": [
+"致荟树海尔电热水器外置隔电墙万家乐万和小厨宝冷热水通用型防电墙配件 冷热隔电墙两个装"
+],
+"shop": "太空人家装建材专营店",
+"main_price": "32.2",
+"gray_price": "34.9",
+"labels": "新人价",
+"screen_min": "32.2",
+"screen_min_from": "主价",
+"below_by": "56.80",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/10028009262851.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10221554598569",
+"title": "清风抽纸面巾纸卫生纸餐巾纸四层加厚原木纯品纸巾实惠装 5层 300张*30包 【家庭囤货装】（60抽/包）",
+"all_titles": [
+"清风抽纸面巾纸卫生纸餐巾纸四层加厚原木纯品纸巾实惠装 5层 300张*30包 【家庭囤货装】（60抽/包）"
+],
+"shop": "清风纸巾官方旗舰店",
+"main_price": "33.9",
+"gray_price": "39.9",
+"labels": "到手价",
+"screen_min": "33.9",
+"screen_min_from": "主价",
+"below_by": "55.10",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装数量与原表不同",
+"pack_hint_detail": "标题数量 30,30，原表箱规 20",
+"tier": "D",
+"pages": [
+5
+],
+"product_url": "https://item.jd.com/10221554598569.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10074878969500",
+"title": "通用九阳养生壶配件壶体DGD1506BQ/WY4121/WY155玻璃杯单玻璃壶身 DGD1506BQ/玻璃杯",
+"all_titles": [
+"通用九阳养生壶配件壶体DGD1506BQ/WY4121/WY155玻璃杯单玻璃壶身 DGD1506BQ/玻璃杯"
+],
+"shop": "精选电器配件商城小店",
+"main_price": "35",
+"gray_price": null,
+"labels": "",
+"screen_min": "35",
+"screen_min_from": "主价",
+"below_by": "54.00",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/10074878969500.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "33996180857",
+"title": "妙天成适用于Midea/美的 全铜安全阀泄压阀单向0.75M电热水器通用配件 加强版（漏水选用）",
+"all_titles": [
+"妙天成适用于Midea/美的 全铜安全阀泄压阀单向0.75M电热水器通用配件 加强版（漏水选用）"
+],
+"shop": "妙天成雍亥专卖店",
+"main_price": "35",
+"gray_price": null,
+"labels": "",
+"screen_min": "35",
+"screen_min_from": "主价",
+"below_by": "54.00",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/33996180857.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10099650975330",
+"title": "商场酒店商用吸水纸厨房卫生1层",
+"all_titles": [
+"商场酒店商用吸水纸厨房卫生1层"
+],
+"shop": "东东清洁纸品店",
+"main_price": "35.9",
+"gray_price": null,
+"labels": "",
+"screen_min": "35.9",
+"screen_min_from": "主价",
+"below_by": "53.10",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+1
+],
+"product_url": "https://item.jd.com/10099650975330.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10123215360185",
+"title": "清风平板纸家用卫生纸2层175抽压花方包纸巾商用酒店厕所用手纸8包邮 清风平板纸 175抽*8包",
+"all_titles": [
+"清风平板纸家用卫生纸2层175抽压花方包纸巾商用酒店厕所用手纸8包邮 清风平板纸 175抽*8包"
+],
+"shop": "森洁家庭清洁店",
+"main_price": "36.8",
+"gray_price": null,
+"labels": "",
+"screen_min": "36.8",
+"screen_min_from": "主价",
+"below_by": "52.20",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题： 数量 8,8,8；原表箱规 20",
+"tier": "D",
+"pages": [
+5
+],
+"product_url": "https://item.jd.com/10123215360185.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10020195805580",
+"title": "一靓万家乐海尔隔电墙电热水器通用防电墙樱花电热水器配件史密斯防电墙 漏电显示隔电墙【两个装】",
+"all_titles": [
+"一靓万家乐海尔隔电墙电热水器通用防电墙樱花电热水器配件史密斯防电墙 漏电显示隔电墙【两个装】"
+],
+"shop": "一靓卫浴旗舰店",
+"main_price": "38",
+"gray_price": "40",
+"labels": "补贴到手价",
+"screen_min": "38",
+"screen_min_from": "主价",
+"below_by": "51.00",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/10020195805580.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "100169516323",
+"title": "斑布手帕纸2层35抽*36包 随身抽 便携小包装纸巾抽纸原生竹浆无刺激",
+"all_titles": [
+"斑布手帕纸2层35抽*36包 随身抽 便携小包装纸巾抽纸原生竹浆无刺激"
+],
+"shop": "斑布京东自营旗舰店",
+"main_price": "40.9",
+"gray_price": "44.9",
+"labels": "到手价",
+"screen_min": "40.9",
+"screen_min_from": "主价",
+"below_by": "48.10",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题：便携 数量 36,36；原表箱规 20",
+"tier": "D",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/100169516323.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10233616909426",
+"title": "唯洁雅罗小黑联名纯水湿厕纸大包家用婴儿可用湿厕纸80片 80片*4包",
+"all_titles": [
+"唯洁雅罗小黑联名纯水湿厕纸大包家用婴儿可用湿厕纸80片 80片*4包"
+],
+"shop": "唯洁雅官方旗舰店",
+"main_price": "41.9",
+"gray_price": "69.37",
+"labels": "新人价",
+"screen_min": "41.9",
+"screen_min_from": "主价",
+"below_by": "47.10",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题： 数量 4,4；原表箱规 20",
+"tier": "D",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/10233616909426.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10067996599060",
+"title": "浴冠辰热水器防电墙通用型电热水器隔电墙进出水接口配件配大全阻电墙 美的海尔冷水",
+"all_titles": [
+"浴冠辰热水器防电墙通用型电热水器隔电墙进出水接口配件配大全阻电墙 美的海尔冷水"
+],
+"shop": "京淘电专营店",
+"main_price": "45",
+"gray_price": null,
+"labels": "",
+"screen_min": "45",
+"screen_min_from": "主价",
+"below_by": "44.00",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+5
+],
+"product_url": "https://item.jd.com/10067996599060.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10034111280020",
+"title": "京加明万家乐海尔隔电墙电热水器通用防电墙樱花电热水器配件史密斯防电 铜牙防电墙",
+"all_titles": [
+"京加明万家乐海尔隔电墙电热水器通用防电墙樱花电热水器配件史密斯防电 铜牙防电墙"
+],
+"shop": "踏月五金工具专营店",
+"main_price": "45",
+"gray_price": null,
+"labels": "",
+"screen_min": "45",
+"screen_min_from": "主价",
+"below_by": "44.00",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+7
+],
+"product_url": "https://item.jd.com/10034111280020.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10207070907131",
+"title": "清风手帕纸 金装原木纯品72包/12包小包面巾纸 餐巾纸卫生纸随身便携 金装原木【4条48包】 4层 8片*48包",
+"all_titles": [
+"清风手帕纸 金装原木纯品72包/12包小包面巾纸 餐巾纸卫生纸随身便携 金装原木【4条48包】 4层 8片*48包"
+],
+"shop": "健康生活百货店",
+"main_price": "45.57",
+"gray_price": "49",
+"labels": "到手价",
+"screen_min": "45.57",
+"screen_min_from": "主价",
+"below_by": "43.43",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题：便携 数量 72,12,48,48,48；原表箱规 20",
+"tier": "D",
+"pages": [
+6
+],
+"product_url": "https://item.jd.com/10207070907131.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "100299707349",
+"title": "唯洁雅婴童乳霜纸面巾加大加厚云柔巾婴儿柔纸巾4层70抽8包",
+"all_titles": [
+"唯洁雅婴童乳霜纸面巾加大加厚云柔巾婴儿柔纸巾4层70抽8包"
+],
+"shop": "唯洁雅京东自营旗舰店",
+"main_price": "49.9",
+"gray_price": "66.53",
+"labels": "到手价",
+"screen_min": "49.9",
+"screen_min_from": "主价",
+"below_by": "39.10",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "标题写明小包装",
+"pack_hint_detail": "标题： 数量 8；原表箱规 20",
+"tier": "D",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/100299707349.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10196911756019",
+"title": "清风金装抽纸4层90抽24包s码抽纸整箱卫生纸婴儿用纸纸巾 清风金装抽纸4层90抽48包",
+"all_titles": [
+"清风金装抽纸4层90抽24包s码抽纸整箱卫生纸婴儿用纸纸巾 清风金装抽纸4层90抽48包"
+],
+"shop": "长真纸品店",
+"main_price": "52.9",
+"gray_price": "57.9",
+"labels": "到手价",
+"screen_min": "52.9",
+"screen_min_from": "主价",
+"below_by": "36.10",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装数量与原表不同",
+"pack_hint_detail": "标题数量 24,48，原表箱规 20",
+"tier": "D",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/10196911756019.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "100044631157",
+"title": "清风抽纸【李昀锐同款】金装柔厚 4层80抽*24包面巾纸家用 升级整箱",
+"all_titles": [
+"清风抽纸【李昀锐同款】金装柔厚 4层80抽*24包面巾纸家用 升级整箱"
+],
+"shop": "清风纸品京东自营专卖店",
+"main_price": "54.9",
+"gray_price": "57.9",
+"labels": "新人价",
+"screen_min": "54.9",
+"screen_min_from": "主价",
+"below_by": "34.10",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装数量与原表不同",
+"pack_hint_detail": "标题数量 24,24，原表箱规 20",
+"tier": "D",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/100044631157.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10236013491389",
+"title": "图嘉星DL-419鼓架适用奔图M6709DW/M7109D/M7209FD/P3019DW打印机P3019DN P3019dw 粉盒硒鼓碳粉盒TL-419鼓架 标准 标准",
+"all_titles": [
+"图嘉星DL-419鼓架适用奔图M6709DW/M7109D/M7209FD/P3019DW打印机P3019DN P3019dw 粉盒硒鼓碳粉盒TL-419鼓架 标准 标准"
+],
+"shop": "图嘉星办公耗材旗舰店",
+"main_price": "59",
+"gray_price": null,
+"labels": "",
+"screen_min": "59",
+"screen_min_from": "主价",
+"below_by": "30.00",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+7
+],
+"product_url": "https://item.jd.com/10236013491389.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10158425725243",
+"title": "清风抽纸原木纯品4层80抽纸巾卫生纸大包加厚抽纸面巾纸餐巾纸整箱 4层 80抽*48包",
+"all_titles": [
+"清风抽纸原木纯品4层80抽纸巾卫生纸大包加厚抽纸面巾纸餐巾纸整箱 4层 80抽*48包"
+],
+"shop": "清风锐谷专卖店",
+"main_price": "59.8",
+"gray_price": null,
+"labels": "",
+"screen_min": "59.8",
+"screen_min_from": "主价",
+"below_by": "29.20",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装数量与原表不同",
+"pack_hint_detail": "标题数量 48,48，原表箱规 20",
+"tier": "D",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/10158425725243.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10208311547842",
+"title": "清风抽纸4层90抽M码卡皮巴拉擦手纸餐巾纸卫生纸面巾纸批发整箱 M码加大 4层 90抽*40包",
+"all_titles": [
+"清风抽纸4层90抽M码卡皮巴拉擦手纸餐巾纸卫生纸面巾纸批发整箱 M码加大 4层 90抽*40包"
+],
+"shop": "清风官方旗舰店",
+"main_price": "59.8",
+"gray_price": null,
+"labels": "",
+"screen_min": "59.8",
+"screen_min_from": "主价",
+"below_by": "29.20",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装数量与原表不同",
+"pack_hint_detail": "标题数量 40,40，原表箱规 20",
+"tier": "D",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/10208311547842.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10197394964710",
+"title": "清风抽纸4层90抽M码卡皮巴拉擦手纸餐巾纸卫生纸面巾纸批发整箱 【360张/包】 4层 90抽*40包",
+"all_titles": [
+"清风抽纸4层90抽M码卡皮巴拉擦手纸餐巾纸卫生纸面巾纸批发整箱 【360张/包】 4层 90抽*40包"
+],
+"shop": "清风纸巾旗舰店",
+"main_price": "59.8",
+"gray_price": null,
+"labels": "",
+"screen_min": "59.8",
+"screen_min_from": "主价",
+"below_by": "29.20",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装数量与原表不同",
+"pack_hint_detail": "标题数量 40,40，原表箱规 20",
+"tier": "D",
+"pages": [
+5
+],
+"product_url": "https://item.jd.com/10197394964710.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "100162718018",
+"title": "清风抽纸 厚柔4层75抽*48包M码 家庭装纸巾纸抽 面巾纸餐巾纸 整箱装",
+"all_titles": [
+"清风抽纸 厚柔4层75抽*48包M码 家庭装纸巾纸抽 面巾纸餐巾纸 整箱装"
+],
+"shop": "清风京东自营旗舰店",
+"main_price": "60.9",
+"gray_price": "62.9",
+"labels": "新人价",
+"screen_min": "60.9",
+"screen_min_from": "主价",
+"below_by": "28.10",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装数量与原表不同",
+"pack_hint_detail": "标题数量 48,48，原表箱规 20",
+"tier": "D",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/100162718018.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10180653495940",
+"title": "清风B913A1S擦手纸200抽20包商用整箱酒店卫生间厕所专用檫手纸巾一次 【B913A1C】230*225mm加大加厚 整箱10包",
+"all_titles": [
+"清风B913A1S擦手纸200抽20包商用整箱酒店卫生间厕所专用檫手纸巾一次 【B913A1C】230*225mm加大加厚 整箱10包"
+],
+"shop": "清风 BREEZE元源专卖店",
+"main_price": "61.5",
+"gray_price": "69.89",
+"labels": "到手价",
+"screen_min": "61.5",
+"screen_min_from": "主价",
+"below_by": "27.50",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索矛盾",
+"pack_hint_detail": "标题同时含 20 与 10；原表箱规 20",
+"tier": "D",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/10180653495940.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10041335720968",
+"title": "脉秀美的 万家乐万和电热水器防电墙隔电墙 防漏电配件 神兽大流量防电墙(1只价)",
+"all_titles": [
+"脉秀美的 万家乐万和电热水器防电墙隔电墙 防漏电配件 神兽大流量防电墙(1只价)"
+],
+"shop": "新弘特生活电器专营店",
+"main_price": "66.8",
+"gray_price": null,
+"labels": "",
+"screen_min": "66.8",
+"screen_min_from": "主价",
+"below_by": "22.20",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/10041335720968.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10070107458708",
+"title": "清风抽纸300张48包4层75抽纸巾面巾纸餐巾纸擦手纸卫生纸家用整箱 4层 300张*48包",
+"all_titles": [
+"清风抽纸300张48包4层75抽纸巾面巾纸餐巾纸擦手纸卫生纸家用整箱 4层 300张*48包"
+],
+"shop": "清风官方旗舰店",
+"main_price": "67.45",
+"gray_price": "69.54",
+"labels": "到手价",
+"screen_min": "67.45",
+"screen_min_from": "主价",
+"below_by": "21.55",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装数量与原表不同",
+"pack_hint_detail": "标题数量 48,48,48，原表箱规 20",
+"tier": "D",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/10070107458708.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10148747789989",
+"title": "清风抽纸金装厚柔可湿水面巾纸餐巾纸巾批发卫生纸家庭实惠装抽纸整箱 厚柔 4层 80抽*48包 【2箱装】",
+"all_titles": [
+"清风抽纸金装厚柔可湿水面巾纸餐巾纸巾批发卫生纸家庭实惠装抽纸整箱 厚柔 4层 80抽*48包 【2箱装】"
+],
+"shop": "羽诺纸品专营店",
+"main_price": "67.8",
+"gray_price": "79.8",
+"labels": "到手价",
+"screen_min": "67.8",
+"screen_min_from": "主价",
+"below_by": "21.20",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装数量与原表不同",
+"pack_hint_detail": "标题数量 48,48，原表箱规 20",
+"tier": "D",
+"pages": [
+5
+],
+"product_url": "https://item.jd.com/10148747789989.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10132684964604",
+"title": "清风抽纸S码30包加厚300张4层75抽餐巾纸面巾纸卫生纸擦手纸批发整箱 S码 4层 75抽*30包",
+"all_titles": [
+"清风抽纸S码30包加厚300张4层75抽餐巾纸面巾纸卫生纸擦手纸批发整箱 S码 4层 75抽*30包"
+],
+"shop": "清风官方旗舰店",
+"main_price": "69.9",
+"gray_price": null,
+"labels": "",
+"screen_min": "69.9",
+"screen_min_from": "主价",
+"below_by": "19.10",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装数量与原表不同",
+"pack_hint_detail": "标题数量 30,30,30，原表箱规 20",
+"tier": "D",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/10132684964604.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10033420973797",
+"title": "潜水艇（Submarine）油烟机烟道止逆阀厨房专用烟道阀方太止回阀老板止烟阀通用 【ABS材质】油烟机止逆阀含胶+铝箔纸+螺钉",
+"all_titles": [
+"潜水艇（Submarine）油烟机烟道止逆阀厨房专用烟道阀方太止回阀老板止烟阀通用 【ABS材质】油烟机止逆阀含胶+铝箔纸+螺钉"
+],
+"shop": "潜水艇卫浴龙头旗舰店",
+"main_price": "85",
+"gray_price": null,
+"labels": "",
+"screen_min": "85",
+"screen_min_from": "主价",
+"below_by": "4.00",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+4
+],
+"product_url": "https://item.jd.com/10033420973797.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "10081368466107",
+"title": "潮禹适配海尔茶吧机通用烧水壶304不锈钢单个壶加热壶配件 高硼硅蓝光水壶(免开盖A)",
+"all_titles": [
+"潮禹适配海尔茶吧机通用烧水壶304不锈钢单个壶加热壶配件 高硼硅蓝光水壶(免开盖A)"
+],
+"shop": "创信电器小店",
+"main_price": "87",
+"gray_price": "89",
+"labels": "到手价",
+"screen_min": "87",
+"screen_min_from": "主价",
+"below_by": "2.00",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+5
+],
+"product_url": "https://item.jd.com/10081368466107.html",
+"ad_any": false,
+"review_status": "未审核"
+},
+{
+"sku": "B913A1S",
+"red_line": "89.00",
+"data_sku": "64815050242",
+"title": "双飞燕（A4TECH）3100N 104键无线鼠标键盘套装防水办公商务家用键鼠套件轻薄省电键盘 3100N 无线键盘鼠标套装",
+"all_titles": [
+"双飞燕（A4TECH）3100N 104键无线鼠标键盘套装防水办公商务家用键鼠套件轻薄省电键盘 3100N 无线键盘鼠标套装"
+],
+"shop": "双飞燕旗舰店",
+"main_price": "88",
+"gray_price": null,
+"labels": "",
+"screen_min": "88",
+"screen_min_from": "主价",
+"below_by": "1.00",
+"bucket": "型号待确认低价候选",
+"model_judgement": "型号信息不足",
+"pack_hint": "包装线索不明",
+"pack_hint_detail": "标题无可比包装数量",
+"tier": "D",
+"pages": [
+3
+],
+"product_url": "https://item.jd.com/64815050242.html",
+"ad_any": false,
+"review_status": "未审核"
+}
+],
+"old_dashboard": [
+{
+"data_sku": "10172238537815",
+"tier": "B",
+"price": "88.00",
+"title": "清风擦手纸洗手间抹手纸吸水20包"
+},
+{
+"data_sku": "10230442432058",
+"tier": "B",
+"price": "79.00",
+"title": "清风B913A1S擦手纸200抽20包商用整箱酒店卫生间厕所专用檫手纸巾一次 【A913AYS】225*198mm新品上新 整箱20包"
+},
+{
+"data_sku": "10217748642198",
+"tier": "A2",
+"price": "79.98",
+"title": "清风卫生纸200抽整箱20包商务专用檫卫生纸巾B913A1S酒店一次性抹 10包"
+},
+{
+"data_sku": "10230272663622",
+"tier": "A2",
+"price": "77.10",
+"title": "清风B913A1S擦手纸商用整箱200抽厕所卫生间家用一次性檫手纸巾抽 35"
+},
+{
+"data_sku": "10239359691442",
+"tier": "C",
+"price": "74.32",
+"title": "清风B913A1S卫生纸商用200抽化妆室厕所厨房专用商务纸巾酒店加厚 10包 1层 1张*1包"
+},
+{
+"data_sku": "10193879219360",
+"tier": "C",
+"price": "74.02",
+"title": "清风B913A1S卫生纸商用200抽化妆室厕所厨房专用商务纸巾酒店加厚 10包"
+},
+{
+"data_sku": "64815050242",
+"tier": "D",
+"price": "88.00",
+"title": "双飞燕（A4TECH）3100N 104键无线鼠标键盘套装防水办公商务家用键鼠套件轻薄省电键盘 3100N 无线键盘鼠标套装"
+},
+{
+"data_sku": "10081368466107",
+"tier": "D",
+"price": "87.00",
+"title": "潮禹适配海尔茶吧机通用烧水壶304不锈钢单个壶加热壶配件 高硼硅蓝光水壶(免开盖A)"
+},
+{
+"data_sku": "10033420973797",
+"tier": "D",
+"price": "85.00",
+"title": "潜水艇（Submarine）油烟机烟道止逆阀厨房专用烟道阀方太止回阀老板止烟阀通用 【ABS材质】油烟机止逆阀含胶+铝箔纸+螺钉"
+},
+{
+"data_sku": "10132684964604",
+"tier": "D",
+"price": "69.90",
+"title": "清风抽纸S码30包加厚300张4层75抽餐巾纸面巾纸卫生纸擦手纸批发整箱 S码 4层 75抽*30包"
+}
+]
+}

@@ -49,6 +49,15 @@ DEFAULT_SEARCH_TIMEOUT_SECONDS = 900
 SAFETY_CANDIDATE_CAP = 2000
 # Runaway-loop guard only (real end comes from pager evidence). 60 ≥ longest observed hint (52).
 MAX_PAGES_SAFETY = 60
+# v4.2.3-p4 segmented collection: one WorkBuddy command must return well before its ~600 s limit (20261203
+# B913A: killed at 601 s on page 13 of 16). A segment stops AFTER a confirmed page and BEFORE the next page turn;
+# the run stays resumable (checkpoint next_page_to_collect) and is never marked complete by a segment stop.
+STOP_SEGMENT_LIMIT = "SEGMENT_LIMIT"
+# Resume re-walks pages 1..N-1 by clicking 「下一页」 (no page URL is guessed). When that walk alone would not fit
+# into one segment, stop before touching the page and ask the user (never loop without progress).
+STOP_SEGMENT_RESUME_TOO_DEEP = "SEGMENT_RESUME_TOO_DEEP"
+SEGMENT_PAGE_EST_S = 60   # one page: scroll passes + extraction (20261203 B913A: 41–54 s)
+SEGMENT_TURN_EST_S = 12   # one 「下一页」 turn incl. grid wait (20261203 B913A: ~11 s)
 # ≥ this share of a page's ids already seen on earlier pages → coverage risk for human review.
 # 20261119: B913A p2 25/59, B915A p2 30/60 (present in the final grid → JD-returned repeats).
 CROSS_PAGE_OVERLAP_RISK = 0.3
@@ -419,6 +428,8 @@ def classify_completeness(
             incomplete_reasons.append(f"budget_or_cap_stop:{stop_reason}")
         if restricted:
             incomplete_reasons.append("restricted")
+        if stop_reason in bsk_rt.BSK_CONTROL_STOP_REASONS:
+            incomplete_reasons.append(f"browserskill_control:{stop_reason}")
         if page_failures:
             incomplete_reasons.append("page_failures")
         if not end_evidence:
@@ -709,6 +720,9 @@ def run_collect_all(
     bsk_exe: Path | None = None,
     reuse_search_tab: bool = True,
     focus_window: bool = False,
+    segment_pages: int | None = None,
+    segment_seconds: int | None = None,
+    owner_tag: str | None = None,
 ) -> dict[str, Any]:
     query = (query or "").strip()
     if not query:
@@ -717,6 +731,10 @@ def run_collect_all(
         raise ValueError(f"max_pages 安全范围 1..{MAX_PAGES_SAFETY}")
     if search_timeout_seconds < 30 or search_timeout_seconds > 1800:
         raise ValueError("search_timeout_seconds 安全范围 30..1800")
+    if segment_pages is not None and not 1 <= int(segment_pages) <= MAX_PAGES_SAFETY:
+        raise ValueError(f"segment_pages 安全范围 1..{MAX_PAGES_SAFETY}")
+    if segment_seconds is not None and not 120 <= int(segment_seconds) <= 1800:
+        raise ValueError("segment_seconds 安全范围 120..1800")
     backend = (backend or BACKEND_PLAYWRIGHT).strip().lower()
     if backend not in {BACKEND_PLAYWRIGHT, BACKEND_BSK}:
         raise ValueError(f"backend 仅支持 {BACKEND_PLAYWRIGHT}|{BACKEND_BSK}")
@@ -749,7 +767,7 @@ def run_collect_all(
             )
         run_id = resume_run_id
         checkpoint.setdefault("resume_segments", []).append(
-            {"resumed_at_utc": utc_iso(), "from_page": checkpoint.get("next_page_to_collect")}
+            {"resumed_at_utc": utc_iso(), "from_page": checkpoint.get("next_page_to_collect"), "owner_tag": owner_tag}
         )
         # Keep original page completion timestamps; do not rewrite completed pages.
         # Allow CLI to raise safety budgets on resume (never lower below checkpoint).
@@ -760,6 +778,8 @@ def run_collect_all(
         )
         checkpoint["max_pages"] = max_pages
         checkpoint["search_timeout_seconds"] = search_timeout_seconds
+        if owner_tag:
+            checkpoint["owner_tag"] = owner_tag  # the invocation now driving this run (job:batch:sku:nonce)
     else:
         run_id = f"{utc_stamp()}_collect_{secrets.token_hex(3)}"
         run_dir = COLLECT_ROOT / run_id
@@ -773,11 +793,33 @@ def run_collect_all(
             expected_model=expected_model,
             backend=backend,
         )
+        if owner_tag:
+            checkpoint["owner_tag"] = owner_tag
         write_json_atomic(run_dir / "checkpoint.json", checkpoint)
 
     lock = CollectLock(run_dir)
     lock.acquire()
     started = utc_now()
+    if resume_run_id:
+        # the owner tag of this invocation is on disk before any page work (crash-recovery identity)
+        write_json_atomic(run_dir / "checkpoint.json", checkpoint)
+    seg = {"pages": 0, "t0": time.monotonic(), "pages_cap": int(segment_pages) if segment_pages else None,
+           "seconds": int(segment_seconds) if segment_seconds else None}
+
+    def segment_elapsed() -> float:
+        return time.monotonic() - seg["t0"]
+
+    def segment_full() -> bool:
+        """After a confirmed page, before the next turn: stop this segment here (the run stays resumable)."""
+        if seg["pages_cap"] is not None and seg["pages"] >= seg["pages_cap"]:
+            return True
+        return bool(seg["seconds"]) and segment_elapsed() + SEGMENT_TURN_EST_S + SEGMENT_PAGE_EST_S > seg["seconds"]
+
+    def resume_walk_fits(start: int) -> bool:
+        """Walking 1→start plus one page must fit into this segment; otherwise do not start walking at all."""
+        if not seg["seconds"] or start <= 1:
+            return True
+        return segment_elapsed() + (start - 1) * SEGMENT_TURN_EST_S + SEGMENT_PAGE_EST_S <= seg["seconds"]
     deadline = started.timestamp() + search_timeout_seconds
     occurrences: list[dict[str, Any]] = []
     # Reload prior occurrences on resume
@@ -816,6 +858,8 @@ def run_collect_all(
     restricted = False
     last_pager: dict[str, Any] | None = None
     close_ok = False
+    loop_closed = False  # BSK: the page loop ended normally (close_ok also needs a verified session stop)
+    bsk_page_stop: dict[str, Any] = {}  # BSK: a page whose state read stayed refused (v4.2.3-p1)
 
     def timed_out() -> bool:
         return utc_now().timestamp() >= deadline
@@ -891,7 +935,20 @@ def run_collect_all(
                 return False
             if page_result.get("load_status") == "EXTRACTION_FAILED":
                 page_failures.append(f"page_{page_index}_extract_failed")
-                stop_reason = p3a.STOP_EXTRACTION_FAILED
+                # BSK state read refused even after its one settled resync: a BrowserSkill stop, not a JD result
+                stop_reason = page_result.get("bsk_stop_reason") or p3a.STOP_EXTRACTION_FAILED
+                if page_result.get("bsk_stop_reason"):
+                    srs = page_result.get("state_read_stop") or {}
+                    srec = srs.get("recovery") or {}
+                    bsk_page_stop.update({
+                        "detail": (f"第{page_index}页第{srs.get('scroll_pass')}次读取：已取得控制权，京东促销弹窗在有限等待"
+                                   f"（共 {srec.get('wait_total_ms')} 毫秒，{srec.get('rounds')} 轮）内未自然消失，未点击、未关闭")
+                        if page_result["bsk_stop_reason"] == bsk_rt.PROMO_MODAL_TIMEOUT
+                        else f"第{page_index}页第{srs.get('scroll_pass')}次读取：已取得控制权，但页面状态读取在重新同步后仍被拒绝"
+                        if page_result["bsk_stop_reason"] == bsk_rt.BSK_OBSERVATION_STALE
+                        else f"第{page_index}页读取时 BrowserSkill 控制中断",
+                        "bsk_error": srs.get("error"), "page": page_index, "attempts": srs.get("attempts"),
+                        "recovery": srs.get("recovery")})
                 write_json_atomic(
                     run_dir / "pages" / f"page_{page_index:03d}.json",
                     page_result,
@@ -1032,6 +1089,7 @@ def run_collect_all(
             checkpoint["pages_completed"] = completed
             checkpoint["next_page_to_collect"] = page_index + 1
             persist()
+            seg["pages"] += 1
 
             if len(seen_global) >= SAFETY_CANDIDATE_CAP:
                 budget_hit = True
@@ -1063,6 +1121,14 @@ def run_collect_all(
                 if next_page_fn is None:
                     stop_reason = "NO_NEXT_FN"
                     break
+                if page_index >= max_pages:
+                    budget_hit = True
+                    stop_reason = p3a.STOP_HIT_PAGE_BUDGET
+                    break
+                if segment_full():
+                    budget_hit = True
+                    stop_reason = STOP_SEGMENT_LIMIT
+                    break
                 nav = next_page_fn(from_page=page_index, pager=pager)
                 if not nav.get("ok"):
                     stop_reason = str(nav.get("reason") or p3a.STOP_NO_PROGRESS)
@@ -1081,16 +1147,28 @@ def run_collect_all(
                 budget_hit = True
                 stop_reason = p3a.STOP_HIT_PAGE_BUDGET
 
+        elif backend == BACKEND_BSK and start_page > 1 and not resume_walk_fits(start_page):
+            # v4.2.3-p4: re-walking 1→start_page would not fit this segment — decide BEFORE any BrowserSkill
+            # session or JD page is opened (nothing turned, nothing read; the run stays resumable).
+            stop_reason = STOP_SEGMENT_RESUME_TOO_DEEP
+            page_failures.append(f"resume_walk_exceeds_segment:{start_page}")
+            close_ok = True  # nothing was opened
+            print(f"从第1页翻到第{start_page}页预计超出单次时间预算（每次翻页约 {SEGMENT_TURN_EST_S} 秒），"
+                  "未打开浏览器，等待人工决定")
         elif backend == BACKEND_BSK:
             if not allow_browser:
                 raise RuntimeError("allow_browser=False 需要 page_fn")
-            client = bsk_rt.BskClient(bsk_exe or bsk_rt.DEFAULT_BSK)
+            # v4.2.3-p1: every BSK command actually issued is logged (scroll count / stop evidence come from it)
+            client = bsk_rt.RecordingClient(bsk_rt.BskClient(bsk_exe or bsk_rt.DEFAULT_BSK))
             pre = bsk_rt.check_prereqs(client)
             write_json_atomic(run_dir / "bsk_prereq.json", pre)
             if not pre.get("daemon_ready"):
                 raise RuntimeError(
-                    "BrowserSkill daemon 未运行。请在独立 PowerShell（非 Cursor Agent）执行：\n"
-                    + str((PROJECT_ROOT / "scripts" / "fixtures" / "start_bsk_daemon.ps1").resolve())
+                    ("BrowserSkill daemon 未运行。请在独立 PowerShell（非 Cursor Agent）执行：\n"
+                     + str((PROJECT_ROOT / "scripts" / "fixtures" / "start_bsk_daemon.ps1").resolve())
+                     if os.name == "nt" else
+                     "BrowserSkill daemon 未运行。请双击「启动BrowserSkill.command」，或在独立「终端」窗口执行：\n"
+                     "~/.local/bin/bsk daemon start --foreground --daemon-idle 2h")
                     + "\n保持窗口打开；勿停止用户已启动的 daemon；勿回退独立 Profile。"
                 )
             pick = bsk_rt.pick_browser(pre.get("browsers_list"), browser)
@@ -1110,6 +1188,45 @@ def run_collect_all(
             checkpoint["browser_instance"] = pick.get("selector")
             checkpoint["session_id"] = session_id
             persist()
+            agent_window_id = ((sess.get("raw") or {}).get("data") or {}).get("agent_window_id") \
+                if isinstance((sess.get("raw") or {}).get("data"), dict) else None
+            bsk_stop_info: dict[str, Any] = {}
+
+            def stop_bsk_session() -> dict[str, Any]:
+                """Exactly one `session stop` per run; its real result (not a default) becomes close_ok."""
+                if not bsk_stop_info:
+                    bsk_stop_info.update(bsk_rt.stop_session_verified(client, session_id, agent_window_id=agent_window_id))
+                    bsk_stop_info["scrolls_issued"] = client.scrolls_issued()
+                    bsk_stop_info["command_log"] = list(client.log)
+                    write_json_atomic(run_dir / "bsk_session_stop.json", bsk_rt.sanitize(bsk_stop_info))
+                return bsk_stop_info
+
+            def write_control_failure(stop: str, opened_or_page: dict[str, Any], where: str) -> None:
+                write_json_atomic(run_dir / "bsk_control_failure.json", bsk_rt.sanitize({
+                    "stop_reason": stop,
+                    "stop_reason_zh": bsk_rt.BSK_CONTROL_STOP_ZH.get(stop, opened_or_page.get("stop_reason_zh")),
+                    "control_obtained": stop not in (bsk_rt.BSK_SYNC_FAILED, bsk_rt.BSK_HUMAN_CONTROL,
+                                                     bsk_rt.BSK_SESSION_ENDED, bsk_rt.BSK_PERMISSION_DENIED),
+                    "where": where,
+                    "detail": opened_or_page.get("detail"),
+                    "bsk_error": opened_or_page.get("bsk_error"),
+                    # v4.2.3-p2: bounded wait record (waits_ms / wait_total_ms / rounds / page_states / outcome)
+                    "state_read_recovery": opened_or_page.get("recovery")
+                    or ((opened_or_page.get("evidence") or {}).get("state_read") or {}).get("recovery"),
+                    "session_id": session_id,
+                    "session_start": sess,
+                    "browser_selection": pick,
+                    "bsk_exe": str(client.exe),
+                    "daemon_ready": pre.get("daemon_ready"),
+                    "evidence_files": ["bsk_open_search.json", "bsk_session_start.json", "bsk_prereq.json",
+                                       "bsk_session_stop.json"],
+                    "scrolls_issued": client.scrolls_issued(),
+                    "command_log": list(client.log),
+                    "session_stop": {k: bsk_stop_info.get(k) for k in ("ok", "close_ok", "agent_window_cleanup",
+                                                                         "session_listed_after_stop")},
+                    "recorded_at_utc": utc_iso(),
+                }))
+
             try:
                 opened = bsk_rt.open_search(
                     client,
@@ -1147,17 +1264,21 @@ def run_collect_all(
                     write_json_atomic(
                         run_dir / "bsk_login_help.json", bsk_rt.sanitize(help_res)
                     )
+                    relog = None
                     if help_res.get("ok"):
-                        # Re-check current tab only — no fresh search storm
-                        client.run(
-                            [
-                                "navigate",
-                                bsk_rt.search_url_for(query),
-                                "--session",
-                                session_id,
-                            ],
-                            timeout=90,
+                        # Re-check current tab only — no fresh search storm. The person has used the tab, so the
+                        # context-free bootstrap is gone: wait → sync → inspect, navigate at most once.
+                        relog = bsk_rt.recover_navigation(
+                            client, session_id, bsk_rt.search_url_for(query), query,
+                            first_failure={"category": "after_login_help", "effect_state": "none"},
+                            jd_redirect_is_arrival=False,
                         )
+                        write_json_atomic(run_dir / "bsk_after_login_navigate.json", bsk_rt.sanitize(relog))
+                    if relog is not None and not relog.get("ok"):
+                        opened = {"ok": False, "reason": "navigate_failed", "stop_reason": relog.get("stop_reason"),
+                                  "stop_reason_zh": bsk_rt.BSK_CONTROL_STOP_ZH.get(str(relog.get("stop_reason"))),
+                                  "detail": f"登录协助后：{relog.get('detail')}", "after_login_help": True}
+                    elif relog is not None:
                         client.run(
                             [
                                 "wait-for-element",
@@ -1195,6 +1316,45 @@ def run_collect_all(
                             "page_hint": rv.get("current_page_hint"),
                             "after_login_help": True,
                         }
+                if not opened.get("ok"):
+                    # BrowserSkill refused / could not confirm the search page: stop BEFORE any scroll or
+                    # extraction. Not an empty result list, not an end page, not a JD restriction.
+                    stop_reason = str(opened.get("stop_reason") or bsk_rt.BSK_NAVIGATION_FAILED)
+                    page_failures.append(f"open_search:{stop_reason}")
+                    stop_info = stop_bsk_session()  # real stop result, recorded before the report is finalized
+                    write_control_failure(stop_reason, opened, "open_search")
+                    head = ("BrowserSkill 已打开京东搜索页，但促销弹窗在有限等待内未自然消失" if stop_reason == bsk_rt.PROMO_MODAL_TIMEOUT
+                            else "BrowserSkill 已打开京东搜索页但未能读到稳定的页面状态" if stop_reason == bsk_rt.BSK_OBSERVATION_STALE
+                            else "BrowserSkill 未能打开京东搜索页")
+                    print(
+                        f"{head}，已停止（滚动 {client.scrolls_issued()} 次、未采集）：{opened.get('stop_reason_zh')}"
+                        f"；{opened.get('detail')}。证据：{run_dir / 'bsk_control_failure.json'}"
+                    )
+                    checkpoint["status"] = "PAUSED"
+                    checkpoint["stop_reason"] = stop_reason
+                    persist()
+                    return _finalize(
+                        close_ok=bool(stop_info.get("close_ok")),
+                        run_dir=run_dir,
+                        run_id=run_id,
+                        query=query,
+                        expected_model=expected_model,
+                        checkpoint=checkpoint,
+                        occurrences=occurrences,
+                        card_occurrences=card_occurrences,
+                        no_sku_tiles=no_sku_tiles,
+                        pages_summary=pages_summary,
+                        stop_reason=stop_reason,
+                        page_failures=page_failures,
+                        budget_hit=False,
+                        restricted=False,
+                        last_pager=None,
+                        max_pages=max_pages,
+                        search_timeout_seconds=search_timeout_seconds,
+                        started=started,
+                        backend=BACKEND_BSK,
+                        browser_instance=str(pick.get("selector")),
+                    )
                 if opened.get("login_required") or opened.get("restriction_tip"):
                     restricted = True
                     tip = str(opened.get("restriction_tip") or "")
@@ -1246,7 +1406,14 @@ def run_collect_all(
                 ):
                     current = start_page
                     print(f"恢复：任务页已在第{observed_hint}页，跳过定位翻页")
+                walk_blocked = current < start_page and not resume_walk_fits(start_page)
                 while current < start_page:
+                    if walk_blocked:
+                        # break (not a false condition): skips the while/else page loop — nothing turned, nothing read
+                        stop_reason = STOP_SEGMENT_RESUME_TOO_DEEP
+                        page_failures.append(f"resume_walk_exceeds_segment:{start_page}")
+                        print(f"从第1页翻到第{start_page}页预计超出单次时间预算，未翻页，等待人工决定")
+                        break
                     print(f"恢复定位：从第{current}页翻到目标第{start_page}页…")
                     if timed_out():
                         budget_hit = True
@@ -1346,6 +1513,12 @@ def run_collect_all(
                             budget_hit = True
                             stop_reason = p3a.STOP_HIT_PAGE_BUDGET
                             break
+                        if segment_full():
+                            budget_hit = True
+                            stop_reason = STOP_SEGMENT_LIMIT
+                            print(f"分段采集：本次已确认 {seg['pages']} 页（用时 {segment_elapsed():.0f} 秒），"
+                                  f"第{page_index + 1}页起下次继续")
+                            break
 
                         before_ids = [
                             str(r.get("jd_product_id"))
@@ -1400,9 +1573,13 @@ def run_collect_all(
                     else:
                         budget_hit = True
                         stop_reason = p3a.STOP_HIT_PAGE_BUDGET
-                close_ok = True
+                loop_closed = True
             finally:
-                bsk_rt.stop_session(client, session_id)
+                stop_info = stop_bsk_session()
+                if stop_reason in bsk_rt.BSK_CONTROL_STOP_REASONS and bsk_page_stop:
+                    # a page's state read stayed refused after its bounded resync (v4.2.3-p1)
+                    write_control_failure(stop_reason, bsk_page_stop, "collect_page")
+            close_ok = bool(loop_closed and stop_info.get("close_ok"))
 
             return _finalize(
                 run_dir=run_dir,
@@ -1938,7 +2115,7 @@ def _finalize(
 
     checkpoint["status"] = (
         "PAUSED"
-        if restricted
+        if restricted or stop_reason in bsk_rt.BSK_CONTROL_STOP_REASONS
         else ("DONE" if completeness["integrity"] == "COMPLETE" else "PARTIAL")
     )
     checkpoint["stop_reason"] = stop_reason
@@ -1976,6 +2153,7 @@ def run_card_visibility_fixture_check() -> tuple[list[str], str]:
             for c in (
                 Path(r"C:/Program Files/Google/Chrome/Application/chrome.exe"),
                 Path(r"C:/Program Files (x86)/Google/Chrome/Application/chrome.exe"),
+                Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
             )
             if c.is_file()
         ),
@@ -2779,6 +2957,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=DEFAULT_SEARCH_TIMEOUT_SECONDS,
     )
     p.add_argument("--resume", type=str, default=None, help="Resume run_id")
+    p.add_argument("--segment-pages", type=int, default=None,
+                   help="stop after N confirmed pages in this invocation (resumable; not a completion)")
+    p.add_argument("--segment-seconds", type=int, default=None,
+                   help="soft time budget of this invocation: no new page / turn that would not fit")
+    p.add_argument("--owner-tag", type=str, default=None, help="caller identity job:batch:sku:nonce (crash recovery)")
     p.add_argument("--self-check", action="store_true")
     return p.parse_args(argv)
 
@@ -2817,6 +3000,9 @@ def main(argv: list[str] | None = None) -> int:
             bsk_exe=args.bsk_exe,
             reuse_search_tab=not args.force_navigate,
             focus_window=bool(args.focus_window),
+            segment_pages=args.segment_pages,
+            segment_seconds=args.segment_seconds,
+            owner_tag=args.owner_tag,
         )
     except (ValueError, RuntimeError, FileNotFoundError, PlaywrightError) as exc:
         print(f"错误: {exc}", file=sys.stderr)

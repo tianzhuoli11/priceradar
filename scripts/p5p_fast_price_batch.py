@@ -53,6 +53,7 @@ SCRIPTS_DIR = Path(__file__).resolve().parent
 BATCH_ROOT = (PROJECT_ROOT / "artifacts" / "fast_price_batch_runs").resolve()
 RULES_VERSION = "fast-batch-v1"
 PY = sys.executable
+COLLECTOR_PASS_FDS: tuple[int, ...] = ()  # set only while p10_skill_entry.collector_guard holds the lock (POSIX)
 
 
 def load_sibling(stem: str) -> Any:
@@ -67,6 +68,8 @@ def load_sibling(stem: str) -> Any:
 afh = load_sibling("priceradar_afh_import")
 xi = load_sibling("priceradar_excel_input")
 p5n = load_sibling("p5n_card_price_screen")
+sx = load_sibling("priceradar_sku_exact")  # sku-exact-v1: EXACT_MATCH / REVIEW_REQUIRED / NOT_MATCH after collection
+bsk_rt = load_sibling("p5_bsk_runtime")  # BrowserSkill control stop-reason vocabulary only (no browser calls here)
 
 # ---------------------------------------------------------------- statuses
 
@@ -90,6 +93,11 @@ DECISION_ZH = {
     DUPLICATE: "型号重复",
 }
 ACCESS_STOP_REASONS = {"SEARCH_RESTRICTED", "LOGIN_REQUIRED", "VERIFICATION_REQUIRED"}
+# v4.2.3-p4 segmented collection (p5f STOP_SEGMENT_*): a segment stop is a normal, resumable return — never an
+# access stop, never a completion. SEGMENT_RESUME_TOO_DEEP = re-walking to the breakpoint would not fit one call.
+SEGMENT_STOP = "SEGMENT_LIMIT"
+SEGMENT_TOO_DEEP = "SEGMENT_RESUME_TOO_DEEP"
+SEGMENT_HARD_MARGIN_S = 150  # hard kill = segment budget + margin (keeps one WorkBuddy call < ~600 s)
 
 # ---------------------------------------------------------------- targets
 
@@ -209,7 +217,8 @@ def review_tier(model_judgement: str, hint: str) -> str:
 
 
 def p5f_collect(target: dict[str, Any], *, browser: str, max_pages: int, timeout_s: int, log_dir: Path,
-                focus_window: bool = True, resume_run_id: str | None = None) -> dict[str, Any]:
+                focus_window: bool = True, resume_run_id: str | None = None, segment_pages: int | None = None,
+                segment_seconds: int | None = None, owner_tag: str | None = None) -> dict[str, Any]:
     """Run the official p5f CLI for ONE SKU. Always --force-navigate (never borrow another SKU's tab).
 
     focus_window → p5f --focus-window → `bsk session start --focus`: the Agent Window opens in
@@ -227,19 +236,38 @@ def p5f_collect(target: dict[str, Any], *, browser: str, max_pages: int, timeout
                "--search-timeout-seconds", str(timeout_s)]
     if focus_window:
         cmd.append("--focus-window")
+    if segment_pages:
+        cmd += ["--segment-pages", str(int(segment_pages))]
+    if segment_seconds:
+        cmd += ["--segment-seconds", str(int(segment_seconds))]
+    if owner_tag:
+        cmd += ["--owner-tag", owner_tag]
     cfg = PROJECT_ROOT / "config" / "products" / f"{target['business_sku'].lower()}.json"
     if cfg.is_file():
         cmd += ["--business-config", str(cfg)]
     t0 = time.time()
-    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=PROJECT_ROOT,
-                          env={**os.environ, "PYTHONIOENCODING": "utf-8", "BSK_AUTO_START": "0"}, timeout=timeout_s + 300)
+    # COLLECTOR_PASS_FDS (macOS/Linux only, set by p10_skill_entry.collector_guard): the collector inherits the
+    # collector-lock file, so it keeps holding the lock even if the entry process that started it is killed.
+    hard = int(segment_seconds) + SEGMENT_HARD_MARGIN_S if segment_seconds else timeout_s + 300
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=PROJECT_ROOT,
+                              env={**os.environ, "PYTHONIOENCODING": "utf-8", "BSK_AUTO_START": "0"}, timeout=hard,
+                              **({"pass_fds": COLLECTOR_PASS_FDS} if COLLECTOR_PASS_FDS else {}))
+    except subprocess.TimeoutExpired as exc:
+        # The collector was killed by this hard limit (not by WorkBuddy): record it so the entry can pause and the
+        # confirmed pages can be adopted by run-recovery (owner_tag identifies the run).
+        out = exc.stdout.decode("utf-8", "replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
+        log = log_dir / f"p5f_{target['business_sku']}_{now_stamp()}_timeout.log"
+        log.write_text(f"$ {' '.join(cmd)}\n\n--- killed after {hard} s ---\n{out}\n", encoding="utf-8")
+        return {"run_dir": None, "exit_code": None, "timed_out": True, "hard_timeout_s": hard, "owner_tag": owner_tag,
+                "elapsed_s": round(time.time() - t0, 1), "log": str(log), "stderr_tail": f"killed after {hard} s"}
     log = log_dir / f"p5f_{target['business_sku']}.log"
     if log.exists():  # never overwrite an earlier attempt's log
         log = log_dir / f"p5f_{target['business_sku']}_{now_stamp()}{'_resume' if resume_run_id else ''}.log"
     log.write_text(f"$ {' '.join(cmd)}\n\n--- stdout ---\n{proc.stdout}\n--- stderr ---\n{proc.stderr}\n", encoding="utf-8")
     m = re.findall(r"^run_dir=(.+)$", proc.stdout or "", re.M)
     return {"run_dir": m[-1].strip() if m else None, "exit_code": proc.returncode, "elapsed_s": round(time.time() - t0, 1),
-            "log": str(log), "stderr_tail": (proc.stderr or "").strip()[-400:]}
+            "log": str(log), "stderr_tail": (proc.stderr or "").strip()[-400:], "owner_tag": owner_tag}
 
 
 OVERLAP_RISK = 0.3  # same threshold as p5f CROSS_PAGE_OVERLAP_RISK (risk flag only)
@@ -322,6 +350,25 @@ def assess_run(target: dict[str, Any], run_dir: Path | None, collect: dict[str, 
     if osp.exists():
         kw = ((json.loads(osp.read_text(encoding="utf-8")).get("state") or {}).get("search_keyword_input"))
     out["search_keyword_input"] = kw
+    # BrowserSkill control failure (v4.2.2: 20261128 Mac B913A1S navigate → cooperation_sync_required): the search
+    # page was never confirmed, nothing was scrolled or counted. Stop the batch with the real cause — not a JD
+    # restriction, not「商品为空」, not a card-slot problem.
+    bsk_stop = str(comp.get("stop_reason") or "")
+    if bsk_stop in bsk_rt.BSK_CONTROL_STOP_REASONS:
+        fp = run_dir / "bsk_control_failure.json"
+        fail = json.loads(fp.read_text(encoding="utf-8")) if fp.exists() else {}
+        err = fail.get("bsk_error") or {}
+        out["bsk_control_failure"] = {"stop_reason": bsk_stop, "detail": fail.get("detail"), "bsk_code": err.get("code"),
+                                      "bsk_reason": err.get("reason"), "effect_state": err.get("effect_state"),
+                                      "bsk_message": err.get("message"), "session_id": fail.get("session_id"),
+                                      "evidence": str(fp) if fp.exists() else None}
+        scrolls = fail.get("scrolls_issued")
+        done_txt = ("未滚动、未采集" if not scrolls else f"已滚动 {scrolls} 次，停止页未计入覆盖")
+        return {**out, "status": ST_STOPPED, "batch_stop": True,
+                "reason": (f"BrowserSkill 浏览器控制异常：{bsk_rt.BSK_CONTROL_STOP_ZH[bsk_stop]}（{bsk_stop}"
+                           + (f" / {err.get('code')}:{err.get('reason')}" if err.get("code") else "") + "）"
+                           + (f"；{fail.get('detail')}" if fail.get("detail") else "")
+                           + f"。{done_txt}；这不是京东风控或验证页，也不是商品为空。请先检查 BrowserSkill 任务窗口，再决定是否继续")}
     # JD verification / risk page: search redirected off search.jd.com (20261119 B915A →
     # cfe.m.jd.com「验证一下，购物无忧 / 快速验证」). p5f's text-based restriction check
     # did not catch it; treat as access restriction (stop batch), never as「末页未确认」.
@@ -360,6 +407,15 @@ def assess_run(target: dict[str, Any], run_dir: Path | None, collect: dict[str, 
     notes = warn_tail(out)  # hidden-tab warning + overlap risk + collected-unconfirmed + transient
     if comp.get("integrity") == "COMPLETE" and not out.get("coverage_warning"):
         return {**out, "status": ST_COMPLETE, "batch_stop": False, "reason": notes.lstrip("；") or None}
+    if str(comp.get("stop_reason")) == SEGMENT_STOP:
+        hint = out.get("total_pages_hint")
+        return {**out, "status": ST_PARTIAL, "batch_stop": False, "segment_continue": True,
+                "reason": (f"分段采集：已确认 {out['pages_confirmed']} 页" + (f" / 共 {hint} 页" if hint else "")
+                           + f"，第{out.get('next_page_to_collect')}页起下次继续（不是完成，也不是访问限制）{notes}")}
+    if str(comp.get("stop_reason")) == SEGMENT_TOO_DEEP:
+        return {**out, "status": ST_PARTIAL, "batch_stop": False, "segment_too_deep": True,
+                "reason": (f"续采需要先从第1页翻到第{out.get('next_page_to_collect')}页，超出单次调用时间预算，"
+                           f"未打开浏览器；已确认 {out['pages_confirmed']} 页保留{notes}")}
     why = "页数预算" if comp.get("budget_hit") and not comp.get("page_failures") else f"{comp.get('stop_reason')} {comp.get('page_failures') or ''}"
     return {**out, "status": ST_PARTIAL, "batch_stop": False, "reason": f"部分覆盖：{why}{notes}"}
 
@@ -394,11 +450,18 @@ def screen_sku(target: dict[str, Any], run_dir: Path, out_root: Path) -> dict[st
     p5n_target = {k: target[k] for k in ("business_sku", "expected_model", "red_line", "red_line_source", "expected_brand")}
     p5n_target.update({"currency": "CNY", "comparison_unit": target["packaging"].get("unit") or None, "batch_input_fingerprint": None})
     summary, res = p5n.run_screen(p5n_target, src, out_root)
+    # sku-exact-v1: every collected product (not only the low ones) gets a class + reason; nothing is dropped from
+    # the raw data, the full audit sits next to this attempt's p5n report (never overwrites an earlier attempt).
+    prof = sx.target_profile(target)
+    match = {str(p["data_sku"]): sx.classify_product(p["all_titles"], target, prof) for p in res["products"]}
+    write_sku_match_audit(Path(summary["output_dir"]), target, res["products"], match)
+    summary["sku_match"] = dict(Counter(m["match_class"] for m in match.values()))
     cands = []
     for p in res["candidates"]:
         hint, why = packaging_hint(p["title"], target["packaging"])
         tier = review_tier(p["model_judgement"], hint)
-        cands.append({
+        m = match[str(p["data_sku"])]
+        cands.append({**{k: v for k, v in m.items() if k != "match_titles"},
             "sku": target["business_sku"], "red_line": target["red_line"], "data_sku": p["data_sku"], "title": p["title"],
             "all_titles": p["all_titles"], "shop": p["shop"], "main_price": p["main_price"], "gray_price": p["gray_price"],
             "labels": " / ".join(x for x in p["labels"] if x), "screen_min": p["screen_min"], "screen_min_from": p["screen_min_from"],
@@ -408,6 +471,30 @@ def screen_sku(target: dict[str, Any], run_dir: Path, out_root: Path) -> dict[st
         })
     cands.sort(key=lambda c: (TIER_ORDER[c["tier"]], c["screen_min"]))
     return {"summary": summary, "candidates": cands, "report_dir": summary["output_dir"]}
+
+
+AUDIT_HEAD = ["SKU", "商品ID", "匹配分层", "匹配理由", "理由代码", "包装判断", "包装依据", "可与红线比较", "初筛最低金额",
+              "原型号判断", "全部标题", "判断来源", "规则版本"]
+
+
+def write_sku_match_audit(out_dir: Path, target: dict[str, Any], products: list[dict[str, Any]],
+                          match: dict[str, dict[str, Any]], stem: str = "sku_match_audit") -> None:
+    """All collected products of one SKU attempt with their class, reason and source fields (audit, never a board)."""
+    rows = []
+    for p in products:
+        m = match[str(p["data_sku"])]
+        rows.append({"sku": target["business_sku"], "data_sku": str(p["data_sku"]), "screen_min": p["screen_min"],
+                     "model_judgement": p["model_judgement"], "all_titles": p["all_titles"], **m})
+    write_json(out_dir / f"{stem}.json", rows)
+    with (out_dir / f"{stem}.csv").open("x", encoding="utf-8-sig", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(AUDIT_HEAD)
+        for r in rows:
+            w.writerow([csv_guard(x) for x in (
+                r["sku"], r["data_sku"], r["match_class_zh"] + "（" + r["match_class"] + "）", r["match_reason_zh"],
+                r["match_reason"], r["pack_status_zh"], r["pack_detail"], "是" if r["price_comparable"] else "否",
+                "" if r["screen_min"] is None else f"{r['screen_min']:.2f}", r["model_judgement"],
+                " ‖ ".join(r["all_titles"]), r["match_source"], r["match_rules"])])
 
 
 # ---------------------------------------------------------------- batch orchestration
@@ -499,7 +586,13 @@ def run_batch(batch_dir: Path, targets: list[dict[str, Any]], *, collector: Call
             break
         processed += 1
         resume_rid = None
-        if action != "fresh":
+        # a segment continuation is the same attempt going on: no new attempt record, no candidate archive
+        segment_cont = action == "resume" and entry.get("stop_reason") == SEGMENT_STOP
+        if segment_cont:
+            resume_rid = entry.get("p5f_run_id")
+            entry.setdefault("segments", []).append({"pages_confirmed": entry.get("pages_confirmed"),
+                                                     "finished_at_utc": entry.get("finished_at_utc")})
+        elif action != "fresh":
             entry.setdefault("attempts", []).append(
                 {k: entry.get(k) for k in ("status", "reason", "p5f_run_id", "collect", "pages_confirmed", "total_pages_hint",
                                            "screen", "p5n_report_dir", "finished_at_utc")})
@@ -530,6 +623,7 @@ def run_batch(batch_dir: Path, targets: list[dict[str, Any]], *, collector: Call
                                                      "other_model_low_excluded", "other_brand_products", "equal_red_line_not_low",
                                                      "price_unknown", "no_id_ads", "no_id_ads_raw_records", "no_id_ads_low_signal",
                                                      "output_consistency")}
+                entry["screen"]["sku_match"] = s.get("sku_match")
                 entry["screen"]["red_line_used"] = s["target"]["red_line"]
                 entry["screen"]["red_line_source"] = s["target"]["red_line_source"]
                 write_json(batch_dir / "skus" / t["business_sku"] / "batch_candidates_sku.json", sc["candidates"])
@@ -543,7 +637,12 @@ def run_batch(batch_dir: Path, targets: list[dict[str, Any]], *, collector: Call
                 pr = Decimal(cap.get("price_ok") or 0) / n if n else Decimal(0)
                 sr = Decimal(cap.get("shop_ok") or 0) / n if n else Decimal(0)
                 entry["extraction_rates"] = {"price": f"{pr:.4f}", "shop": f"{sr:.4f}", "slots": n}
-                if not sq["ok"]:
+                if not sq["pages"] or not n:
+                    # No card was counted at all: the slot / extraction gates have nothing to measure. Report that
+                    # fact (an unexplained empty run may be an undetected restriction) instead of a false 卡位 alarm.
+                    ck["stop_reason"] = (f"{entry['sku']}: 未采集到任何商品卡片（停止原因 {entry.get('stop_reason')}），"
+                                         "批次停止；不是卡位异常")
+                elif not sq["ok"]:
                     ck["stop_reason"] = f"{entry['sku']}: 卡位质量门禁失败（首见卡位多于去重 ID：{[p for p in sq['pages'] if p['inflated']]}）"
                 elif pr < MIN_EXTRACTION_RATE or sr < MIN_EXTRACTION_RATE:
                     ck["stop_reason"] = f"{entry['sku']}: 提取率低于 95%（主价 {pr:.1%}，店铺 {sr:.1%}）"
@@ -610,7 +709,8 @@ DISPLAY_DONE, DISPLAY_PARTIAL, DISPLAY_END_UNCONFIRMED, DISPLAY_STOPPED, DISPLAY
 DISPLAY_DEFERRED = "已搁置（待后续处理）"
 STOP_ZH = {"HIT_PAGE_BUDGET": "达到页数上限", "NEXT_DISABLED": "已到末页（下一页不可用）", "NO_NEXT_CONTROL": "无分页控件",
            "page_turn_unconfirmed_state_read_refused": "翻页未确认", "TAB_HIDDEN": "窗口隐藏",
-           "SEARCH_RESTRICTED": "访问限制", "LOGIN_REQUIRED": "需要登录", "NO_PROGRESS": "翻页无进展"}
+           "SEARCH_RESTRICTED": "访问限制", "LOGIN_REQUIRED": "需要登录", "NO_PROGRESS": "翻页无进展",
+           **bsk_rt.BSK_CONTROL_STOP_ZH}
 
 
 def display_status(e: dict[str, Any]) -> str:

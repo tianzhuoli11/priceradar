@@ -1,0 +1,1 @@
+说明：SUMMARY.txt 中「p10_band_report --self-check: exit=0 0 ok-lines」一行是汇总脚本的计数写法错误（已在 run_offline_suite.sh 中修正）。自检本身通过：band_self_check.log 以 OK 结尾，该自检只有在全部断言通过时才输出 OK，失败会以非 0 退出。

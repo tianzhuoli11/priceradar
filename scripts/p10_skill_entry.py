@@ -21,17 +21,19 @@ A shared gate (access_gate.json) keeps every job off JD until a human confirms a
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import json
 import os
 import re
+import secrets
 import shutil
 import subprocess
 import sys
 from contextlib import contextmanager
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any, Callable, Iterator
 
 SCRIPTS_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPTS_DIR.parent
@@ -50,12 +52,18 @@ def _load(stem: str) -> Any:
 band = _load("p10_band_report")
 upload = _load("priceradar_upload_input")
 p5p = band.p5p
+recovery = _load("priceradar_run_recovery")  # v4.2.3-p4 interrupted-collection adoption
 
 MAX_BATCH = 5
 MAX_PAGES = 60
 SEARCH_TIMEOUT_S = 900
 JOB_ID_RE = re.compile(r"^\d{8}T\d{6}Z_[0-9a-f]{8}(?:_\d+)?$")
 EXIT_OK, EXIT_ERROR, EXIT_HUMAN = 0, 2, 3
+# v4.2.3-p4: one `PR run` = one bounded segment of ONE SKU, so the command returns well before WorkBuddy's ~600 s
+# limit (20261203 B913A was killed at 601 s on page 13). The SKU continues with the next `PR run` (next_step RUN_AGAIN)
+# from its p5f checkpoint until it is really complete; a segment is never a completion and never an access stop.
+SEGMENT_PAGES = 4
+SEGMENT_SECONDS = 330
 OFFLINE_BANNER = "离线回放：使用历史采集数据生成，不是本次京东实时价格。"
 
 
@@ -108,21 +116,28 @@ def set_gate(state: str, reason: str) -> None:
 
 @contextmanager
 def run_lock() -> Iterator[None]:
-    """OS file lock, released automatically if the process is killed."""
-    import msvcrt  # Windows delivery
-
+    """OS file lock, released automatically if the process is killed (msvcrt on Windows, flock on macOS/Linux)."""
     JOBS_ROOT.mkdir(parents=True, exist_ok=True)
     with (JOBS_ROOT / ".run.lock").open("a+b") as fh:
         fh.seek(0)
+        if os.name == "nt":
+            import msvcrt
+
+            lock = lambda: msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)  # noqa: E731
+            unlock = lambda: (fh.seek(0), msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1))  # noqa: E731
+        else:
+            import fcntl
+
+            lock = lambda: fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)  # noqa: E731
+            unlock = lambda: fcntl.flock(fh.fileno(), fcntl.LOCK_UN)  # noqa: E731
         try:
-            msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+            lock()
         except OSError:
             raise Refused("已有一个 PriceRadar 操作正在进行，请等待它结束，不要重复启动", EXIT_HUMAN) from None
         try:
             yield
         finally:
-            fh.seek(0)
-            msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+            unlock()
 
 
 def is_running() -> bool:
@@ -135,8 +150,61 @@ def is_running() -> bool:
         return True
 
 
+COLLECTOR_LOCK_NAME = ".collector.lock"
+
+
+@contextmanager
+def collector_guard() -> Iterator[None]:
+    """At most one live JD collector, also when a killed entry process left its p5f child running.
+
+    Windows: PowerShell process check (unchanged since v4.0.0).
+    macOS / Linux: a non-blocking flock on artifacts/workbuddy_jobs/.collector.lock. The p5f child inherits this
+    open file (p5p.COLLECTOR_PASS_FDS → subprocess pass_fds), so the lock is held until the entry AND the collector
+    have both exited: a collector orphaned by a killed entry keeps it, and the kernel releases it automatically when
+    the last holder dies (no stale lock after a crash). No process listing — `ps` is not allowed in WorkBuddy's
+    sandbox. Anything other than "lock acquired" refuses to start collection; it never falls through.
+    (Plain syntax on purpose: the offline acceptance runs this exact function on a Python 3.6 POSIX kernel.)
+    """
+    if os.name == "nt":
+        assert_no_collector()
+        yield
+        return
+    import errno
+    import fcntl
+
+    path = JOBS_ROOT / COLLECTOR_LOCK_NAME
+    try:
+        JOBS_ROOT.mkdir(parents=True, exist_ok=True)
+        fh = open(str(path), "a+")
+    except OSError as exc:
+        raise Refused("无法确认是否还有采集进程在运行（采集锁文件不可用：%s），本次没有启动采集" % exc.__class__.__name__) from None
+    try:
+        try:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            if exc.errno in (errno.EWOULDBLOCK, errno.EAGAIN, errno.EACCES):
+                fh.seek(0)
+                holder = fh.read(300).strip()
+                raise Refused("仍有一个京东采集进程在运行，请等待它结束后再继续（不要重复启动）", EXIT_HUMAN,
+                              collector_lock_holder=holder) from None
+            raise Refused("无法确认是否还有采集进程在运行（采集锁不可用：%s），本次没有启动采集"
+                          % errno.errorcode.get(exc.errno, exc.__class__.__name__)) from None
+        fh.seek(0)
+        fh.truncate()
+        fh.write(json.dumps({"entry_pid": os.getpid(), "since_utc": p5p.now_stamp()}))
+        fh.flush()
+        p5p.COLLECTOR_PASS_FDS = (fh.fileno(),)
+        try:
+            yield
+        finally:
+            p5p.COLLECTOR_PASS_FDS = ()
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)  # subprocess.run has already waited for / killed the collector
+    finally:
+        fh.close()
+
+
 def assert_no_collector() -> None:
-    """A killed entry process can leave its p5f child running; never start a second one."""
+    """Windows: a killed entry process can leave its p5f child running; never start a second one."""
     ps = ("$ErrorActionPreference='Stop'; @(Get-CimInstance Win32_Process -Filter \"Name LIKE 'python%'\" | "
           "Where-Object { $_.CommandLine -like '*p5f_collect_all_links.py*' }).Count")
     try:
@@ -155,7 +223,7 @@ def choose_browser(explicit: str | None = None) -> str:
     try:
         res = rt.BskClient().run(["browsers"], timeout=30)  # BSK_AUTO_START=0 inside
     except FileNotFoundError:
-        raise Refused("未安装 BrowserSkill（bsk.exe），无法现场采集", EXIT_HUMAN) from None
+        raise Refused("未安装 BrowserSkill（bsk），无法现场采集", EXIT_HUMAN) from None
     if not res.get("ok"):
         raise Refused("BrowserSkill 未运行。请用户自己启动它，并保持窗口打开", EXIT_HUMAN)
     picked = rt.pick_browser(res.get("data"), None)
@@ -304,27 +372,72 @@ def describe(jd: Path, summary: dict[str, Any] | None = None) -> dict[str, Any]:
         "not_processed_rows": [{"row": x["source_row"], "sku": x["sku_cell"][:40], "reason": x["decision_zh"]}
                                for x in job["excluded"]],
         "report_html": latest.get("html"), "report_xlsx": latest.get("xlsx"), "report_csv": latest.get("csv"),
+        # sku-exact-v1: in-band items whose model / pack is ambiguous — listed apart, never counted as 破价候选
+        "report_review_csv": latest.get("review_csv"),
     }
+    seg = [{"sku": e["sku"], "pages_confirmed": e.get("pages_confirmed"), "total_pages_hint": e.get("total_pages_hint"),
+            "next_page": e.get("next_page_to_collect")} for e in ck["skus"]
+           if e["status"] == p5p.ST_PARTIAL and e.get("segment_continue") and e["sku"] in (ck.get("retry_queue") or [])]
+    if seg:
+        out["segment_progress"] = seg  # normal: the same SKU continues with the next `PR run`, not a completion
+    if any(recovery.interruption_signal(ck, e["sku"]) for e in ck["skus"]):
+        try:  # read-only preview; the binding check (incl. no running collector) happens inside `resume`
+            out["interrupted"] = [
+                {"sku": f["sku"], "state": f["state"],
+                 "pages_confirmed": (f.get("facts") or {}).get("pages_confirmed"),
+                 "unique_products": (f.get("facts") or {}).get("unique_products"),
+                 "next_page": (f.get("facts") or {}).get("next_page_to_collect"),
+                 "reasons": f.get("reasons") or []}
+                for f in interrupted_findings(jd, collector_running=False)]
+        except (OSError, ValueError, KeyError, Refused) as exc:
+            out["interrupted"] = [{"state": "unreadable", "reasons": [f"{type(exc).__name__}"]}]
     if paused:
         out["pause_reason"] = band.stop_text("中断" if ck.get("interrupted") else ck.get("stop_reason"))
+        if ck.get("stop_reason"):
+            out["pause_detail"] = ck.get("stop_reason")  # technical cause (e.g. BrowserSkill stop code) for the agent
     if summary:
         out["summary"] = {k: summary[k] for k in ("task_state", "sku_total", "sku_complete", "products_total",
                                                   "candidates_band", "not_fully_covered")}
-        out["summary"]["per_sku"] = [{k: str(i[k]) for k in ("sku", "pages", "band")} for i in summary["skus"]]
+        out["summary"]["review_required_band"] = summary.get("review_required_band", 0)
+        out["summary"]["runtime_version"] = summary.get("runtime_version")
+        out["summary"]["sku_match_rules"] = summary.get("sku_match_rules")
+        # all collected products per SKU: products / EXACT_MATCH / REVIEW_REQUIRED / NOT_MATCH + audit CSV path
+        out["summary"]["sku_match_all"] = summary.get("sku_match_all")
+        out["summary"]["per_sku"] = [{k: str(i.get(k, "")) for k in ("sku", "pages", "band", "review")} for i in summary["skus"]]
     return out
 
 
 # ---------------------------------------------------------------- collection
 
 
-def live_collect(browser: str, ck: dict[str, Any]) -> Any:
+def live_collect(browser: str, ck: dict[str, Any], owner_tag: str | None = None) -> Any:
     return lambda t, log_dir, **kw: p5p.p5f_collect(t, browser=browser, max_pages=int(ck["max_pages"]),
                                                     timeout_s=int(ck["search_timeout_seconds"]), log_dir=log_dir,
-                                                    focus_window=True, **kw)
+                                                    focus_window=True,
+                                                    segment_pages=int(ck.get("segment_pages") or SEGMENT_PAGES),
+                                                    segment_seconds=int(ck.get("segment_seconds") or SEGMENT_SECONDS),
+                                                    owner_tag=owner_tag, **kw)
+
+
+def p5f_identity() -> tuple[str, str, int]:
+    """p5f RULES_VERSION / MODE / MAX_PAGES_SAFETY read from its source (no collector import)."""
+    src = (SCRIPTS_DIR / "p5f_collect_all_links.py").read_text(encoding="utf-8")
+    get = lambda k: re.search(rf'^{k} = "?([^"\n]+)"?', src, re.M).group(1).strip()  # noqa: E731
+    return get("RULES_VERSION"), get("MODE"), int(get("MAX_PAGES_SAFETY"))
+
+
+def interrupted_findings(jd: Path, *, collector_running: bool | None) -> list[dict[str, Any]]:
+    """Read-only: SKUs whose collector was cut off, and whether its confirmed pages can be adopted."""
+    _job, bd, ck, tinfo = load_batch(jd)
+    rules, mode, cap = p5f_identity()
+    return recovery.inspect(bd, ck, tinfo, collect_root=PROJECT_ROOT / "artifacts" / "collect_all_runs", p5f_rules=rules,
+                            p5f_mode=mode, max_pages_safety=cap, collector_running=collector_running)
 
 
 def pause_reason(e: dict[str, Any]) -> str | None:
     """Skill-level stop on top of p5p's own stops: an unexplained failure may be an undetected restriction."""
+    if e["status"] == p5p.ST_FAILED and (e.get("collect") or {}).get("timed_out"):
+        return f"{e['sku']}: {recovery.TIMEOUT_SUFFIX}"
     if e["status"] == p5p.ST_FAILED:
         return f"{e['sku']}: 采集异常"
     if e["status"] != p5p.ST_PARTIAL or e.get("budget_hit"):
@@ -332,17 +445,28 @@ def pause_reason(e: dict[str, Any]) -> str | None:
     hint, visited = e.get("total_pages_hint"), int(e.get("pages_visited") or 0)
     if not e.get("pages_confirmed"):
         return f"{e['sku']}: 没有任何一页确认采集成功"
+    if e.get("segment_continue"):
+        return None  # a normal segment end: the SKU continues with the next `PR run`
+    if e.get("segment_too_deep"):
+        return (f"{e['sku']}: 已确认 {e.get('pages_confirmed')} 页，续采需从第1页翻到第{e.get('next_page_to_collect')}页，"
+                "超出单次调用时间，已暂停，未打开浏览器")
     if str(e.get("stop_reason") or "").startswith("page_turn_unconfirmed") or (isinstance(hint, int) and hint > visited):
         return f"{e['sku']}: 翻页未完成"
     return None
 
 
 def snapshot_before_resume(bd: Path, entry: dict[str, Any]) -> None:
-    """p5f resumes inside its run dir; keep a copy of that evidence first."""
+    """p5f resumes inside its run dir and never rewrites a confirmed page. Record the sha256 of every evidence file
+    first (v4.2.3-p4: a manifest instead of a full copy — the old copytree exceeded Windows MAX_PATH)."""
     run_dir = (entry.get("collect") or {}).get("run_dir")
     if run_dir and Path(run_dir).is_dir():
-        dest = unique_dir(bd / "pre_resume_runs", f"{entry['sku']}_{p5p.now_stamp()}")
-        shutil.copytree(run_dir, dest / Path(run_dir).name)
+        rd = Path(run_dir)
+        files = {str(p.relative_to(rd)).replace("\\", "/"): hashlib.sha256(p.read_bytes()).hexdigest()
+                 for p in sorted(rd.rglob("*")) if p.is_file()}
+        dest = bd / "pre_resume_runs"
+        dest.mkdir(exist_ok=True)
+        p5p.write_json(dest / f"{entry['sku']}_{p5p.now_stamp()}.json",
+                       {"run_id": rd.name, "run_dir": str(rd), "files": files})
 
 
 def collect_one(jd: Path, browser: str) -> dict[str, Any]:
@@ -357,16 +481,23 @@ def collect_one(jd: Path, browser: str) -> dict[str, Any]:
     retry = entry["status"] != p5p.ST_PENDING
     if retry and entry["status"] == p5p.ST_PARTIAL:
         snapshot_before_resume(bd, entry)
-    ck["in_flight"] = {"sku": sku, "at_utc": p5p.now_stamp()}
+    before_pages = int(entry.get("pages_confirmed") or 0) if entry["status"] == p5p.ST_PARTIAL else 0
+    owner_tag = f"{job['job_id']}:{bd.name}:{sku}:{secrets.token_hex(4)}"  # identifies the p5f run if this call is killed
+    ck["in_flight"] = {"sku": sku, "at_utc": p5p.now_stamp(), "owner_tag": owner_tag}
     save_ck(bd, ck)
     make_report(jd)
     set_gate("IN_FLIGHT", f"{job['job_id']} {sku} 采集中；若中断则须再次确认")
 
-    ck = p5p.run_batch(bd, tinfo["targets"], collector=live_collect(browser, ck), label=ck.get("label", ""),
+    ck = p5p.run_batch(bd, tinfo["targets"], collector=live_collect(browser, ck, owner_tag), label=ck.get("label", ""),
                        checkpoint=ck, limit=1, resume_partial=retry, retry_stopped=retry, only={sku})
     entry = next(e for e in ck["skus"] if e["sku"] == sku)
     ck.pop("in_flight", None)
     ck["retry_queue"] = [s for s in queue if s != sku]
+    if entry.get("segment_continue") and entry["status"] == p5p.ST_PARTIAL and not ck.get("stop_reason"):
+        if int(entry.get("pages_confirmed") or 0) > before_pages:
+            ck["retry_queue"] = [sku] + ck["retry_queue"]  # same SKU first: strictly serial, one SKU at a time
+        else:
+            ck["stop_reason"] = f"{sku}: 分段采集没有新增确认页面，已暂停"
     if not ck.get("stop_reason"):
         ck["stop_reason"] = pause_reason(entry)
     save_ck(bd, ck)
@@ -407,8 +538,8 @@ def cmd_run(a: argparse.Namespace) -> dict[str, Any]:
             raise Refused("开始前需要用户确认：在可见 Chrome 中京东搜索正常、没有验证页。未发起任何搜索",
                           EXIT_HUMAN, next_step="ASK_USER_CONFIRM_JD_OK_THEN_RUN")
         browser = choose_browser(a.browser)
-        assert_no_collector()
-        summary = collect_one(jd, browser)
+        with collector_guard():
+            summary = collect_one(jd, browser)
     return describe(jd, summary)
 
 
@@ -433,16 +564,32 @@ def cmd_resume(a: argparse.Namespace) -> dict[str, Any]:
             raise Refused("恢复前需要用户本人确认：已在 Chrome 中完成验证且京东搜索正常。未发起任何搜索",
                           EXIT_HUMAN, next_step="ASK_USER_THEN_RESUME")
         browser = choose_browser(a.browser)
-        assert_no_collector()
-        ck.setdefault("stop_history", []).append(
-            {"stop_reason": ck.get("stop_reason"), "in_flight": ck.get("in_flight"), "cleared_at_utc": p5p.now_stamp(),
-             "user_confirmed_jd_ok": True})
-        ck["stop_reason"] = None
-        ck.pop("in_flight", None)
-        ck["retry_queue"] = queue
-        save_ck(bd, ck)
-        summary = collect_one(jd, browser)
-    return describe(jd, summary)
+        with collector_guard():  # before the checkpoint is touched: a refused resume changes nothing
+            # v4.2.3-p4: a collector cut off mid-run (WorkBuddy timeout) left confirmed pages that the batch
+            # checkpoint never registered. Verify and adopt them so the SKU continues from its next page.
+            adopted = []
+            for f in interrupted_findings(jd, collector_running=False):
+                if f["state"] == "refused" and not a.discard_interrupted:
+                    raise Refused(f"{f['sku']} 的中断采集无法自动接入断点，没有继续执行：" + "；".join(f.get("reasons") or []),
+                                  EXIT_HUMAN, interrupted=f, next_step="ASK_USER_THEN_RESUME")
+                if f["state"] in ("adoptable", "already_adopted"):
+                    adopted.append(recovery.adopt(bd, f, write_json=p5p.write_json, stamp=p5p.now_stamp()))
+            if adopted:
+                job, bd, ck, _t = load_batch(jd)
+                queue = [e["sku"] for e in ck["skus"]
+                         if p5p.resume_action(e, resume_partial=True, retry_stopped=True) in ("resume", "fresh_retry")]
+            ck.setdefault("stop_history", []).append(
+                {"stop_reason": ck.get("stop_reason"), "in_flight": ck.get("in_flight"), "cleared_at_utc": p5p.now_stamp(),
+                 "user_confirmed_jd_ok": True})
+            ck["stop_reason"] = None
+            ck.pop("in_flight", None)
+            ck["retry_queue"] = queue
+            save_ck(bd, ck)
+            summary = collect_one(jd, browser)
+    out = describe(jd, summary)
+    if adopted:
+        out["adopted_interrupted"] = adopted
+    return out
 
 
 def cmd_next(a: argparse.Namespace) -> dict[str, Any]:
@@ -499,7 +646,10 @@ def cmd_report(a: argparse.Namespace) -> dict[str, Any]:
         jd = job_dir(a.job)
         _job, bd, ck, _t = load_batch(jd)
         if ck.get("in_flight"):  # the lock is ours, so that collection is no longer running
-            ck["stop_reason"] = ck.get("stop_reason") or f"{ck['in_flight']['sku']}: 采集进程中断"
+            ck["stop_reason"] = ck.get("stop_reason") or f"{ck['in_flight']['sku']}: {recovery.INTERRUPT_SUFFIX}"
+            # keep the in-flight record (owner tag) — run-recovery needs it to find the cut-off run
+            ck.setdefault("stop_history", []).append({"stop_reason": ck["stop_reason"], "in_flight": ck["in_flight"],
+                                                     "detected_at_utc": p5p.now_stamp()})
             ck.pop("in_flight")
             save_ck(bd, ck)
         summary = make_report(jd)
@@ -525,8 +675,152 @@ def cmd_replay(a: argparse.Namespace) -> dict[str, Any]:
     return describe(jd, make_report(jd))
 
 
+# ---------------------------------------------------------------- file-operation diagnosis (no JD, no BrowserSkill)
+
+
+def _op_error(exc: BaseException) -> dict[str, Any]:
+    return {"type": type(exc).__name__, "errno": getattr(exc, "errno", None), "winerror": getattr(exc, "winerror", None),
+            "strerror": getattr(exc, "strerror", None), "message": str(exc)[:300]}
+
+
+def cmd_diagnose(a: argparse.Namespace) -> dict[str, Any]:
+    """Run the SAME file operations PriceRadar uses for jobs / checkpoints / the access gate, inside the real task root
+    (artifacts/workbuddy_jobs/_diagnostics/<stamp>/), and report every result. Never contacts JD, never calls
+    BrowserSkill, never changes a job, a checkpoint or the gate state. With --with-real-gate the real access_gate.json
+    is rewritten through the normal write path with its own content and verified byte for byte (restored if not)."""
+    import platform as _pf
+    import shutil as _sh
+
+    ops: list[dict[str, Any]] = []
+
+    def op(name: str, fn: Callable[[], Any], *, expect_error: str | None = None) -> Any:
+        rec: dict[str, Any] = {"op": name}
+        try:
+            out = fn()
+            rec["ok"] = expect_error is None
+            if expect_error:
+                rec["note"] = f"预期 {expect_error}，但没有报错"
+            if out is not None:
+                rec["result"] = out
+        except Exception as exc:  # noqa: BLE001 — the point is to record every failure
+            rec["error"] = _op_error(exc)
+            rec["ok"] = expect_error is not None and type(exc).__name__ == expect_error
+            if rec["ok"]:
+                rec["note"] = f"按 Python 规则应报 {expect_error}（正常）"
+        ops.append(rec)
+        return rec
+
+    with run_lock():
+        op("mkdir JOBS_ROOT (parents, exist_ok)", lambda: JOBS_ROOT.mkdir(parents=True, exist_ok=True))
+        holder: dict[str, Path] = {}
+        op("unique_dir _diagnostics/<stamp>", lambda: holder.__setitem__("d", unique_dir(JOBS_ROOT / "_diagnostics",
+                                                                                          p5p.now_stamp())))
+        d = holder.get("d")
+        if d is None:
+            return {"diagnosis": "FAILED_EARLY", "jobs_root": str(JOBS_ROOT), "ops": ops}
+        bd = d / "batches" / "batch01"
+        # directory layout exactly as create_job / add_batch / run_batch make it
+        op("mkdir input (plain, like create_job)", lambda: (d / "input").mkdir())
+        op("mkdir batches/batch01 (parents)", lambda: bd.mkdir(parents=True))
+        op("mkdir skus (plain, like add_batch)", lambda: (bd / "skus").mkdir())
+        op("mkdir logs (plain, like add_batch)", lambda: (bd / "logs").mkdir())
+        op("mkdir skus again (parents, exist_ok, like run_batch)", lambda: (bd / "skus").mkdir(parents=True, exist_ok=True))
+        op("mkdir logs again (exist_ok, like run_batch)", lambda: (bd / "logs").mkdir(exist_ok=True))
+        op("mkdir logs again (plain)", lambda: (bd / "logs").mkdir(), expect_error="FileExistsError")
+        op("logs is_dir after repeats", lambda: (bd / "logs").is_dir())
+        sample = RUNTIME_SAMPLE_XLSX if RUNTIME_SAMPLE_XLSX.is_file() else None
+        if sample:
+            op("copy Excel into input (shutil.copy2, like plan)", lambda: str(_sh.copy2(sample, d / "input" / sample.name)))
+        # checkpoint: created once, then overwritten repeatedly through p5p.write_json (.tmp + replace)
+        ck = bd / "batch_checkpoint.json"
+        for i in range(1, 7):
+            op(f"write_json batch_checkpoint.json #{i}", lambda i=i: p5p.write_json(ck, {"diagnostic": True, "write": i}))
+        op("read back batch_checkpoint.json", lambda: read_json(ck).get("write"))
+        # access gate: the same file name and write path as set_gate(), in the diagnostic folder
+        g = d / "access_gate.json"
+        for i in range(1, 4):
+            op(f"write_json access_gate.json #{i}", lambda i=i: p5p.write_json(
+                g, {"state": "BLOCKED", "reason": f"diagnostic write {i}", "at_utc": p5p.now_stamp()}))
+        op("read back access_gate.json", lambda: read_json(g).get("reason"))
+        # p5f's checkpoint writer (same .tmp + replace pattern)
+        rd = d / "collect_run"
+        for i in range(1, 4):
+            op(f"p5f write_json_atomic checkpoint.json #{i}", lambda i=i: p5p_p5f().write_json_atomic(
+                rd / "checkpoint.json", {"diagnostic": True, "write": i}))
+        # report folder: never overwrites an earlier report
+        rep = d / "reports" / p5p.now_stamp()
+        op("mkdir report dir (parents, exist_ok=False)", lambda: rep.mkdir(parents=True, exist_ok=False))
+        op("write report html", lambda: (rep / "batch_report.html").write_text("<!doctype html><title>diag</title>",
+                                                                               encoding="utf-8") and None)
+        # lock file in the diagnostic folder: same lock calls as run_lock / collector_guard
+        def lock_cycle() -> str:
+            with (d / ".diag.lock").open("a+b") as fh:
+                fh.seek(0)
+                if os.name == "nt":
+                    import msvcrt
+
+                    msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+                    fh.seek(0)
+                    msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+                    return "msvcrt lock/unlock"
+                import fcntl
+
+                fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+                return "fcntl.flock lock/unlock"
+        op("lock file lock/unlock", lock_cycle)
+        real_gate = JOBS_ROOT / "access_gate.json"
+        gate_result = "skipped (没有 --with-real-gate)"
+        if getattr(a, "with_real_gate", False):
+            if not real_gate.exists():
+                gate_result = "skipped (真实 access_gate.json 不存在)"
+            else:
+                orig = real_gate.read_bytes()
+
+                def rewrite() -> str:
+                    p5p.write_json(real_gate, json.loads(orig.decode("utf-8")))
+                    if real_gate.read_bytes() != orig:
+                        real_gate.write_bytes(orig)
+                        return "rewritten; bytes differed in formatting → original bytes restored"
+                    return "rewritten with identical bytes"
+                r = op("rewrite REAL access_gate.json with its own content (write_json)", rewrite)
+                gate_result = "ok" if r.get("ok") else "FAILED"
+                op("real gate state unchanged", lambda: json.loads(orig.decode("utf-8")).get("state") == gate().get("state"))
+        def no_tmp() -> bool:
+            left = sorted(p.relative_to(d).as_posix() for p in d.rglob("*.tmp"))
+            if left:
+                raise RuntimeError(f"残留临时文件 {left}")
+            return True
+        op("no .tmp left behind", no_tmp)
+    failed = [o["op"] for o in ops if not o.get("ok")]
+    sc = sys.modules.get("sitecustomize")
+    env = {"platform": _pf.platform(), "python": sys.version.split()[0], "python_executable": sys.executable,
+           "cwd": os.getcwd(), "sitecustomize": getattr(sc, "__file__", None) if sc else None,
+           "workbuddy_env_keys": sorted(k for k in os.environ if "WORKBUDDY" in k.upper() or "CODEBUDDY" in k.upper())}
+    out = {"diagnosis": "ALL_OK" if not failed else "FAILURES", "failed_ops": failed, "jobs_root": str(JOBS_ROOT),
+           "diagnostic_dir": str(d), "real_gate": gate_result, "environment": env, "ops": ops,
+           "note": "只在 _diagnostics 文件夹内写测试文件；没有访问京东，没有调用 BrowserSkill，没有改动任何巡检任务或断点。"}
+    p5p.write_json(d / "diagnosis.json", out)
+    return out
+
+
+RUNTIME_SAMPLE_XLSX = PROJECT_ROOT / "samples" / "示例-商品红线监控.xlsx"
+
+
+_P5F: list[Any] = []
+
+
+def p5p_p5f() -> Any:
+    if not _P5F:
+        _P5F.append(_load("p5f_collect_all_links"))
+    return _P5F[0]
+
+
 def console_is_utf8() -> bool:
-    """Windows PowerShell decodes our output with the console code page (936 on Chinese Windows)."""
+    """Windows PowerShell decodes our output with the console code page (936 on Chinese Windows).
+    macOS / Linux shells read UTF-8 (stdout is reconfigured to UTF-8 in main)."""
+    if os.name != "nt":
+        return True
     try:
         import ctypes
 
@@ -556,6 +850,9 @@ def main(argv: list[str] | None = None) -> int:
         s.add_argument("--job", required=True)
         s.add_argument("--browser")
         s.add_argument("--confirm-jd-ok", action="store_true", help="only after the user personally confirmed")
+        if name == "resume":
+            s.add_argument("--discard-interrupted", action="store_true",
+                           help="only on the user's explicit decision: re-collect a refused interrupted SKU from page 1")
     s = sub.add_parser("next")
     s.add_argument("--job", required=True)
     s.add_argument("--skus")
@@ -564,6 +861,8 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--skus", required=True)
     sub.add_parser("status").add_argument("--job")
     sub.add_parser("report").add_argument("--job", required=True)
+    sub.add_parser("diagnose").add_argument("--with-real-gate", action="store_true",
+                                            help="also rewrite the real access_gate.json with its own content")
     a = ap.parse_args(argv)
 
     try:

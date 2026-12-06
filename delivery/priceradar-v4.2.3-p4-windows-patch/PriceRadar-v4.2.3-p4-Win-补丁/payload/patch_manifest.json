@@ -1,0 +1,31 @@
+{
+  "from": "4.2.3-p3",
+  "to": "4.2.3-p4",
+  "platform": "windows",
+  "base": {
+    "scripts/p5f_collect_all_links.py": "8cd57678c5b264f7a066cb3c2789c0be9ef6249718a42cc193ecbb1aee58f74c",
+    "scripts/p10_band_report.py": "f94a1476b42f1a59396a4a0876d6b9387d7d63f00b1d6c48bb643ce6d19fddcf",
+    "scripts/p5p_fast_price_batch.py": "f656f82a6fed79698c57f2248d6b9bbd9401a780278bae3121ea0eeb3e69d98d",
+    "scripts/p10_skill_entry.py": "db8cb0861b8d323eccea5cd873b6bf61f3880f797108adf0a1c47fea3c24ff32",
+    "VERSION": "0b4e6275ad1c855ceb491ca042b0e28f79664783ed2904f89449f50f9a002375",
+    "PRICERADAR_RUNTIME.json": "18318e1afe7158683e180895f2bde93f4d8dac7aeeb996519a8cd12f30b28671",
+    "MANIFEST.json": "370983cb5fd920131a53126569c3509a211ddb42c96d2b2a581cb101c0f18acb"
+  },
+  "files": {
+    "scripts/p5f_collect_all_links.py": "0492e5d4d09eca407ee891b49253fdfb9c438b22087ef18dbca30338a817cf66",
+    "scripts/p10_band_report.py": "0bf140659969296ff7098d426aa88bac66364d2d9f0df63238b270a75cb0750a",
+    "scripts/p5p_fast_price_batch.py": "4e5dd9b5534262b27fc077271b790c95ce010eb7b158eacb5eb6c09e6cee4f13",
+    "scripts/p10_skill_entry.py": "e2c4d01773ac3964f29c4c82f9c0e6817e8b4ee225e8498ae870bd42a2264377",
+    "scripts/priceradar_run_recovery.py": "a727c8c3ee8d07efb969ff56d6a8f0c3bc98180ed6d2d8225930a55057c0c753",
+    "scripts/fixtures/segment_recovery_test.py": "561376969af157f5f32cbd3f000d0b801ed90752dde60dc70ae91bd7b1f174a9",
+    "scripts/fixtures/real_interrupted_b913a_20261203.json": "bfacff936ee730f3103b962efdd78b8c82dc5572e6e0038aa31df7e50ba1514d",
+    "VERSION": "75da6ab4d8a33d481cccefa713065d27b4f3e00ad4be2869cc490650a74b01d6",
+    "PRICERADAR_RUNTIME.json": "5914cf3ddff58ff692acedc31dce6af1072359b3189eca440dfde6d404e2944c",
+    "MANIFEST.json": "3c64e3dadf7b2793a44ed3c5dcba8c166542b1d5532d8d69cf087d64e677f5b4"
+  },
+  "new_files": [
+    "scripts/priceradar_run_recovery.py",
+    "scripts/fixtures/segment_recovery_test.py",
+    "scripts/fixtures/real_interrupted_b913a_20261203.json"
+  ]
+}

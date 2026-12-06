@@ -1,0 +1,141 @@
+{
+  "product": "PriceRadar",
+  "version": "4.2.3-p4",
+  "platform": "macOS · Apple silicon (arm64)",
+  "build_date_utc": "2026-12-05T07:41:51Z",
+  "status": {
+    "BUILD_COMPLETE": true,
+    "OFFLINE_VERIFIED": "see docs/离线测试结果.md",
+    "MAC_INSTALL_VERIFIED": false,
+    "MAC_WORKBUDDY_VERIFIED": false,
+    "MAC_JD_VERIFIED": false
+  },
+  "files": [
+    {
+      "path": "C:\\Users\\tianz\\Desktop\\love\\jasmineskill\\priceradar\\delivery\\priceradar-v4.2.3-p4-macos\\docs\\Mac离线验收提示词.md",
+      "bytes": 5237,
+      "sha256": "067842e52c6d77b321646c57636fec20075a2c7811012ab083054a519089540e"
+    },
+    {
+      "path": "C:\\Users\\tianz\\Desktop\\love\\jasmineskill\\priceradar\\delivery\\priceradar-v4.2.3-p4-macos\\docs\\交付说明.md",
+      "bytes": 3774,
+      "sha256": "b5f006c6fed5178ceb7fdc61f9f9a3f55ac079cde2a3b82961d70a22c208373a"
+    },
+    {
+      "path": "C:\\Users\\tianz\\Desktop\\love\\jasmineskill\\priceradar\\delivery\\priceradar-v4.2.3-p4-macos\\docs\\卸载与数据说明.md",
+      "bytes": 2522,
+      "sha256": "37d4153a7720bb32f51102519a806f83852b48a9069a4ebc3cab8d200e6d60ef"
+    },
+    {
+      "path": "C:\\Users\\tianz\\Desktop\\love\\jasmineskill\\priceradar\\delivery\\priceradar-v4.2.3-p4-macos\\docs\\安装失败诊断与回滚.md",
+      "bytes": 4147,
+      "sha256": "d31a6ef69e6e99d57a56da530f73d4d7e2bf0ecedaabdb42f8ba5a16a5fdc047"
+    },
+    {
+      "path": "C:\\Users\\tianz\\Desktop\\love\\jasmineskill\\priceradar\\delivery\\priceradar-v4.2.3-p4-macos\\docs\\安装说明.md",
+      "bytes": 7156,
+      "sha256": "1dff32fd24dccbf9c950a4cd85703a9301d936a0ca747d4ecd3bdd334c09b668"
+    },
+    {
+      "path": "C:\\Users\\tianz\\Desktop\\love\\jasmineskill\\priceradar\\delivery\\priceradar-v4.2.3-p4-macos\\docs\\实测提示词-1-单SKU-B913A1S.md",
+      "bytes": 3287,
+      "sha256": "f7b8feeaecae4b3b61ecf4b09c8c037040e4d592c9e7e45a66a4439795d7757b"
+    },
+    {
+      "path": "C:\\Users\\tianz\\Desktop\\love\\jasmineskill\\priceradar\\delivery\\priceradar-v4.2.3-p4-macos\\docs\\实测提示词-2-五SKU批量.md",
+      "bytes": 2420,
+      "sha256": "cd9b2292053c5a8cc15d5ab9b39fef9592309b6e32d75a38586f1331bc28a3f5"
+    },
+    {
+      "path": "C:\\Users\\tianz\\Desktop\\love\\jasmineskill\\priceradar\\delivery\\priceradar-v4.2.3-p4-macos\\docs\\待Mac实机验证事项.md",
+      "bytes": 3613,
+      "sha256": "a1a4c258a9497e730678cb7f3bbd5f94c6c85cadd13bcd0eaed4e87f525cdd7f"
+    },
+    {
+      "path": "C:\\Users\\tianz\\Desktop\\love\\jasmineskill\\priceradar\\delivery\\priceradar-v4.2.3-p4-macos\\docs\\根因与修复-旧版Mac文件权限问题.md",
+      "bytes": 6294,
+      "sha256": "b5c0edfa2951224308e6bcbfe2f9cb97346616c4e693c9665347fa768fd0f6ec"
+    },
+    {
+      "path": "C:\\Users\\tianz\\Desktop\\love\\jasmineskill\\priceradar\\delivery\\priceradar-v4.2.3-p4-macos\\docs\\离线测试结果.md",
+      "bytes": 8746,
+      "sha256": "d80f85d6714eebc9ee523062242e9fe667dbef616f535573f7642a159b252548"
+    },
+    {
+      "path": "C:\\Users\\tianz\\Desktop\\love\\jasmineskill\\priceradar\\delivery\\priceradar-v4.2.3-p4-macos\\PriceRadar-v4.2.3-p4-macOS-AppleSilicon.zip",
+      "bytes": 44899465,
+      "sha256": "921817f1ac34da58f9559d43c085d02f6b9f7a1a61094eb78489c7659662ca12"
+    },
+    {
+      "path": "C:\\Users\\tianz\\Desktop\\love\\jasmineskill\\priceradar\\delivery\\priceradar-v4.2.3-p4-macos\\priceradar-workbuddy-skill-v4.2.3-p4-macos.zip",
+      "bytes": 11796,
+      "sha256": "e0105a4f482dde6745c677ec681b264b67d38d7b1e5ebb1772606a294a678295"
+    },
+    {
+      "path": "C:\\Users\\tianz\\Desktop\\love\\jasmineskill\\priceradar\\delivery\\priceradar-v4.2.3-p4-macos\\离线测试日志\\band_self_check.log",
+      "bytes": 40,
+      "sha256": "1945fe66795ca1b9f08b05aaf785b28a9eac5335b8280c9fa51485ca4ac3b3d8"
+    },
+    {
+      "path": "C:\\Users\\tianz\\Desktop\\love\\jasmineskill\\priceradar\\delivery\\priceradar-v4.2.3-p4-macos\\离线测试日志\\bsk_cooperation_sync_test.log",
+      "bytes": 3014,
+      "sha256": "dec0ca93e8e68a9b082de29e9051d5ae00ffdea9ba248825dc1fef92b1028689"
+    },
+    {
+      "path": "C:\\Users\\tianz\\Desktop\\love\\jasmineskill\\priceradar\\delivery\\priceradar-v4.2.3-p4-macos\\离线测试日志\\bsk_observation_stale_test.log",
+      "bytes": 6441,
+      "sha256": "c8a6018d13355944882ba8651eac4b3935cfa8f9457e525a7c030b1ed1131b20"
+    },
+    {
+      "path": "C:\\Users\\tianz\\Desktop\\love\\jasmineskill\\priceradar\\delivery\\priceradar-v4.2.3-p4-macos\\离线测试日志\\bsk_promo_modal_test.log",
+      "bytes": 6735,
+      "sha256": "2bb5d89ce8a5be33549c8f86025ea6cbe0d9a314e7af252f98845ceb6c586951"
+    },
+    {
+      "path": "C:\\Users\\tianz\\Desktop\\love\\jasmineskill\\priceradar\\delivery\\priceradar-v4.2.3-p4-macos\\离线测试日志\\install_sim_test.log",
+      "bytes": 1271,
+      "sha256": "5d7b6b3b7830fff1904ac4536462531bbf1189cee5f83c0e76eb63dcf1c7a4cc"
+    },
+    {
+      "path": "C:\\Users\\tianz\\Desktop\\love\\jasmineskill\\priceradar\\delivery\\priceradar-v4.2.3-p4-macos\\离线测试日志\\mac_fileops_test.log",
+      "bytes": 16483,
+      "sha256": "454065f0bf3b0336f17df4dadc18e59947552e6da1dfbf7e055b1efa3abdd33f"
+    },
+    {
+      "path": "C:\\Users\\tianz\\Desktop\\love\\jasmineskill\\priceradar\\delivery\\priceradar-v4.2.3-p4-macos\\离线测试日志\\package_acceptance.log",
+      "bytes": 3210,
+      "sha256": "363efdfd5d254f5faa48615fcaf5252e97f714809bb0eed07da23d8257a5b03f"
+    },
+    {
+      "path": "C:\\Users\\tianz\\Desktop\\love\\jasmineskill\\priceradar\\delivery\\priceradar-v4.2.3-p4-macos\\离线测试日志\\posix_wsl_test.log",
+      "bytes": 3980,
+      "sha256": "595c458c7bd92ecd7947f8603894be5fc4d6f09791cdad0ce232fb4a723d4123"
+    },
+    {
+      "path": "C:\\Users\\tianz\\Desktop\\love\\jasmineskill\\priceradar\\delivery\\priceradar-v4.2.3-p4-macos\\离线测试日志\\segment_recovery_test.log",
+      "bytes": 20595,
+      "sha256": "6459d8b2d244261efe8fe8255b5bc6c7eb45aa6a048c32f9ea94db416ff6b473"
+    },
+    {
+      "path": "C:\\Users\\tianz\\Desktop\\love\\jasmineskill\\priceradar\\delivery\\priceradar-v4.2.3-p4-macos\\离线测试日志\\skill_flow_sim.log",
+      "bytes": 1058,
+      "sha256": "2bde6240f233ac43743d2123d9aec87ff6506321482ee1c19fccf2ce72ee39f4"
+    },
+    {
+      "path": "C:\\Users\\tianz\\Desktop\\love\\jasmineskill\\priceradar\\delivery\\priceradar-v4.2.3-p4-macos\\离线测试日志\\sku_exact_match_test.log",
+      "bytes": 2709,
+      "sha256": "629bd7caa6506b957ae10f7c41244a5b9ffc8b8517b9942308333b1561fee19a"
+    },
+    {
+      "path": "C:\\Users\\tianz\\Desktop\\love\\jasmineskill\\priceradar\\delivery\\priceradar-v4.2.3-p4-macos\\离线测试日志\\SUMMARY.txt",
+      "bytes": 855,
+      "sha256": "52e777289f3a39683b0bd10f0e999573474f114e10a0aecdf138285661cb061b"
+    },
+    {
+      "path": "C:\\Users\\tianz\\Desktop\\love\\jasmineskill\\priceradar\\delivery\\priceradar-v4.2.3-p4-macos\\离线测试日志\\说明.txt",
+      "bytes": 304,
+      "sha256": "bb0a392e4ae3178ec8874d89b91700997014e914eaf9db71cda23c1d50ec8fcc"
+    }
+  ],
+  "staging_folder_unzipped": "C:\\Users\\tianz\\Desktop\\love\\jasmineskill\\priceradar\\delivery\\priceradar-v4.2.3-p4-macos\\PriceRadar-v4.2.3-p4-macOS-AppleSilicon"
+}

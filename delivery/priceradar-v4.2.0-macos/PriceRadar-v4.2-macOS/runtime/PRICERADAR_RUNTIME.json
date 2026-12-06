@@ -1,0 +1,17 @@
+{
+  "name": "PriceRadar runtime",
+  "version": "4.2.0",
+  "platform": "macos",
+  "arch": [
+    "arm64",
+    "x86_64"
+  ],
+  "macos_min": "11.0",
+  "python": "3.12–3.14 (64-bit)",
+  "entry": "scripts/p10_skill_entry.py",
+  "band_rule": "max(0, red_line - 20) <= card_price < red_line",
+  "report_template": "p10_band_report v4.2 dark dashboard",
+  "verified_on_mac": false,
+  "source_commit": "c8e2fd6",
+  "source_uncommitted_changes": true
+}

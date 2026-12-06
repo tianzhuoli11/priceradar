@@ -29,16 +29,21 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
-VERSION = "4.0.0"
-FULL_ZIP = DIST / f"priceradar-v{VERSION}-windows-full.zip"
-SKILL_ZIP = DIST / f"priceradar-workbuddy-skill-v{VERSION}-windows.zip"
-TOP = "PriceRadar-v4"
+VERSION = sys.argv[sys.argv.index("--version") + 1] if "--version" in sys.argv else "4.0.0"  # read at import time
+if VERSION not in ("4.0.0", "4.2.3"):
+    raise SystemExit(f"unknown Windows version {VERSION}")
+TEST_BUILD = VERSION != "4.0.0"
+WTAG = f"v{VERSION}-windows-test" if TEST_BUILD else f"v{VERSION}-windows"
+FULL_ZIP = DIST / f"priceradar-{WTAG}-full.zip"
+SKILL_NAME = f"priceradar-workbuddy-skill-{WTAG}.zip"
+SKILL_ZIP = DIST / SKILL_NAME
+TOP = f"PriceRadar-v{VERSION}-Win" if TEST_BUILD else "PriceRadar-v4"
 ORIG_RUNS = {"B702A": "20261119T060501Z_collect_382746", "E706A": "20261119T060339Z_collect_f7ed93"}
 FORBIDDEN = [r"(^|/)\.git(/|$)", r"(^|/)\.venv(/|$)", r"__pycache__", r"\.pyc$", r"(^|/)browser_profiles(/|$)",
              r"(^|/)artifacts(/|$)", r"collect_all_runs", r"(^|/)shots(/|$)", r"\.png$", r"\.jpe?g$", r"(^|/)start\.md$",
              r"priceradar-project", r"skill-v[123]", r"(^|/)\.env$", r"cookie", r"(^|/)logs/.+", r"batch_summary\.json$"]
 REQUIRED = ["安装说明.md", "第1步-安装.cmd", "第2步-环境检查.cmd", "启动BrowserSkill.cmd", "离线演示报告.cmd", "打开最新报告.cmd",
-            f"WorkBuddy技能包/priceradar-workbuddy-skill-v{VERSION}-windows.zip", "WorkBuddy技能包/priceradar/SKILL.md",
+            f"WorkBuddy技能包/{SKILL_NAME}", "WorkBuddy技能包/priceradar/SKILL.md",
             "runtime/scripts/p10_skill_entry.py", "runtime/scripts/p5f_collect_all_links.py", "runtime/scripts/priceradar_tools.py",
             "runtime/tools/install.ps1", "runtime/tools/launch.ps1", "runtime/requirements.lock.txt", "runtime/MANIFEST.json",
             "runtime/VERSION", "runtime/samples/示例-商品红线监控.xlsx", "runtime/samples/history_sample/batch_checkpoint.json",
@@ -126,9 +131,12 @@ def main() -> int:
         s.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("--base")
+    ap.add_argument("--version", default="4.0.0", choices=["4.0.0", "4.2.3"])
     a = ap.parse_args()
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    base = Path(a.base) if a.base else Path(tempfile.gettempdir()) / "PriceRadar 验收 P11" / stamp
+    # 4.2.3: short base — the installer now refuses runtime paths over 100 chars (Windows MAX_PATH for deep job files)
+    base = Path(a.base) if a.base else (Path(tempfile.gettempdir()) / ("PR11 验收" if TEST_BUILD else "PriceRadar 验收 P11")
+                                        / (stamp[4:13] if TEST_BUILD else stamp))
     base.mkdir(parents=True)
     dev_artifacts_before = tree(ROOT / "artifacts")
     git_before = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True, cwd=ROOT).stdout
@@ -139,7 +147,7 @@ def main() -> int:
         infos = z.infolist()
         bad_crc = z.testzip()
     rel = [n[len(TOP) + 1:] for n in names if n.startswith(TOP + "/")]
-    check("zip_top", "完整包只有一个顶层文件夹 PriceRadar-v4", len(rel) == len(names), {"entries": len(names)})
+    check("zip_top", f"完整包只有一个顶层文件夹 {TOP}", len(rel) == len(names), {"entries": len(names)})
     check("zip_crc", "完整包 CRC 校验", bad_crc is None, bad_crc)
     forb = [n for n in rel if any(re.search(p, n, re.I) for p in FORBIDDEN)]
     check("zip_forbidden", "不含 Git、虚拟环境、历史 artifacts、截图、浏览器 Profile、Cookie、旧版本包", not forb, forb[:10])
@@ -154,16 +162,39 @@ def main() -> int:
         skill_md = z.read("SKILL.md").decode("utf-8")
     check("skill_zip", "技能包第一层为 SKILL.md + references/", sk == ["SKILL.md", "references/results.md", "references/setup.md"], sk)
     fm = re.match(r"^---\n(.*?)\n---\n", skill_md, re.S)
-    check("skill_frontmatter", "SKILL.md 头部 name=priceradar、version=4.0.0、有 description",
-          bool(fm and re.search(r"^name: priceradar$", fm.group(1), re.M) and "version: 4.0.0" in fm.group(1)
+    check("skill_frontmatter", f"SKILL.md 头部 name=priceradar、version={VERSION}、platform=windows、有 description",
+          bool(fm and re.search(r"^name: priceradar$", fm.group(1), re.M) and f"version: {VERSION}" in fm.group(1)
+               and "platform: windows" in fm.group(1)
                and re.search(r"^description: .{40,}", fm.group(1), re.M)), "")
     with zipfile.ZipFile(FULL_ZIP) as z:
-        inner = z.read(f"{TOP}/WorkBuddy技能包/priceradar-workbuddy-skill-v{VERSION}-windows.zip")
+        inner = z.read(f"{TOP}/WorkBuddy技能包/{SKILL_NAME}")
+        pkg_src = {n: z.read(f"{TOP}/runtime/scripts/{n}").decode("utf-8") for n in
+                   ("p5_bsk_runtime.py", "p5f_collect_all_links.py", "p5p_fast_price_batch.py", "p10_skill_entry.py")}
     check("skill_same", "完整包内的技能包与单独技能包完全相同", hashlib.sha256(inner).hexdigest() == sha(SKILL_ZIP), "")
+    if TEST_BUILD:
+        with zipfile.ZipFile(SKILL_ZIP) as z:
+            skill_all = "\n".join(z.read(n).decode("utf-8") for n in sk)
+        mac_bits = [w for w in ("/bin/bash", ".command", "open '", "open -a", "Library/Application Support", "zsh", "sudo ",
+                                "$HOME/", ".venv/bin/python") if w in skill_all]
+        check("skill_no_macos", "Windows 技能不含 macOS 路径或命令（bash / .command / open / Application Support）", not mac_bits, mac_bits)
+        check("skill_windows_call", "技能调用行使用 %LOCALAPPDATA%\\PriceRadar\\runtime_home.txt 与 .venv\\Scripts\\python.exe",
+              "$env:LOCALAPPDATA\\PriceRadar\\runtime_home.txt" in skill_md and ".venv\\Scripts\\python.exe" in skill_md
+              and "PR diagnose" in skill_md and "恢复本次巡检" in skill_md, "")
+        dev = {n: (ROOT / "scripts" / n).read_text(encoding="utf-8").replace("\r\n", "\n") for n in pkg_src}
+        check("scripts_current", "包内核心模块与当前项目代码完全一致", all(pkg_src[n].replace("\r\n", "\n") == dev[n] for n in pkg_src),
+              [n for n in pkg_src if pkg_src[n].replace("\r\n", "\n") != dev[n]])
+        b, f5, p5, en = (pkg_src[k] for k in ("p5_bsk_runtime.py", "p5f_collect_all_links.py", "p5p_fast_price_batch.py",
+                                              "p10_skill_entry.py"))
+        check("fix_421", "含 v4.2.1 修复：macOS 采集锁 collector_guard（flock + pass_fds）；Windows 走 msvcrt 运行锁 + PowerShell 进程检查",
+              "def collector_guard" in en and "p5p.COLLECTOR_PASS_FDS = (fh.fileno(),)" in en and "msvcrt.locking" in en
+              and "Get-CimInstance Win32_Process" in en and '"pass_fds": COLLECTOR_PASS_FDS' in p5, "")
+        check("fix_422", "含 v4.2.2 修复：BrowserSkill 协作同步（wait → sync → 最多一次带 context 导航）、导航失败不采集、不误报卡位",
+              "def establish_control" in b and "def recover_navigation" in b and 'if not opened.get("ok"):' in f5
+              and "bsk_control_failure.json" in f5 and "BSK_CONTROL_STOP_REASONS" in p5 and "未采集到任何商品卡片" in p5, "")
 
     # ------------------------------------------------ extraction A (Expand-Archive) and B (Explorer engine)
-    xa = base / "安装 位置A（Expand-Archive）"
-    xb = base / "解压 位置B（资源管理器）"
+    xa = base / ("安装 位置A" if TEST_BUILD else "安装 位置A（Expand-Archive）")
+    xb = base / ("解压 位置B" if TEST_BUILD else "解压 位置B（资源管理器）")
     xb.mkdir()
     env0 = {**os.environ}
     r = ps(f"Expand-Archive -LiteralPath '{FULL_ZIP}' -DestinationPath '{xa}'", env0)
@@ -294,6 +325,11 @@ def main() -> int:
                        text=True, encoding="utf-8", errors="replace", env=env, timeout=600)
     demo = tagged(r.stdout, "PRICERADAR_TOOLS=") or {}
     html = Path(demo.get("report_html") or ".")
+    if TEST_BUILD:
+        doc_ = html.read_text(encoding="utf-8") if html.is_file() else ""
+        check("demo_dark_dashboard", "离线示例是最新深色科技看板（标题、深色背景、SKU 默认折叠、三项统计）",
+              "PriceRadar · 京东价格监控看板</title>" in doc_ and "--bg:#0B1222" in doc_ and "<details open" not in doc_
+              and all(w in doc_ for w in ("查询 SKU", "查询商品链接", "破价候选")), "")
     check("demo", "离线示例生成网页报告（带“离线回放”标识）", demo.get("ok") and html.is_file()
           and "离线回放" in html.read_text(encoding="utf-8") and '<meta charset="utf-8">' in html.read_text(encoding="utf-8"),
           {"summary": demo.get("summary"), "html": str(html)})
@@ -369,6 +405,14 @@ def main() -> int:
     shutil.copytree(pkg, bad, ignore=shutil.ignore_patterns(".venv", "artifacts", "logs", "wheels"))
     r = ps(f"& '{bad / 'runtime' / 'tools' / 'install.ps1'}' -NoPause", clean_env(fake_local), timeout=120)
     check("fail_path", "路径含 & 时安装明确失败并说明原因", r.returncode == 1 and "安装没有完成" in r.stdout and "&" in r.stdout, r.stdout[-200:])
+    if TEST_BUILD:
+        longp = base / ("很长的文件夹名称" * 6) / TOP
+        shutil.copytree(pkg, longp, ignore=shutil.ignore_patterns(".venv", "artifacts", "logs", "wheels"))
+        r = ps(f"& '{longp / 'runtime' / 'tools' / 'install.ps1'}' -NoPause", clean_env(fake_local), timeout=120)
+        check("fail_long_path", f"程序路径超过 100 字符（{len(str(longp / 'runtime'))}）时安装明确停止，避免深层任务文件超出 260 字符上限",
+              r.returncode == 1 and "路径太长" in r.stdout and not (longp / "runtime" / ".venv").exists(), r.stdout[-200:])
+        check("runtime_path_budget", f"本次安装位置 {len(str(rt))} 字符 ≤ 100（深层文件最长约 {len(str(rt)) + 142} 字符 < 260）",
+              len(str(rt)) <= 100, str(rt))
     nopy = base / "无Python测试" / TOP
     shutil.copytree(pkg, nopy, ignore=shutil.ignore_patterns(".venv", "artifacts", "logs"))
     sysroot = os.environ.get("SystemRoot", r"C:\Windows")
@@ -386,6 +430,53 @@ def main() -> int:
     tampered.write_bytes(orig_bytes)
     check("fail_tamper", "程序文件被改动时环境检查不通过", r.returncode == 1 and any(c["id"] == "files" and not c["ok"]
           for c in (tagged(r.stdout, "PRICERADAR_TOOLS=") or {}).get("checks", [])), "")
+
+    # ------------------------------------------------ 4.2.3 test build: file operations, locks, BSK logic in the installed env
+    if TEST_BUILD:
+        jobs = rt / "artifacts" / "workbuddy_jobs"
+        left = sorted(p.relative_to(jobs).as_posix() for p in jobs.rglob("*.tmp"))
+        ckw = json.loads(ckp.read_text(encoding="utf-8"))
+        check("checkpoint_updates", "plan / run / status / defer / next 多次更新断点后：断点可读、批次已推进、无 .tmp 残留",
+              not left and isinstance(ckw.get("skus"), list) and (jd / "batches" / "batch02" / "batch_checkpoint.json").is_file(),
+              {"tmp_left": left[:5]})
+        def job_tree() -> dict[str, str]:
+            return {q_.relative_to(jobs).as_posix(): sha(q_) for q_ in jobs.rglob("*")
+                    if q_.is_file() and "_diagnostics" not in q_.parts and q_.name not in (".run.lock",)}
+        gate_p = jobs / "access_gate.json"
+        if not gate_p.exists():  # create the real gate the way the entry does (BLOCKED), so --with-real-gate has a target
+            subprocess.run([str(vpy), "-c", "import sys,importlib.util as u;sys.path.insert(0,sys.argv[1]);"
+                            "s=u.spec_from_file_location('e',sys.argv[1]+'/p10_skill_entry.py');m=u.module_from_spec(s);"
+                            "s.loader.exec_module(m);m.set_gate('BLOCKED','验收：模拟暂停后的访问状态')", str(rt / "scripts")],
+                           capture_output=True, text=True, env=env, timeout=120)
+        before_jobs = job_tree()
+        code, res, raw = pr("diagnose")
+        res = res or {}
+        check("diagnose", "诊断模式（经技能调用行）：真实任务目录下 mkdir / 重复 mkdir logs / 断点 6 次覆盖 / access_gate.json 经 .tmp 替换 / 锁 全部通过",
+              code == 0 and res.get("diagnosis") == "ALL_OK" and len(res.get("ops") or []) >= 25
+              and str(res.get("diagnostic_dir", "")).startswith(str(jobs)), {"failed": res.get("failed_ops"), "ops": len(res.get("ops") or [])})
+        g_before = gate_p.read_bytes() if gate_p.exists() else b""
+        code, res2, raw = pr("diagnose --with-real-gate")
+        res2 = res2 or {}
+        check("diagnose_real_gate", "诊断 --with-real-gate：真实 access_gate.json 经 .tmp 原子替换后字节不变、状态不变",
+              res2.get("diagnosis") == "ALL_OK" and res2.get("real_gate") == "ok" and gate_p.read_bytes() == g_before and g_before,
+              {"real_gate": res2.get("real_gate"), "failed": res2.get("failed_ops")})
+        check("diagnose_keeps_jobs", "诊断不改动任何已有任务、断点或报告（_diagnostics 以外逐文件哈希一致）", job_tree() == before_jobs, "")
+        dj = Path(res2.get("diagnostic_dir") or ".") / "diagnosis.json"
+        check("diagnose_saved", "诊断结果保存在 diagnostic_dir/diagnosis.json（含环境信息与每步原始报错字段）", dj.is_file()
+              and "environment" in json.loads(dj.read_text(encoding="utf-8")), str(dj))
+        r = subprocess.run([str(vpy), "-c", "import sys,importlib.util as u;sys.path.insert(0,sys.argv[1]);"
+                            "s=u.spec_from_file_location('e',sys.argv[1]+'/p10_skill_entry.py');m=u.module_from_spec(s);"
+                            "s.loader.exec_module(m);m.assert_no_collector()\nwith m.run_lock():\n  print('LOCK_OK')"
+                            "\nprint('BUSY', m.is_running())", str(rt / "scripts")],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=120)
+        check("win_mutex", "Windows 进程互斥：PowerShell 采集进程检查可用、msvcrt 运行锁可获取并释放", r.returncode == 0
+              and "LOCK_OK" in r.stdout and "BUSY False" in r.stdout, (r.stdout + r.stderr)[-300:])
+        r = subprocess.run([str(vpy), str(ROOT / "scripts" / "fixtures" / "bsk_cooperation_sync_test.py")], capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", env={**env, "PR_SCRIPTS_DIR": str(rt / "scripts")},
+                           timeout=600)
+        m_ = re.search(r"BSK_COOP_SYNC_TEST (\d+)/(\d+)", r.stdout)
+        check("bsk_coop_installed", "BrowserSkill 协作同步回归（用安装后的 .venv 与包内程序运行，模拟 BSK，不访问京东）",
+              bool(m_) and m_.group(1) == m_.group(2), m_.group(0) if m_ else (r.stdout + r.stderr)[-300:])
 
     # ------------------------------------------------ 8. no writes into the dev project
     dev_after = tree(ROOT / "artifacts")

@@ -1,0 +1,7 @@
+51ffc2a2d15f9f68fb42babed9d8cfdb01f3c540af6940ff83fe1d900432e88a  priceradar-v4.2.3-windows-test-full.zip
+e9d9c30bf093e2f8e9e85782617c2018501cad0a6392a2ddd27f90b1e4793a3a  priceradar-workbuddy-skill-v4.2.3-windows-test.zip
+f28cd7798827188fda4ade37a1a4ef13f841d4730b533e04c2eaaa8214d375b6  PriceRadar-v4.2.3-Windows测试版安装说明.md
+f31f180b3c01d48e9105c86e825ba3ba7feb6a31cbf7a5ab35b0a2c7d6157e1a  PriceRadar-v4.2.3-Windows测试版-离线示例报告.html
+04976619f05adb2025d1e3902b3eb7a1b8b27b0e96116bb2e7fae8bcba38d2a5  PriceRadar-v4.2.3-Windows测试版-离线示例报告.xlsx
+899fc357c68f0248d2e068e12ad76100d148b3d311e47d65ba665c44c1d48c2a  PriceRadar-v4.2.3-Windows测试版-示例-商品红线监控.xlsx
+ae7249fa50818b92945b15792ed16b0332e6b9c0f5630a118ac5da9231d59cae  PriceRadar-v4.2.3-Windows测试版-离线验收报告.md

@@ -1,0 +1,81 @@
+{
+  "ok": true,
+  "reused_tab": false,
+  "state": {
+    "code": "permission_denied",
+    "message": "The action's observed content changed; synchronize and replan",
+    "hint": "Read observed_changes and decide whether it touches what the script relies on. If those regions can be named, synchronize and pass them with --depends-on (plugin: dependsOn): then only they, form values and modal layers are checked, and the rest of the page may keep changing. Only if they cannot be named, synchronize and run evaluate with unverified, which compares nothing about the page; make the script check its own preconditions and throw when they do not hold. Do not resubmit the same script…[truncated]",
+    "exit_code": 1,
+    "data": {
+      "effect_state": "none",
+      "observed_change": {
+        "after": "E706A - 商品搜索 - 京东 京东首页  同款搜低价 桌面版   搜索 上传和粘贴图片搜同款 上传图片搜索 Ctrl + V粘贴图片到此处 上传图…",
+        "before": "E706A - 商品搜索 - 京东 京东首页  同款搜低价 桌面版   搜索 上传和粘贴图片搜同款 上传图片搜索 Ctrl + V粘贴图片到此处 上传图…",
+        "change": "changed",
+        "field": "name",
+        "name": "E706A - 商品搜索 - 京东 京东首页  同款搜低价 桌面版   搜索 上传和粘贴图片搜同款 上传图片搜索 Ctrl + V粘贴图片到此处 上传图…",
+        "part": "region",
+        "phase": "decision",
+        "role": "none",
+        "scope": "page"
+      },
+      "observed_changes": {
+        "added": 9,
+        "changed": 20,
+        "examples": [
+          {
+            "after": "false",
+            "before": "true",
+            "change": "changed",
+            "field": "visible",
+            "name": "商务大尺寸双层面巾纸2层 2层 | 软包装 | 无香型 ¥ 112 包邮 3人看过 100%好评 巴扎嘿家清店",
+            "part": "region",
+            "role": "generic"
+          },
+          {
+            "after": "false",
+            "before": "true",
+            "change": "changed",
+            "field": "visible",
+            "name": "商务大尺寸双层面巾纸2层 2层 | 软包装 | 无香型 ¥ 112 包邮 3人看过 100%好评 巴扎嘿家清店",
+            "part": "region",
+            "role": "generic"
+          },
+          {
+            "after": "false",
+            "before": "true",
+            "change": "changed",
+            "field": "visible",
+            "name": "商务大尺寸双层面巾纸2层",
+            "part": "region",
+            "role": "generic"
+          },
+          {
+            "after": "false",
+            "before": "true",
+            "change": "changed",
+            "field": "visible",
+            "name": "商务大尺寸双层面巾纸2层",
+            "part": "region",
+            "role": "button"
+          },
+          {
+            "after": "false",
+            "before": "true",
+            "change": "changed",
+            "field": "visible",
+            "name": "E706A餐巾纸餐饮餐厅方形餐巾纸口布纸230双层加厚50张72 1层 1抽*1包 售500+ | 600+人已种草 | 100+人复购 ¥ 172 . 25…",
+            "part": "region",
+            "role": "generic"
+          }
+        ],
+        "removed": 0
+      },
+      "reason": "cooperation_sync_required",
+      "recovery": "Read observed_changes and decide whether it touches what the script relies on. If those regions can be named, synchronize and pass them with --depends-on (plugin: dependsOn): then only they, form values and modal layers are checked, and the rest of the page may keep changing. Only if they cannot be named, synchronize and run evaluate with unverified, which compares nothing about the page; make the script check its own preconditions and throw when they do not hold. Do not resubmit the same script…[truncated]"
+    }
+  },
+  "restriction_tip": null,
+  "login_required": false,
+  "page_hint": null
+}

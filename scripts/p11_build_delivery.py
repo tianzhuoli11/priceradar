@@ -46,10 +46,43 @@ SAMPLE_INPUT = DIST / f"PriceRadar-v{VERSION}-示例-商品红线监控.xlsx"
 ACCEPT = DIST / f"PriceRadar-v{VERSION}-验收报告.md"
 SUMS = DIST / f"SHA256SUMS-v{VERSION}-windows.txt"
 V4_OUTPUTS = [FULL_ZIP, SKILL_ZIP, GUIDE, SAMPLE_HTML, SAMPLE_REPORT_XLSX, SAMPLE_INPUT]
+BUILD_KIND = "release"
+WIN_VERSIONS = ("4.0.0", "4.2.3")
+
+
+def configure(version: str) -> None:
+    """Output names per Windows build. Called from main() only, so modules importing these helpers
+    (p13_build_macos) keep the 4.0.0 defaults and never parse this script's arguments."""
+    global VERSION, TOP, PKG, STAGE_PARENT, STAGE, RT, FULL_ZIP, SKILL_ZIP_NAME, SKILL_ZIP, GUIDE, SAMPLE_HTML
+    global SAMPLE_REPORT_XLSX, SAMPLE_INPUT, ACCEPT, SUMS, V4_OUTPUTS, BUILD_KIND
+    if version not in WIN_VERSIONS:
+        raise SystemExit(f"unknown Windows version {version}")
+    if version == "4.0.0":
+        return
+    # 4.2.3: Windows test build with the same program as macOS v4.2.3 (for Windows ↔ Mac comparison runs)
+    VERSION, BUILD_KIND = version, "test"
+    tag = f"v{version}-windows-test"
+    PKG = ROOT / "packaging" / "windows-v4.2"
+    TOP = f"PriceRadar-v{version}-Win"  # short: deep job paths must stay under Windows MAX_PATH (260)
+    STAGE_PARENT = ROOT / "delivery" / f"pr-v{version}-wintest"
+    STAGE = STAGE_PARENT / TOP
+    RT = STAGE / "runtime"
+    FULL_ZIP = DIST / f"priceradar-{tag}-full.zip"
+    SKILL_ZIP_NAME = f"priceradar-workbuddy-skill-{tag}.zip"
+    SKILL_ZIP = DIST / SKILL_ZIP_NAME
+    P = f"PriceRadar-v{version}-Windows测试版"
+    GUIDE = DIST / f"{P}安装说明.md"
+    SAMPLE_HTML = DIST / f"{P}-离线示例报告.html"
+    SAMPLE_REPORT_XLSX = DIST / f"{P}-离线示例报告.xlsx"
+    SAMPLE_INPUT = DIST / f"{P}-示例-商品红线监控.xlsx"
+    ACCEPT = DIST / f"{P}-离线验收报告.md"
+    SUMS = DIST / f"SHA256SUMS-{tag}.txt"
+    V4_OUTPUTS = [FULL_ZIP, SKILL_ZIP, GUIDE, SAMPLE_HTML, SAMPLE_REPORT_XLSX, SAMPLE_INPUT]
 
 # Module closure of p10_skill_entry (+ the p5f collector it launches). Verified below.
 CLOSURE = ["p10_skill_entry", "p10_band_report", "priceradar_upload_input", "priceradar_afh_import",
            "priceradar_excel_input", "p5p_fast_price_batch", "p5n_card_price_screen", "priceradar_model_match",
+           "priceradar_sku_exact", "priceradar_run_recovery",
            "p5f_collect_all_links", "p3a_jd_search", "priceradar_candidate_adapt", "p5_bsk_runtime",
            "p5g_bsk_search_page2_probe"]
 REF_RE = re.compile(r'''(?:_load|load_sibling)\(\s*["']([A-Za-z0-9_]+)["']|["']([A-Za-z0-9_]+)\.py["']''')
@@ -257,7 +290,7 @@ def build(a: argparse.Namespace) -> None:
     except OSError:
         commit, dirty = "unknown", True
     write_text(RT / "PRICERADAR_RUNTIME.json", json.dumps(
-        {"name": "PriceRadar runtime", "version": VERSION, "platform": "windows", "python": "3.12–3.14 (64-bit)",
+        {"name": "PriceRadar runtime", "version": VERSION, "platform": "windows", "build": BUILD_KIND, "python": "3.12–3.14 (64-bit)",
          "entry": "scripts/p10_skill_entry.py", "band_rule": "max(0, red_line - 20) <= card_price < red_line",
          "source_commit": commit, "source_scripts_uncommitted_changes": dirty}, ensure_ascii=False, indent=2))
 
@@ -319,10 +352,12 @@ def main() -> int:
     for s in (sys.stdout, sys.stderr):
         s.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
+    ap.add_argument("--version", default="4.0.0", choices=list(WIN_VERSIONS))
     ap.add_argument("--wheels")
     ap.add_argument("--rebuild", action="store_true")
     ap.add_argument("--sums-only", action="store_true")
     a = ap.parse_args()
+    configure(a.version)
     if a.sums_only:
         write_sums()
         print(SUMS.read_text(encoding="utf-8"))

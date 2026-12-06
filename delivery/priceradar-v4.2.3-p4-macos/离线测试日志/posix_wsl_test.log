@@ -1,0 +1,36 @@
+== root
+kernel: Linux 5.15.167.4-microsoft-standard-WSL2, python 3.6.9
+PASS P1 ensure_dir 对同一 logs 目录 50 次：只在第一次发出 mkdir（3 层共 3 次），之后 0 次
+PASS P2 真实 rename(2) 原子写 200 次：内容为最后一次、无残留 .tmp、写入方式 atomic、LF 未被改写
+PASS P3 两个进程各原子写 150 次、第三个进程并发读 241144 次：半截内容 0 次，最终内容完整
+PASS P4 改名覆盖被拒（现场原文）：POSIX 自动改用日志写法（无需配置），30 次写入内容正确，只试过 1 次改名，无残留 .tmp
+PASS P5 日志写法崩溃在改写文件中途：read_json 读到日志中的完整新内容
+PASS P6 O_EXCL 独占创建采集锁：第二次 FileExistsError，第一次内容不变
+PASS P7 符号链接目录 / 符号链接数据文件夹：拒绝（不跟随链接写到别处）
+PASS P8 只读文件夹（root 运行无法验证 EACCES，跳过）
+PASS L1 入口进程被 SIGKILL、采集子进程仍在：新的采集被拒绝（仍有一个京东采集进程在运行），持有者记录为被杀的入口 pid
+PASS L2 遗留采集进程结束后：内核自动释放采集锁，新的采集可以开始（不会留下“死锁”）
+PASS L3 运行锁被另一进程持有 → 拒绝（已有一个 PriceRadar 操作正在进行）；持有进程被强杀后自动释放
+PASS L4 运行锁状态无法确认（ENOLCK / EOPNOTSUPP / EPERM）：一律拒绝（无法确认是否有其他 PriceRadar 操作），不当作空闲
+PASS L5 采集锁状态无法确认（同上）：一律拒绝启动采集（无法确认是否还有采集进程在运行）
+PASS L6 采集锁文件无法打开（root 运行无法验证，跳过）
+PASS I9 安装程序的“是否在巡检”探测：数据文件夹或旧程序的运行锁 / 采集锁被持有 → 退出码 3（安装拒绝、不改任何文件）；锁空闲或锁文件不存在 → 0
+POSIX_KERNEL_TEST 15/15
+== nobody
+kernel: Linux 5.15.167.4-microsoft-standard-WSL2, python 3.6.9
+PASS P1 ensure_dir 对同一 logs 目录 50 次：只在第一次发出 mkdir（3 层共 3 次），之后 0 次
+PASS P2 真实 rename(2) 原子写 200 次：内容为最后一次、无残留 .tmp、写入方式 atomic、LF 未被改写
+PASS P3 两个进程各原子写 150 次、第三个进程并发读 259362 次：半截内容 0 次，最终内容完整
+PASS P4 改名覆盖被拒（现场原文）：POSIX 自动改用日志写法（无需配置），30 次写入内容正确，只试过 1 次改名，无残留 .tmp
+PASS P5 日志写法崩溃在改写文件中途：read_json 读到日志中的完整新内容
+PASS P6 O_EXCL 独占创建采集锁：第二次 FileExistsError，第一次内容不变
+PASS P7 符号链接目录 / 符号链接数据文件夹：拒绝（不跟随链接写到别处）
+PASS P8 真实 EACCES（只读文件夹）：写文件、建目录都报 FilePolicyRefused（create / mkdir），不被吞掉
+PASS L1 入口进程被 SIGKILL、采集子进程仍在：新的采集被拒绝（仍有一个京东采集进程在运行），持有者记录为被杀的入口 pid
+PASS L2 遗留采集进程结束后：内核自动释放采集锁，新的采集可以开始（不会留下“死锁”）
+PASS L3 运行锁被另一进程持有 → 拒绝（已有一个 PriceRadar 操作正在进行）；持有进程被强杀后自动释放
+PASS L4 运行锁状态无法确认（ENOLCK / EOPNOTSUPP / EPERM）：一律拒绝（无法确认是否有其他 PriceRadar 操作），不当作空闲
+PASS L5 采集锁状态无法确认（同上）：一律拒绝启动采集（无法确认是否还有采集进程在运行）
+PASS L6 采集锁文件无法打开（文件夹被拒绝写入）：拒绝启动采集
+PASS I9 安装程序的“是否在巡检”探测：数据文件夹或旧程序的运行锁 / 采集锁被持有 → 退出码 3（安装拒绝、不改任何文件）；锁空闲或锁文件不存在 → 0
+POSIX_KERNEL_TEST 15/15

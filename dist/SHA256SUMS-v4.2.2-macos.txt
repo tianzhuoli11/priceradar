@@ -1,0 +1,11 @@
+e3e0e50c65395f0f25a4e6f7b52b3992d975b28ea20b6ce68ae122451c5a40f2  priceradar-v4.2.2-macos-full.zip
+01330342d4e0fe5ceb988abe7424d22f85459db344505801af0df38a0f3a5e2e  PriceRadar-v4.2.2-macOS安装说明.md
+9ee2f207f63264bbcf3aed502531c843dba16e6f7be9ebafb4a5db0e0a443cff  PriceRadar-v4.2.2-macOS-依赖说明.md
+f31f180b3c01d48e9105c86e825ba3ba7feb6a31cbf7a5ab35b0a2c7d6157e1a  PriceRadar-v4.2.2-macOS-离线示例报告.html
+09c808e39b086a100f784be444d5044409b60c29e4621e25d017d16c866bf5b3  PriceRadar-v4.2.2-macOS-离线示例报告.xlsx
+d5a96c268628cc53938e7284338d9371c79d412b373c337fa4512c15a88fbe87  PriceRadar-v4.2.2-macOS-示例-商品红线监控.xlsx
+92590aa7704cf093be423418de28b06d58661b4a82caac0dcd12e90043b253e1  PriceRadar-v4.2.2-macOS-安装前检查.command
+06ccac8c5f9420d98df43e4cee6ea124f2df4eefbd2a9398acb28001aaf4b7d1  priceradar-v4.2.2-macos-patch-from-4.2.1.zip
+30f1a1cb5c745b69c00cec38d111f9fba0e360ba46416e025c0370c37fd8bd0d  priceradar-workbuddy-skill-v4.2.0-macos.zip
+8f3dec768a835a71ed0b70d4966d520815182da83b36088df06e8c16c7ea2b87  PriceRadar-v4.2.2-macOS-补丁更新说明.md
+abcb89f9ec8306ffff61b2fa2059859e101a881ee6de0986111bb5efc58eedcb  PriceRadar-v4.2.2-macOS-修复与验收报告.md

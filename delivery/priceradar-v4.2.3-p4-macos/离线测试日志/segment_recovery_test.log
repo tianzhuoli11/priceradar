@@ -1,0 +1,223 @@
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpsgd0n6oa\a\rt\artifacts\collect_all_runs\20261203T131300Z_collect_fb886d
+integrity=COMPLETE stop=NEXT_DISABLED
+unique=80 pages=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 80}
+report=C:\Users\tianz\AppData\Local\Temp\tmpsgd0n6oa\a\rt\artifacts\collect_all_runs\20261203T131300Z_collect_fb886d\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpsgd0n6oa\a\rt\artifacts\collect_all_runs\20261205T074256Z_collect_ec95df
+integrity=COMPLETE stop=NEXT_DISABLED
+unique=15 pages=[1, 2, 3]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 15}
+report=C:\Users\tianz\AppData\Local\Temp\tmpsgd0n6oa\a\rt\artifacts\collect_all_runs\20261205T074256Z_collect_ec95df\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpsgd0n6oa\a\rt\artifacts\collect_all_runs\20261205T074257Z_collect_fb89bb
+integrity=PARTIAL stop=SEGMENT_LIMIT
+unique=20 pages=[1, 2, 3, 4]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 20}
+report=C:\Users\tianz\AppData\Local\Temp\tmpsgd0n6oa\a\rt\artifacts\collect_all_runs\20261205T074257Z_collect_fb89bb\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpsgd0n6oa\a\rt\artifacts\collect_all_runs\20261205T074257Z_collect_fb89bb
+integrity=COMPLETE stop=NEXT_DISABLED
+unique=25 pages=[1, 2, 3, 4, 5]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 25}
+report=C:\Users\tianz\AppData\Local\Temp\tmpsgd0n6oa\a\rt\artifacts\collect_all_runs\20261205T074257Z_collect_fb89bb\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpsgd0n6oa\a\rt\artifacts\collect_all_runs\20261205T074259Z_collect_8dd31a
+integrity=COMPLETE stop=NEXT_DISABLED
+unique=5 pages=[1]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 5}
+report=C:\Users\tianz\AppData\Local\Temp\tmpsgd0n6oa\a\rt\artifacts\collect_all_runs\20261205T074259Z_collect_8dd31a\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmp_qw7fqqd\seg\rt\artifacts\collect_all_runs\20261205T074306Z_collect_c0c670
+integrity=PARTIAL stop=SEGMENT_LIMIT
+unique=20 pages=[1, 2, 3, 4]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 20}
+report=C:\Users\tianz\AppData\Local\Temp\tmp_qw7fqqd\seg\rt\artifacts\collect_all_runs\20261205T074306Z_collect_c0c670\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmp_qw7fqqd\seg\rt\artifacts\collect_all_runs\20261205T074306Z_collect_c0c670
+integrity=COMPLETE stop=NEXT_DISABLED
+unique=35 pages=[1, 2, 3, 4, 5, 6, 7]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 35}
+report=C:\Users\tianz\AppData\Local\Temp\tmp_qw7fqqd\seg\rt\artifacts\collect_all_runs\20261205T074306Z_collect_c0c670\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmp_qw7fqqd\seg\rt\artifacts\collect_all_runs\20261205T074308Z_collect_b9f5d5
+integrity=PARTIAL stop=SEGMENT_LIMIT
+unique=20 pages=[1, 2, 3, 4]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 20}
+report=C:\Users\tianz\AppData\Local\Temp\tmp_qw7fqqd\seg\rt\artifacts\collect_all_runs\20261205T074308Z_collect_b9f5d5\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmp_qw7fqqd\seg\rt\artifacts\collect_all_runs\20261205T074308Z_collect_b9f5d5
+integrity=PARTIAL stop=SEGMENT_LIMIT
+unique=40 pages=[1, 2, 3, 4, 5, 6, 7, 8]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 40}
+report=C:\Users\tianz\AppData\Local\Temp\tmp_qw7fqqd\seg\rt\artifacts\collect_all_runs\20261205T074308Z_collect_b9f5d5\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmp_qw7fqqd\seg\rt\artifacts\collect_all_runs\20261205T074308Z_collect_b9f5d5
+integrity=PARTIAL stop=SEGMENT_LIMIT
+unique=60 pages=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 60}
+report=C:\Users\tianz\AppData\Local\Temp\tmp_qw7fqqd\seg\rt\artifacts\collect_all_runs\20261205T074308Z_collect_b9f5d5\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmp_qw7fqqd\seg\rt\artifacts\collect_all_runs\20261205T074308Z_collect_b9f5d5
+integrity=COMPLETE stop=NEXT_DISABLED
+unique=80 pages=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 80}
+report=C:\Users\tianz\AppData\Local\Temp\tmp_qw7fqqd\seg\rt\artifacts\collect_all_runs\20261205T074308Z_collect_b9f5d5\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmp_qw7fqqd\seg\rt\artifacts\collect_all_runs\20261205T074311Z_collect_d93874
+integrity=COMPLETE stop=NEXT_DISABLED
+unique=15 pages=[1, 2, 3]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 15}
+report=C:\Users\tianz\AppData\Local\Temp\tmp_qw7fqqd\seg\rt\artifacts\collect_all_runs\20261205T074311Z_collect_d93874\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmp_qw7fqqd\seg\rt\artifacts\collect_all_runs\20261205T074312Z_collect_6df640
+integrity=PARTIAL stop=SEGMENT_LIMIT
+unique=20 pages=[1, 2, 3, 4]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 20}
+report=C:\Users\tianz\AppData\Local\Temp\tmp_qw7fqqd\seg\rt\artifacts\collect_all_runs\20261205T074312Z_collect_6df640\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmp_qw7fqqd\seg\rt\artifacts\collect_all_runs\20261205T074312Z_collect_6df640
+integrity=COMPLETE stop=NEXT_DISABLED
+unique=25 pages=[1, 2, 3, 4, 5]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 25}
+report=C:\Users\tianz\AppData\Local\Temp\tmp_qw7fqqd\seg\rt\artifacts\collect_all_runs\20261205T074312Z_collect_6df640\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmp_qw7fqqd\seg\rt\artifacts\collect_all_runs\20261205T074314Z_collect_7361db
+integrity=COMPLETE stop=NEXT_DISABLED
+unique=5 pages=[1]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 5}
+report=C:\Users\tianz\AppData\Local\Temp\tmp_qw7fqqd\seg\rt\artifacts\collect_all_runs\20261205T074314Z_collect_7361db\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\kill\rt\artifacts\collect_all_runs\20261205T074315Z_collect_e2a985
+integrity=PARTIAL stop=SEGMENT_LIMIT
+unique=20 pages=[1, 2, 3, 4]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 20}
+report=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\kill\rt\artifacts\collect_all_runs\20261205T074315Z_collect_e2a985\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\kill\rt\artifacts\collect_all_runs\20261205T074315Z_collect_e2a985
+integrity=COMPLETE stop=NEXT_DISABLED
+unique=35 pages=[1, 2, 3, 4, 5, 6, 7]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 35}
+report=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\kill\rt\artifacts\collect_all_runs\20261205T074315Z_collect_e2a985\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\kill\rt\artifacts\collect_all_runs\20261205T074316Z_collect_3dfdd4
+integrity=PARTIAL stop=SEGMENT_LIMIT
+unique=30 pages=[1, 2, 3, 4, 5, 6]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 30}
+report=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\kill\rt\artifacts\collect_all_runs\20261205T074316Z_collect_3dfdd4\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\kill\rt\artifacts\collect_all_runs\20261205T074316Z_collect_3dfdd4
+integrity=PARTIAL stop=SEGMENT_LIMIT
+unique=50 pages=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 50}
+report=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\kill\rt\artifacts\collect_all_runs\20261205T074316Z_collect_3dfdd4\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\kill\rt\artifacts\collect_all_runs\20261205T074316Z_collect_3dfdd4
+integrity=PARTIAL stop=SEGMENT_LIMIT
+unique=70 pages=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 70}
+report=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\kill\rt\artifacts\collect_all_runs\20261205T074316Z_collect_3dfdd4\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\kill\rt\artifacts\collect_all_runs\20261205T074316Z_collect_3dfdd4
+integrity=COMPLETE stop=NEXT_DISABLED
+unique=80 pages=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 80}
+report=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\kill\rt\artifacts\collect_all_runs\20261205T074316Z_collect_3dfdd4\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\kill\rt\artifacts\collect_all_runs\20261205T074321Z_collect_9e494e
+integrity=COMPLETE stop=NEXT_DISABLED
+unique=15 pages=[1, 2, 3]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 15}
+report=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\kill\rt\artifacts\collect_all_runs\20261205T074321Z_collect_9e494e\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\kill\rt\artifacts\collect_all_runs\20261205T074322Z_collect_71416c
+integrity=PARTIAL stop=SEGMENT_LIMIT
+unique=20 pages=[1, 2, 3, 4]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 20}
+report=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\kill\rt\artifacts\collect_all_runs\20261205T074322Z_collect_71416c\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\kill\rt\artifacts\collect_all_runs\20261205T074322Z_collect_71416c
+integrity=COMPLETE stop=NEXT_DISABLED
+unique=25 pages=[1, 2, 3, 4, 5]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 25}
+report=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\kill\rt\artifacts\collect_all_runs\20261205T074322Z_collect_71416c\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\kill\rt\artifacts\collect_all_runs\20261205T074323Z_collect_a5d0ec
+integrity=COMPLETE stop=NEXT_DISABLED
+unique=5 pages=[1]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 5}
+report=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\kill\rt\artifacts\collect_all_runs\20261205T074323Z_collect_a5d0ec\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\timeout\rt\artifacts\collect_all_runs\20261205T074324Z_collect_f1c37e
+integrity=PARTIAL stop=SEGMENT_LIMIT
+unique=30 pages=[1, 2, 3, 4, 5, 6]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 30}
+report=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\timeout\rt\artifacts\collect_all_runs\20261205T074324Z_collect_f1c37e\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\timeout\rt\artifacts\collect_all_runs\20261205T074324Z_collect_f1c37e
+integrity=COMPLETE stop=NEXT_DISABLED
+unique=35 pages=[1, 2, 3, 4, 5, 6, 7]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 35}
+report=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\timeout\rt\artifacts\collect_all_runs\20261205T074324Z_collect_f1c37e\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\timeout\rt\artifacts\collect_all_runs\20261205T074326Z_collect_b284da
+integrity=PARTIAL stop=SEGMENT_LIMIT
+unique=20 pages=[1, 2, 3, 4]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 20}
+report=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\timeout\rt\artifacts\collect_all_runs\20261205T074326Z_collect_b284da\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\timeout\rt\artifacts\collect_all_runs\20261205T074326Z_collect_b284da
+integrity=PARTIAL stop=SEGMENT_LIMIT
+unique=40 pages=[1, 2, 3, 4, 5, 6, 7, 8]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 40}
+report=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\timeout\rt\artifacts\collect_all_runs\20261205T074326Z_collect_b284da\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\timeout\rt\artifacts\collect_all_runs\20261205T074326Z_collect_b284da
+integrity=PARTIAL stop=SEGMENT_LIMIT
+unique=60 pages=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 60}
+report=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\timeout\rt\artifacts\collect_all_runs\20261205T074326Z_collect_b284da\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\timeout\rt\artifacts\collect_all_runs\20261205T074326Z_collect_b284da
+integrity=COMPLETE stop=NEXT_DISABLED
+unique=80 pages=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 80}
+report=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\timeout\rt\artifacts\collect_all_runs\20261205T074326Z_collect_b284da\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\timeout\rt\artifacts\collect_all_runs\20261205T074329Z_collect_942c95
+integrity=COMPLETE stop=NEXT_DISABLED
+unique=15 pages=[1, 2, 3]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 15}
+report=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\timeout\rt\artifacts\collect_all_runs\20261205T074329Z_collect_942c95\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\timeout\rt\artifacts\collect_all_runs\20261205T074330Z_collect_73f8d4
+integrity=PARTIAL stop=SEGMENT_LIMIT
+unique=20 pages=[1, 2, 3, 4]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 20}
+report=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\timeout\rt\artifacts\collect_all_runs\20261205T074330Z_collect_73f8d4\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\timeout\rt\artifacts\collect_all_runs\20261205T074330Z_collect_73f8d4
+integrity=COMPLETE stop=NEXT_DISABLED
+unique=25 pages=[1, 2, 3, 4, 5]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 25}
+report=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\timeout\rt\artifacts\collect_all_runs\20261205T074330Z_collect_73f8d4\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\timeout\rt\artifacts\collect_all_runs\20261205T074332Z_collect_6d4a68
+integrity=COMPLETE stop=NEXT_DISABLED
+unique=5 pages=[1]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 5}
+report=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\timeout\rt\artifacts\collect_all_runs\20261205T074332Z_collect_6d4a68\report.html
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\discard\rt\artifacts\collect_all_runs\20261205T074333Z_collect_4d4bb4
+integrity=PARTIAL stop=SEGMENT_LIMIT
+unique=20 pages=[1, 2, 3, 4]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 20}
+report=C:\Users\tianz\AppData\Local\Temp\tmpruuwffyi\discard\rt\artifacts\collect_all_runs\20261205T074333Z_collect_4d4bb4\report.html
+从第1页翻到第13页预计超出单次时间预算（每次翻页约 12 秒），未打开浏览器，等待人工决定
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpn3vstk4i\deep\rt\artifacts\collect_all_runs\20261203T131300Z_collect_fb886d
+integrity=PARTIAL stop=SEGMENT_RESUME_TOO_DEEP
+unique=60 pages=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 60}
+report=C:\Users\tianz\AppData\Local\Temp\tmpn3vstk4i\deep\rt\artifacts\collect_all_runs\20261203T131300Z_collect_fb886d\report.html
+PASS A1 真实中断形态：12 页已确认而任务级仍为 NOT_RUN → 识别为可接管（按时间窗唯一匹配）
+PASS A2 只读预览：WorkBuddy 的状态结果里能看到中断的 B913A 与可保留的 12 页（不改任何文件）
+PASS A3 用原有入口「恢复本次巡检」(PR resume)：校验通过后接入断点，从第 13 页继续（不重采 1–12 页）
+PASS A4 前 12 页文件逐字节未变，遗留锁被改名保留（未删除），接管证据与改动前的任务断点备份已保存
+PASS A5 B913A 续采第 13–16 页后 COMPLETE：共 16 页、80 个商品、无重复计入，未把中断当作完成
+PASS A6 之后其余 SKU 依次串行完成，整批完成；任何时刻只有 1 个采集
+PASS A7 幂等：恢复完成后再次检查，不再报告可接管的中断（不会重复接管）
+PASS R 页面文件损坏：拒绝自动恢复并说明原因（第7页），任务与采集目录一个字节都没改，没有启动采集
+PASS R 搜索词不一致（时间窗内找不到属于该 SKU 的运行）：拒绝自动恢复并说明原因（找到 0 个），任务与采集目录一个字节都没改，没有启动采集
+PASS R 任务级与表格红线不一致：拒绝自动恢复并说明原因（红线），任务与采集目录一个字节都没改，没有启动采集
+PASS R 时间窗内有两个候选采集目录：拒绝自动恢复并说明原因（找到 2 个），任务与采集目录一个字节都没改，没有启动采集
+PASS R 任务级与采集数据不一致（页面指纹）：拒绝自动恢复并说明原因（指纹），任务与采集目录一个字节都没改，没有启动采集
+PASS R 锁文件不是本运行留下的：拒绝自动恢复并说明原因（collect.lock），任务与采集目录一个字节都没改，没有启动采集
+PASS R collect.lock 由活跃采集进程持有：拒绝自动恢复并说明原因（采集进程在运行），任务与采集目录一个字节都没改，没有启动采集
+PASS R 采集断点刚刚还在写入：拒绝自动恢复并说明原因（仍有写入），任务与采集目录一个字节都没改，没有启动采集
+PASS R 活跃采集进程仍在（采集守卫拒绝）：不接管、不改锁、不改断点
+PASS I1 接管中途失败自动回滚：锁改回原名、任务断点逐字节恢复、不留半成品
+PASS I2 重复恢复请求幂等：第二次识别为「已接管」，不再改任何文件
+PASS I3 接管后的任务级状态：PARTIAL、登记采集目录、已确认 12 页、下一页 13；原有恢复规则判定为「断点续采」
+PASS S1 5 个 SKU 串行：按表格顺序逐个完成，任何时刻只有 1 个采集，每次 PR run 只处理一个 SKU 的一段
+PASS S2 分段：每段最多 4 页、带时间预算 330 秒；同一 SKU 的后续段从断点续采（同一采集目录）
+PASS S3 每个 SKU 最终采集全部页面并 COMPLETE；商品不重复计入（去重数 = 页数×每页）
+PASS S4 正常分段返回不触发暂停：中间结果 next_step 全是 RUN_AGAIN，无 stop_reason，访问状态保持 OPEN，不是 COMPLETE
+PASS S5 分段不算新的尝试：B913A 没有 attempts，只记录 3 次分段；最终覆盖 1–16 页连续
+PASS S6 60 页安全上限不变，单次调用的硬超时 480 秒 < WorkBuddy 约 600 秒
+PASS K1 进程被杀：任务级仍是 NOT_RUN 且留有 in_flight，采集断点 RUNNING、已确认 2 页、锁残留
+PASS K2 之后的 PR report 把中断记为暂停，并保留调用标识（以前会丢失）
+PASS K3 暂停中 PR run 被拒绝；用户确认后 PR resume 按调用标识接管，从第 3 页续采
+PASS K4 最终 B913A COMPLETE 16 页，商品不重复
+PASS T1 进程超时退出：SKU 记为 FAILED（timed_out），批次暂停「采集进程超时中断」，不是访问限制、也不是完成
+PASS T2 恢复后接管超时前已确认的 2 页，续采到 COMPLETE（7 页，35 个商品）
+PASS D1 只有用户明确选择 --discard-interrupted 时才从第 1 页重新采集；旧采集目录原样保留
+PASS G1 续采需从第1页翻到第13页而时间预算不够：未启动 BrowserSkill、未打开京东，停止原因 SEGMENT_RESUME_TOO_DEEP
+PASS G2 该情况暂停并说明原因（不会无限循环、不当作完成或访问限制）
+PASS P 原有回归保持通过：SKU_EXACT_MATCH_TEST 29/29
+PASS P 原有回归保持通过：BSK_COOP_SYNC_TEST 33/33 / BSK_OBSERVATION_STALE_TEST 38/38 / BSK_PROMO_MODAL_TEST 33/33
+SEGMENT_RECOVERY_TEST 36/36

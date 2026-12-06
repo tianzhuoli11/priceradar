@@ -21,6 +21,7 @@ import html
 import json
 import os
 import re
+import shutil
 import secrets
 import subprocess
 import sys
@@ -30,7 +31,15 @@ from typing import Any
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 OUT_ROOT = (PROJECT_ROOT / "artifacts" / "bsk_search_probes").resolve()
-DEFAULT_BSK = Path(os.environ.get("BSK_EXE") or (Path.home() / ".local" / "bin" / "bsk.exe"))
+def _default_bsk() -> Path:
+    """BrowserSkill's installer puts the CLI in ~/.local/bin (bsk.exe on Windows, bsk on macOS/Linux)."""
+    if os.name == "nt":
+        return Path.home() / ".local" / "bin" / "bsk.exe"
+    p = Path.home() / ".local" / "bin" / "bsk"
+    return p if p.is_file() else Path(shutil.which("bsk") or p)
+
+
+DEFAULT_BSK = Path(os.environ.get("BSK_EXE") or _default_bsk())
 QUERY_DEFAULT = "清风 B913A"
 SEARCH_URL = "https://search.jd.com/Search?keyword=%E6%B8%85%E9%A3%8E%20B913A&enc=utf-8"
 RULES_VERSION = "p5g-bsk-page2-v2"
@@ -651,9 +660,12 @@ def run_probe(
     if not pre.get("daemon_ready"):
         report["final_status"] = "BLOCKED_NO_DAEMON"
         report["user_action_required"] = [
-            "在独立 PowerShell（非 Cursor Agent 终端）运行：",
-            str((PROJECT_ROOT / "scripts" / "fixtures" / "start_bsk_daemon.ps1").resolve()),
-            "或: & \"$env:USERPROFILE\\.local\\bin\\bsk.exe\" daemon start --foreground --daemon-idle 2h",
+            *(["在独立 PowerShell（非 Cursor Agent 终端）运行：",
+               str((PROJECT_ROOT / "scripts" / "fixtures" / "start_bsk_daemon.ps1").resolve()),
+               "或: & \"$env:USERPROFILE\\.local\\bin\\bsk.exe\" daemon start --foreground --daemon-idle 2h"]
+              if os.name == "nt" else
+              ["在独立的「终端」窗口运行（或双击 PriceRadar 的「启动BrowserSkill.command」）：",
+               "~/.local/bin/bsk daemon start --foreground --daemon-idle 2h"]),
             "保持该窗口打开。",
             "Chrome 安装扩展: https://chromewebstore.google.com/detail/hhcmgoofomhgciiibhipgmgkgnoenaoi",
             "打开扩展弹窗 → 启用本地连接 → 确认 Connected。",

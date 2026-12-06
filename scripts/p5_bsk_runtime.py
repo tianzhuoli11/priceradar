@@ -11,13 +11,22 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import time
 from collections import Counter
 from pathlib import Path
 from typing import Any
 
-DEFAULT_BSK = Path(os.environ.get("BSK_EXE") or (Path.home() / ".local" / "bin" / "bsk.exe"))
+def _default_bsk() -> Path:
+    """BrowserSkill's installer puts the CLI in ~/.local/bin (bsk.exe on Windows, bsk on macOS/Linux)."""
+    if os.name == "nt":
+        return Path.home() / ".local" / "bin" / "bsk.exe"
+    p = Path.home() / ".local" / "bin" / "bsk"
+    return p if p.is_file() else Path(shutil.which("bsk") or p)
+
+
+DEFAULT_BSK = Path(os.environ.get("BSK_EXE") or _default_bsk())
 SEARCH_URL_TMPL = "https://search.jd.com/Search?keyword={q}&enc=utf-8"
 
 SENSITIVE_KEY_RE = re.compile(
@@ -565,7 +574,10 @@ def utc_iso_now() -> str:
 
 
 def sanitize(value: Any, *, depth: int = 0) -> Any:
-    if depth > 8:
+    # v4.2.3-p1: 8 → 16. Refusals are now kept inside evidence → state_read → attempts → raw → data → data →
+    # observed_changes → examples → item; at 8 the examples (the facts the recovery decision rests on) were cut.
+    # Strings stay capped at 500 chars and lists at 80 items.
+    if depth > 16:
         return "[truncated_depth]"
     if isinstance(value, dict):
         out = {}
@@ -761,10 +773,13 @@ def cooperate_sync(
     obs = data.get("observation_id")
     if not obs and isinstance(data.get("observation"), dict):
         obs = data["observation"].get("observation_id")
+    ob = data.get("observation") if isinstance(data.get("observation"), dict) else {}
     return {
         "ok": bool(res.get("ok") and ctx),
         "context_id": ctx,
         "observation_id": obs,
+        # full VOM text (layers / modal) for the page-state classification only; never persisted as is
+        "observation_text": ob.get("text") if isinstance(ob.get("text"), str) else None,
         "data": sanitize(data),
         "raw": sanitize(res),
     }
@@ -821,11 +836,19 @@ def eval_json(
     observation_id: str | None = None,
     cooperate_policy: str = "strict",
     cooperate_settle: bool = False,
+    depends_on: list[str] | None = None,
 ) -> dict[str, Any]:
+    """Strict-policy evaluate with a fresh (or supplied) cooperate receipt.
+
+    ``depends_on`` (strict policy only, BSK >= 0.5.0): declared decision regions. Then ``--observation`` is
+    omitted on purpose — with it BSK 0.5.0 compared the whole page again; BSK 0.6.0 (ext background.js
+    ``b()``) compares only each dependency's region + page-wide form values + modal layers for tool.evaluate.
+    Without ``depends_on`` the whole page must still match the sync (``--observation``), as before.
+    """
     ctx = context_id
     obs = observation_id
     sync_meta = None
-    if not ctx or not obs:
+    if not ctx or (not obs and not depends_on):
         sync_meta = cooperate_sync(
             client,
             session,
@@ -849,8 +872,10 @@ def eval_json(
         "observation_id": obs,
     }
     _append_cooperate_receipt(
-        args, sync_for_receipt, include_observation=True
+        args, sync_for_receipt, include_observation=not depends_on
     )
+    for dep in depends_on or []:
+        args.extend(["--depends-on", str(dep)])
     res = client.run(args, timeout=60)
     data = res.get("data")
     if isinstance(data, dict) and "value" in data:
@@ -867,6 +892,7 @@ def eval_json(
         "value": value,
         "context_id": ctx,
         "observation_id": obs,
+        "depends_on": list(depends_on) if depends_on else None,
         "raw": sanitize(res),
     }
     if sync_meta:
@@ -2211,10 +2237,29 @@ def collect_one_page_bsk(
         timeout=35,
     )
     client.run(["wait-ms", "500"], timeout=10)
+    # v4.2.3-p1: one passive dependency probe per page; every snapshot is a read_search_state() (one bounded
+    # settled resync on an observation refusal). A refused read is never counted as an idle/empty read.
+    dep_probe = probe_state_dependency(client, session_id)
+    state_read_stop: dict[str, Any] | None = None
+    state_read_recoveries: list[dict[str, Any]] = []
 
     for scroll_pass in range(PAGE_MAX_SCROLLS + 1):
-        snap = eval_json(client, session_id, EXTRACT_STATE_JS)
-        v = snap.get("value") if isinstance(snap.get("value"), dict) else {}
+        rs = read_search_state(client, session_id, query=query, dependency=dep_probe["selector"])
+        if rs.get("recovery"):  # v4.2.3-p2: every bounded wait (count, ms, page state, outcome) is evidence
+            state_read_recoveries.append({"scroll_pass": scroll_pass, **rs["recovery"]})
+        if not rs["ok"] and rs["stop_reason"]:
+            state_read_stop = {"scroll_pass": scroll_pass, "stop_reason": rs["stop_reason"],
+                               "error": rs.get("error"), "attempts": rs["attempts"], "recovery": rs.get("recovery")}
+            load_status = "EXTRACTION_FAILED"
+            page_load_coverage = "UNCONFIRMED_STATE_READ_REFUSED"
+            stop_reason_detail = f"state_read_refused_at_scroll_pass_{scroll_pass}"
+            v = {}
+            break
+        if not rs["ok"] and rs.get("restriction_tip"):
+            # verification / login-like layer: handed to the existing JD restriction pause below (never waited out)
+            v = {"restriction_tip": rs["restriction_tip"]}
+        else:
+            v = rs["value"] if rs["ok"] and isinstance(rs.get("value"), dict) else {}
         host = str(v.get("host") or "")
         url = str(v.get("url") or "")
         if "passport.jd.com" in host or "/login" in url.lower():
@@ -2242,6 +2287,7 @@ def collect_one_page_bsk(
                 "load_status": "SEARCH_RESTRICTED",
                 "page_load_coverage": "FAILED_RESTRICTED",
                 "restriction": {"observed_tip": rtip, "at_scroll_pass": scroll_pass},
+                "state_read_recoveries": state_read_recoveries,
                 "rows": [],
                 "rows_before_restriction": sorted(by_id.values(), key=lambda r: int(r.get("position_on_page") or 0)),
                 "card_occurrences_before_restriction": card_occurrences,
@@ -2375,13 +2421,14 @@ def collect_one_page_bsk(
         client.run(["wait-ms", str(PAGE_SCROLL_PAUSE_MS)], timeout=15)
         scrolls += 1
 
-    if hidden_stop is None:
+    if hidden_stop is None and state_read_stop is None:
         eval_json(client, session_id, SCROLL_TO_NEXT_JS)
         client.run(["wait-ms", "400"], timeout=10)
         final = eval_json(client, session_id, EXTRACT_STATE_JS)
         fv = final.get("value") if isinstance(final.get("value"), dict) else {}
     else:
-        fv = v  # the hidden snapshot itself: no further page actions while hidden
+        # hidden: the hidden snapshot itself; refused read: nothing (v == {}). No further page actions.
+        fv = v
     pending_rechecks: list[dict[str, Any]] = []
     # Only animation-pending cards and no visible one: wait on the SAME page (no
     # refresh, no re-search, no style change) and re-read; at most PENDING_RECHECKS.
@@ -2487,6 +2534,10 @@ def collect_one_page_bsk(
         },
         "scroll_meta": scroll_meta,
         "scroll_errors": scroll_errors,
+        "state_read_dependency_probe": dep_probe,
+        "state_read_stop": state_read_stop,
+        "state_read_recoveries": state_read_recoveries,
+        "bsk_stop_reason": (state_read_stop or {}).get("stop_reason"),
         "pending_rechecks": pending_rechecks,
         "visible_candidates": len(by_id),
         "animation_pending_final": final_pending,
@@ -2517,6 +2568,711 @@ def collect_one_page_bsk(
 
 
 
+# ---------------------------------------------------------------- shared-control (cooperate) handling
+# BrowserSkill 0.5.x (extension protocol 1.9) — verified against the cli-v0.5.0 / ext-v0.5.0 sources:
+# - A context-free `navigate` is allowed only as the *bootstrap* of the untouched initial task tab
+#   (exactly about:blank, not held, same tab epoch and Agent Window). Otherwise the extension refuses with
+#   code=permission_denied, data.reason=cooperation_sync_required, data.effect_state none|unknown,
+#   message "The initial task tab changed; synchronize before acting".
+# - Official recovery: `cooperate wait` (bounded, --timeout-ms <= 25000), then `cooperate sync`; act only with the
+#   returned context (`--context`; untargeted actions such as navigate also `--observation`, whole-page check).
+# - wait reply: {ready, stopped, state:{mode: ready|syncing|acting|human|held|yielding|unavailable}, tab_id}.
+# - code=user_aborted (task stopped by the person) / user_moved_tab: stop; never wait, re-plan or resume.
+# - effect_state=unknown or a CLI timeout: the action may have happened — inspect, never replay.
+# These stop reasons are BrowserSkill control failures, not JD restrictions and not end-of-results.
+BSK_PERMISSION_DENIED = "BSK_PERMISSION_DENIED"
+BSK_SYNC_FAILED = "BSK_COOPERATION_SYNC_FAILED"
+BSK_HUMAN_CONTROL = "BSK_HUMAN_CONTROL"
+BSK_SESSION_ENDED = "BSK_SESSION_ENDED"
+BSK_TASK_TAB_CHANGED = "BSK_TASK_TAB_CHANGED"
+BSK_NAVIGATION_UNCERTAIN = "BSK_NAVIGATION_UNCERTAIN"
+BSK_PAGE_LOAD_FAILED = "BSK_PAGE_LOAD_FAILED"
+BSK_NAVIGATION_FAILED = "BSK_NAVIGATION_FAILED"
+# v4.2.3-p1: control WAS obtained (sync returned context + observation) but the page changed before the read-only
+# state evaluate ran (refusal cooperation_sync_required, effect_state none, observed_changes), and one bounded
+# settled resync + re-read did not get a stable read. Not "未取得控制权" (that is BSK_SYNC_FAILED).
+BSK_OBSERVATION_STALE = "BSK_OBSERVATION_STALE"
+# v4.2.3-p2: control WAS obtained; an ordinary self-closing promo popup (e.g. JD's「¥80 无门槛 … 00:29:55后失效 …
+# 1 秒后自动关闭」coupon modal, real run 20261203T102936Z_collect_d4e18b page 3) was confirmed but did not go away
+# within the bounded wait budget. Never clicked or closed by PriceRadar. Not a JD verification (that stays the
+# restriction pause) and not "page kept changing" (BSK_OBSERVATION_STALE).
+PROMO_MODAL_TIMEOUT = "PROMO_MODAL_TIMEOUT"
+BSK_CONTROL_STOP_ZH = {
+    BSK_PERMISSION_DENIED: "BrowserSkill 拒绝了浏览器操作权限",
+    BSK_SYNC_FAILED: "BrowserSkill 协作同步失败或超时，未取得任务标签页控制权",
+    BSK_HUMAN_CONTROL: "BrowserSkill 任务标签页正由用户操作或暂停中，未抢回控制权",
+    BSK_SESSION_ENDED: "BrowserSkill 会话已结束（任务被停止、标签页被移出或关闭）",
+    BSK_TASK_TAB_CHANGED: "BrowserSkill 任务标签页已被打开到其他页面，未覆盖",
+    BSK_NAVIGATION_UNCERTAIN: "BrowserSkill 无法确认搜索页导航是否已发生，未重复导航",
+    BSK_PAGE_LOAD_FAILED: "京东搜索页加载失败（浏览器报告页面无法打开）",
+    BSK_NAVIGATION_FAILED: "BrowserSkill 打开京东搜索页失败",
+    BSK_OBSERVATION_STALE: "BrowserSkill 已取得任务标签页控制权，但京东页面在读取前持续变化（观察已失效），重新同步后仍未读到稳定页面",
+    PROMO_MODAL_TIMEOUT: "京东页面出现普通促销弹窗（如优惠券），在有限等待时间内未自然消失，已安全暂停（未点击、未关闭弹窗）",
+}
+BSK_CONTROL_STOP_REASONS = frozenset(BSK_CONTROL_STOP_ZH)
+
+COOPERATE_WAIT_MS = 10_000  # per wait; BSK caps a single wait at 25 s
+COOPERATE_ROUNDS = 2  # wait+sync rounds before giving up (BSK's own --settle uses at most 2 waits)
+HUMAN_MODES = ("human", "held", "yielding")
+# Same set the extension treats as an empty initial / new-tab document (ext-v0.5.0 controller.ts).
+BLANK_TAB_URLS = frozenset({
+    "about:blank", "about:newtab", "chrome://newtab/", "chrome://new-tab-page/",
+    "chrome://new-tab-page-third-party/", "edge://newtab/", "brave://newtab/", "vivaldi://newtab/",
+    "opera://startpage/",
+})
+
+
+def classify_bsk_failure(res: dict[str, Any] | None) -> dict[str, Any]:
+    """Category of a failed BSK CLI result (client.run shape), from the real error fields only.
+
+    category: sync_required | human_stopped | session_ended | page_load_failed | permission_denied |
+              timeout | failed
+    """
+    res = res if isinstance(res, dict) else {}
+    data = res.get("data") if isinstance(res.get("data"), dict) else {}
+    inner = data.get("data") if isinstance(data.get("data"), dict) else {}
+    code = str(data.get("code") or "")
+    reason = str(inner.get("reason") or data.get("reason") or "")
+    effect = inner.get("effect_state") or data.get("effect_state")
+    message = str(data.get("message") or res.get("error") or "")
+    blob = json.dumps(data, ensure_ascii=False, default=str) + " " + str(res.get("error") or "")
+    out = {"code": code or None, "reason": reason or None, "effect_state": effect, "message": message[:300] or None,
+           "hint": data.get("hint"), "recovery": inner.get("recovery"), "exit_code": res.get("exit_code")}
+    if str(res.get("error") or "").startswith("timeout"):
+        cat = "timeout"
+        out["effect_state"] = effect or "unknown"  # the CLI was killed mid-call: effect unknown
+    elif code == "user_aborted" or "user_aborted" in reason:
+        cat = "human_stopped"
+    elif "user_moved_tab" in blob:
+        cat = "session_ended"
+    elif code == "not_found" and "session" in (message + reason).lower():
+        cat = "session_ended"
+    elif reason in ("page_load_failed", "frame_unobservable"):
+        cat = "page_load_failed"
+    elif reason in SYNC_REQUIRED_REASONS or reason == "control_context_invalid":
+        cat = "sync_required"
+    elif code == "permission_denied":
+        cat = "permission_denied"
+    elif code == "timeout":
+        cat = "timeout"
+        out["effect_state"] = effect or "unknown"
+    else:
+        cat = "failed"
+    out["category"] = cat
+    return out
+
+
+_CATEGORY_STOP = {
+    "human_stopped": BSK_SESSION_ENDED,
+    "session_ended": BSK_SESSION_ENDED,
+    "page_load_failed": BSK_PAGE_LOAD_FAILED,
+    "permission_denied": BSK_PERMISSION_DENIED,
+    "sync_required": BSK_SYNC_FAILED,
+    "timeout": BSK_NAVIGATION_UNCERTAIN,
+    "failed": BSK_NAVIGATION_FAILED,
+}
+
+
+def cooperate_wait(client: BskClient, session: str, *, timeout_ms: int = COOPERATE_WAIT_MS) -> dict[str, Any]:
+    """One bounded `cooperate wait` (read-only; never holds the action queue, never issues a context)."""
+    ms = max(1000, min(int(timeout_ms), 25_000))
+    res = client.run(["cooperate", "wait", "--session", session, "--timeout-ms", str(ms)], timeout=ms // 1000 + 30)
+    data = res.get("data") if isinstance(res.get("data"), dict) else {}
+    state = data.get("state") if isinstance(data.get("state"), dict) else {}
+    return {
+        "ok": bool(res.get("ok")),
+        "ready": data.get("ready") is True,
+        "stopped": data.get("stopped") is True,
+        "mode": state.get("mode"),
+        "tab_id": data.get("tab_id"),
+        "error": None if res.get("ok") else classify_bsk_failure(res),
+        "raw": sanitize(res),
+    }
+
+
+def establish_control(
+    client: BskClient,
+    session: str,
+    *,
+    policy: str = "strict",
+    rounds: int = COOPERATE_ROUNDS,
+    wait_ms: int = COOPERATE_WAIT_MS,
+    settle: bool = False,
+) -> dict[str, Any]:
+    """Bounded wait → sync until this session holds a valid control context for its task tab.
+
+    Never forces control: a person holding the tab, a stopped task or a moved/closed tab ends the attempt.
+    ``settle``: `cooperate sync --settle` (BSK's own read-only retry of transient effect_state=none refusals;
+    exists in BSK 0.5.0 and 0.6.0). Returns {ok, context_id, observation_id, tab_id, stop_reason?, attempts}.
+    """
+    attempts: list[dict[str, Any]] = []
+
+    def _fail(stop: str, detail: str, error: dict[str, Any] | None = None) -> dict[str, Any]:
+        return {"ok": False, "stop_reason": stop, "detail": detail, "error": error, "attempts": attempts}
+
+    last_err: dict[str, Any] | None = None
+    for i in range(max(1, rounds)):
+        w = cooperate_wait(client, session, timeout_ms=wait_ms)
+        attempts.append({"stage": "cooperate_wait", "round": i + 1, "ok": w["ok"], "ready": w["ready"],
+                         "stopped": w["stopped"], "mode": w["mode"], "error": w["error"], "raw": w["raw"]})
+        if not w["ok"]:
+            cat = (w["error"] or {}).get("category")
+            if cat in ("human_stopped", "session_ended"):
+                return _fail(BSK_SESSION_ENDED, "cooperate wait: 任务已被停止或会话已结束", w["error"])
+            if cat != "sync_required":
+                return _fail(BSK_SYNC_FAILED, f"cooperate wait 失败：{(w['error'] or {}).get('message')}", w["error"])
+        else:
+            if w["stopped"]:
+                return _fail(BSK_SESSION_ENDED, "cooperate wait: stopped=true（用户停止了任务）")
+            if not w["ready"] and w["mode"] in HUMAN_MODES:
+                return _fail(BSK_HUMAN_CONTROL, f"cooperate wait: 用户仍在控制任务标签页（mode={w['mode']}）")
+        s = cooperate_sync(client, session, policy=policy, settle=settle)
+        sdata = s.get("data") if isinstance(s.get("data"), dict) else {}
+        smode = (sdata.get("state") or {}).get("mode") if isinstance(sdata.get("state"), dict) else None
+        serr = None if s.get("ok") else classify_bsk_failure(s.get("raw"))
+        attempts.append({"stage": "cooperate_sync", "round": i + 1, "ok": bool(s.get("ok")),
+                         "context_id": s.get("context_id"), "observation_id": s.get("observation_id"),
+                         "tab_id": sdata.get("tab_id"), "mode": smode, "error": serr, "raw": s.get("raw")})
+        if s.get("ok"):
+            act = sdata.get("activity")
+            return {"ok": True, "context_id": s.get("context_id"), "observation_id": s.get("observation_id"),
+                    "tab_id": sdata.get("tab_id"), "control_policy": sdata.get("control_policy"),
+                    "human_activity": len(act) if isinstance(act, list) else 0, "attempts": attempts,
+                    "observation_text": s.get("observation_text")}
+        if smode in HUMAN_MODES:
+            return _fail(BSK_HUMAN_CONTROL, f"cooperate sync: 用户仍在控制任务标签页（mode={smode}）", serr)
+        cat = (serr or {}).get("category")
+        if cat in ("human_stopped", "session_ended"):
+            return _fail(BSK_SESSION_ENDED, "cooperate sync: 任务已被停止或会话已结束", serr)
+        if cat == "page_load_failed":
+            return _fail(BSK_PAGE_LOAD_FAILED, f"cooperate sync: 页面无法观察（{(serr or {}).get('reason')}）", serr)
+        if cat == "sync_required" and (serr or {}).get("effect_state") in (None, "none"):
+            last_err = serr
+            continue  # transient refusal: one more bounded wait → sync round
+        return _fail(BSK_SYNC_FAILED, f"cooperate sync 失败：{(serr or {}).get('message') or 'no context_id'}", serr)
+    return _fail(BSK_SYNC_FAILED, f"cooperate wait/sync {rounds} 轮后仍未取得控制权", last_err)
+
+
+def task_tab_info(client: BskClient, session: str, tab_id: Any = None) -> dict[str, Any]:
+    """Read-only: URL/title of the session's task tab (`tab list --scope agent` needs no control context)."""
+    res = client.run(["tab", "list", "--scope", "agent", "--session", session], timeout=60)
+    items = res.get("data")
+    if isinstance(items, dict):
+        items = items.get("tabs") or items.get("items") or []
+    tabs = [t for t in (items if isinstance(items, list) else []) if isinstance(t, dict)]
+    pick = None
+    if tab_id is not None:
+        pick = next((t for t in tabs if str(t.get("tab_id") or t.get("id")) == str(tab_id)), None)
+    elif len(tabs) == 1:
+        pick = tabs[0]
+    else:
+        act = [t for t in tabs if t.get("active")]
+        pick = act[0] if len(act) == 1 else None
+    return {"ok": bool(res.get("ok") and pick), "url": (pick or {}).get("url"), "title": (pick or {}).get("title"),
+            "tab_id": (pick or {}).get("tab_id") or (pick or {}).get("id"), "tab_count": len(tabs),
+            "error": None if res.get("ok") else classify_bsk_failure(res), "raw": sanitize(res)}
+
+
+def classify_task_url(url: Any, query: str) -> str:
+    """target (this query's JD search) | blank (initial/new-tab document) | jd_other | other_search | other."""
+    from urllib.parse import parse_qs, urlsplit
+
+    u = str(url or "").strip()
+    if not u:
+        return "blank"
+    try:
+        sp = urlsplit(u)
+    except ValueError:
+        return "other"
+    norm = f"about:{sp.path}" if sp.scheme == "about" else f"{sp.scheme}://{sp.netloc}{sp.path or '/'}"
+    if norm in BLANK_TAB_URLS:
+        return "blank"
+    host = (sp.hostname or "").lower()
+    if host == "search.jd.com":
+        kw = (parse_qs(sp.query).get("keyword") or [""])[0]
+        return "target" if kw.replace(" ", "") == query.replace(" ", "") else "other_search"
+    if host == "jd.com" or host.endswith(".jd.com"):
+        return "jd_other"  # JD redirect (login / verification / risk page): the navigation happened
+    return "other"
+
+
+def _navigate_error_text(res: dict[str, Any]) -> str | None:
+    data = res.get("data") if isinstance(res.get("data"), dict) else {}
+    return data.get("error_text") or None
+
+
+def recover_navigation(
+    client: BskClient,
+    session: str,
+    url: str,
+    query: str,
+    *,
+    first_failure: dict[str, Any] | None,
+    policy: str = "strict",
+    jd_redirect_is_arrival: bool = True,
+) -> dict[str, Any]:
+    """After a refused / uncertain first navigation: wait → sync → inspect the task tab → at most ONE navigate.
+
+    - task tab already on this query's search page (or JD redirected it): no navigate.
+    - task tab still blank AND the refusal proves nothing was dispatched (effect_state=none): one navigate
+      with the fresh context + observation.
+    - effect unknown and tab not on the target: stop (never replay an uncertain navigation).
+    - task tab on an unrelated page the person worked on (sync reports human activity): stop, do not overwrite.
+      An unrelated page with no human activity (e.g. a browser start page) gets the same single navigate.
+    """
+    steps: dict[str, Any] = {"first_failure": first_failure}
+    ctl = establish_control(client, session, policy=policy)
+    steps["control"] = ctl
+    if not ctl.get("ok"):
+        return {"ok": False, "stop_reason": ctl["stop_reason"], "detail": ctl.get("detail"), "steps": steps}
+    tab = task_tab_info(client, session, ctl.get("tab_id"))
+    steps["task_tab"] = {k: tab[k] for k in ("ok", "url", "title", "tab_id", "tab_count", "error")}
+    effect = (first_failure or {}).get("effect_state")
+    if not tab.get("ok"):
+        stop = BSK_NAVIGATION_UNCERTAIN if effect != "none" else BSK_SYNC_FAILED
+        return {"ok": False, "stop_reason": stop, "detail": "同步后无法读取任务标签页地址", "steps": steps}
+    kind = classify_task_url(tab.get("url"), query)
+    steps["task_tab_kind"] = kind
+    if kind == "target" or (kind == "jd_other" and jd_redirect_is_arrival):
+        return {"ok": True, "navigated": False, "already_on": kind, "steps": steps}
+    if effect != "none":
+        return {"ok": False, "stop_reason": BSK_NAVIGATION_UNCERTAIN,
+                "detail": f"首次导航结果不确定（effect_state={effect}），任务标签页不在搜索页（{kind}），不重放导航",
+                "steps": steps}
+    if kind != "blank" and ctl.get("human_activity"):
+        return {"ok": False, "stop_reason": BSK_TASK_TAB_CHANGED,
+                "detail": f"任务标签页已被用户打开到其他页面（{kind}，人工活动 {ctl['human_activity']} 条），不覆盖",
+                "steps": steps}
+    args = ["navigate", url, "--session", session]
+    _append_cooperate_receipt(args, ctl, include_observation=True)
+    nav = client.run(args, timeout=90)
+    steps["navigate_with_context"] = {"cmd_args": args[:1] + args[2:], "ok": bool(nav.get("ok")), "raw": sanitize(nav)}
+    if nav.get("ok") and not _navigate_error_text(nav):
+        return {"ok": True, "navigated": True, "steps": steps}
+    if nav.get("ok"):
+        return {"ok": False, "stop_reason": BSK_PAGE_LOAD_FAILED,
+                "detail": f"navigate error_text={_navigate_error_text(nav)}", "steps": steps}
+    err = classify_bsk_failure(nav)
+    steps["navigate_with_context"]["error"] = err
+    stop = _CATEGORY_STOP.get(err["category"], BSK_NAVIGATION_FAILED)
+    if err.get("effect_state") == "unknown":
+        stop = BSK_NAVIGATION_UNCERTAIN
+    return {"ok": False, "stop_reason": stop, "detail": f"同步后导航仍失败：{err.get('message')}", "steps": steps}
+
+
+# ---------------------------------------------------------------- read-only search-state read (v4.2.3-p1)
+# Real failure 20261202T140718Z_collect_b93620 (Windows, BSK 0.6.0): navigate ok → cooperate sync ok (context +
+# observation) → JD inserted its「购物灵感 / 分析关键词 / 检索热销商品」block → strict whole-page evaluate refused
+# (permission_denied / cooperation_sync_required / effect_state none / observed_changes added 5 changed 35).
+#
+# Dependency scope (verified in the installed ext 0.6.0 background.js, functions b()/pv()):
+#   tool.evaluate + depends_on → only `dependency` scopes are compared (no page scope); each scope is the
+#   dependency node's nearest ancestor-or-self with role/tag in {form,dialog,table,list,grid,listbox,menu}, else a
+#   modal, else {main,region,section,article}, else position absolute/fixed; with none of those it is the WHOLE
+#   page. Page-wide form values and modal layers are always compared too. A selector must resolve (Sd(...)).
+# JD evidence (20261027 page1_dom.json, 20261109 visibility diag): `.plugin_goodsContainer` holds the [data-sku]
+#   cards and its ancestor chain is ~10 plain DIVs — so its BSK region is most likely the whole page (= the
+#   default strict check: never weaker, maybe no narrower). It is declared only when a passive `bsk read`
+#   finds it exactly once; the bounded settled resync below is what handles a one-off async insertion.
+SEARCH_STATE_DEPENDENCY_CANDIDATES = (".plugin_goodsContainer",)
+PROBE_DEPENDENCY = "probe"
+# v4.2.3-p2 bounded waiting (only AFTER a refusal — a stable page never waits extra):
+#   round 1 (any recoverable refusal): wait 3 s → settled resync → read once with the new receipt;
+#   round 2 (ONLY a confirmed ordinary promo popup): poll in 1.25 s steps (each: settled resync, URL + page-state
+#   re-check) until the popup is gone, then read once. Deliberate waits per stale event ≤ 8 s in total.
+# Real page-3 evidence (20261203T102936Z_collect_d4e18b): the resync observation had `@layers 2` /
+# `L1 modal cover=100%`; the re-read was refused by the popup's own countdown (「00:29:56后失效」→「00:29:55后失效」,
+# 「¥ 80 无门槛·折上9.5折 … 立即使用 1 秒后自动关闭」); 1.3 s later the screenshot showed no popup.
+# Modal layers are always compared by BSK even with --depends-on, so only waiting can help.
+STATE_READ_QUIET_MS = 3000
+PROMO_EXTRA_WAIT_MS = 5000
+STALE_WAIT_BUDGET_MS = STATE_READ_QUIET_MS + PROMO_EXTRA_WAIT_MS  # 8 s
+PROMO_POLL_MS = 1250
+# Ordinary promo wording (coupon / red packet popups). A countdown alone is not enough (product cards carry
+# flash-sale timers); at least one of these words must be seen in the modal layer or in the refused changes.
+PROMO_TEXT_RE = re.compile(r"优惠券|领券|无门槛|立即使用|立即领取|后失效|自动关闭|红包|满\d+减|折上")
+COUNTDOWN_RE = re.compile(r"\d{1,2}\s*:\s*\d{2}\s*:\s*\d{2}")
+# Anything that may be JD verification / login / access restriction — such a layer is NEVER waited out.
+# Superset of EXTRACT_STATE_JS's RISK_TEXT.
+MODAL_RISK_RE = re.compile(r"验证码|安全验证|验证一下|快速验证|身份验证|滑块|拖动|拼图|人机|captcha|verify|访问频繁|无法搜索|"
+                           r"访问受限|请登录|登录后|扫码登录|账号登录|密码登录|passport\.jd\.com|risk_handler", re.I)
+_LAYERS_RE = re.compile(r"^@layers\s+(\d+)", re.M)
+_LAYER_HEAD_RE = re.compile(r"^L(\d+)\s+(\S+)\s*(.*)$")
+
+
+def _modal_layers(text: str) -> tuple[int | None, list[dict[str, Any]]]:
+    """Non-page layers of a BSK VOM observation text (`@layers N` / `L1 modal cover=100%` blocks)."""
+    m = _LAYERS_RE.search(text or "")
+    blocks: list[dict[str, Any]] = []
+    cur: dict[str, Any] | None = None
+    for line in (text or "").splitlines():
+        h = _LAYER_HEAD_RE.match(line)
+        if h:
+            cur = {"layer": "L" + h.group(1), "kind": h.group(2), "attrs": h.group(3).strip(), "lines": []}
+            blocks.append(cur)
+        elif cur is not None:
+            cur["lines"].append(line.strip())
+    return (int(m.group(1)) if m else None), [b for b in blocks if b["kind"] != "page"]
+
+
+def _refusal_texts(raw: Any) -> list[str]:
+    """name / before / after strings of a refusal's observed_change + observed_changes.examples."""
+    d = raw.get("data") if isinstance(raw, dict) and isinstance(raw.get("data"), dict) else {}
+    inner = d.get("data") if isinstance(d.get("data"), dict) else {}
+    items = [inner.get("observed_change")]
+    oc = inner.get("observed_changes") if isinstance(inner.get("observed_changes"), dict) else {}
+    items += oc.get("examples") if isinstance(oc.get("examples"), list) else []
+    out = []
+    for it in items:
+        if isinstance(it, dict):
+            out += [str(it[k]) for k in ("name", "before", "after") if isinstance(it.get(k), str) and it.get(k)]
+    return out
+
+
+def _snip(texts: list[str], rx: re.Pattern[str]) -> str | None:
+    for t in texts:
+        m = rx.search(t)
+        if m:
+            return t[max(0, m.start() - 30):m.end() + 50].strip()
+    return None
+
+
+def classify_page_interference(observation_text: Any, refusal_raws: list[Any] | None = None) -> dict[str, Any]:
+    """What stands between the task and a stable read, from BSK's own data only (read-only, no page access).
+
+    verdict:
+      risk         — verification / login / restriction wording in a modal layer or in the refused changes → pause
+                     through the existing JD verification rule (never waited out, never touched);
+      promo_modal  — a non-page layer is present AND ordinary promo wording (coupon …) is seen → bounded wait;
+      modal_unknown— a non-page layer without recognisable wording → no extra wait (cannot be confirmed);
+      no_modal     — no extra layer (lazy loading / async blocks) → no extra wait.
+    `@layers > 1` alone never means "promo".
+    """
+    text = observation_text if isinstance(observation_text, str) else ""
+    n_layers, modals = _modal_layers(text)
+    modal_present = bool(modals) or (n_layers or 1) > 1
+    modal_texts = [" ".join(b["lines"]) for b in modals]
+    change_texts = [t for r in (refusal_raws or []) for t in _refusal_texts(r)]
+    scope = modal_texts + change_texts
+    promo_hits = sorted({m.group(0) for t in scope for m in PROMO_TEXT_RE.finditer(t)})
+    risk_hits = sorted({m.group(0) for t in scope for m in MODAL_RISK_RE.finditer(t)})
+    countdown = any(COUNTDOWN_RE.search(t) for t in scope)
+    if risk_hits:
+        verdict = "risk"
+    elif modal_present and promo_hits:
+        verdict = "promo_modal"
+    elif modal_present:
+        verdict = "modal_unknown"
+    else:
+        verdict = "no_modal"
+    return {"verdict": verdict, "layers": n_layers, "observation_available": bool(text),
+            "modal_layers": [{"layer": b["layer"], "kind": b["kind"], "attrs": b["attrs"],
+                              "text": " ".join(b["lines"])[:240]} for b in modals],
+            "promo_hits": promo_hits, "countdown": countdown, "risk_hits": risk_hits,
+            "risk_text": _snip(scope, MODAL_RISK_RE) if risk_hits else None,
+            "promo_text": _snip(scope, PROMO_TEXT_RE) if promo_hits else None}
+_READ_STOP = {"sync_required": BSK_OBSERVATION_STALE, "human_stopped": BSK_SESSION_ENDED,
+              "session_ended": BSK_SESSION_ENDED, "permission_denied": BSK_PERMISSION_DENIED,
+              "page_load_failed": BSK_PAGE_LOAD_FAILED}
+_SYNC_STOP = {"sync_required": BSK_SYNC_FAILED, "human_stopped": BSK_SESSION_ENDED,
+              "session_ended": BSK_SESSION_ENDED, "permission_denied": BSK_PERMISSION_DENIED,
+              "page_load_failed": BSK_PAGE_LOAD_FAILED}
+
+
+def probe_state_dependency(client: Any, session: str) -> dict[str, Any]:
+    """Passive `bsk read` WITHOUT --context (tool.read is passive_read: consumes no strict context, renews nothing).
+
+    A candidate is declared only if it matches exactly one node now; nothing is guessed. Reads only `exists`
+    (the goods container's text would overflow read's byte budget).
+    """
+    tried: list[dict[str, Any]] = []
+    for sel in SEARCH_STATE_DEPENDENCY_CANDIDATES:
+        r = client.run(["read", "--session", session, "--selector", sel, "--max-nodes", "3",
+                        "--fields-json", '[{"key":"exists","read":"exists"}]'], timeout=60)
+        d = r.get("data") if isinstance(r.get("data"), dict) else {}
+        items = d.get("items") if isinstance(d.get("items"), list) else None
+        tried.append({"selector": sel, "ok": bool(r.get("ok")), "count": None if items is None else len(items),
+                      "truncated": d.get("truncated"), "error": None if r.get("ok") else classify_bsk_failure(r)})
+        if r.get("ok") and items is not None and len(items) == 1 and not d.get("truncated"):
+            return {"selector": sel, "tried": tried}
+    return {"selector": None, "tried": tried}
+
+
+def _sync_summary(s: dict[str, Any]) -> dict[str, Any]:
+    d = s.get("data") if isinstance(s.get("data"), dict) else {}
+    return {"ok": bool(s.get("ok")), "context_id": s.get("context_id"), "observation_id": s.get("observation_id"),
+            "control_policy": d.get("control_policy"), "kind": d.get("kind"), "tab_id": d.get("tab_id"),
+            "mode": (d.get("state") or {}).get("mode") if isinstance(d.get("state"), dict) else None,
+            "raw": s.get("raw")}
+
+
+def _eval_summary(ev: dict[str, Any], value_ok: bool) -> dict[str, Any]:
+    raw = ev.get("raw") if isinstance(ev.get("raw"), dict) else {}
+    v = ev.get("value") if isinstance(ev.get("value"), dict) else {}
+    out = {"ok": value_ok, "context_id": ev.get("context_id"), "observation_id": ev.get("observation_id"),
+           "depends_on": ev.get("depends_on"), "cmd_flags": [a for a in (raw.get("cmd") or [])
+                                                             if isinstance(a, str) and a.startswith("--")]}
+    if value_ok:
+        out.update({"host": v.get("host"), "data_sku_count": v.get("data_sku_count"),
+                    "unique_ids": len(v.get("unique_ids") or []), "restriction_tip": v.get("restriction_tip")})
+    else:
+        out["error"] = classify_bsk_failure(raw)
+        out["raw"] = raw  # the complete refusal (observed_change / observed_changes / recovery) as bsk printed it
+    return out
+
+
+def _dependency_target_error(err: dict[str, Any], dep: str | None) -> bool:
+    """A declared dependency that BSK could not resolve (phase target, nothing sent)."""
+    return bool(dep) and err.get("effect_state") in (None, "none") and err.get("category") == "failed"
+
+
+def read_search_state(
+    client: Any,
+    session: str,
+    *,
+    query: str | None = None,
+    policy: str = "strict",
+    dependency: Any = PROBE_DEPENDENCY,
+    quiet_ms: int = STATE_READ_QUIET_MS,
+    promo_extra_ms: int = PROMO_EXTRA_WAIT_MS,
+    poll_ms: int = PROMO_POLL_MS,
+) -> dict[str, Any]:
+    """Read-only EXTRACT_STATE_JS under strict shared control, with a BOUNDED recovery (at most 2 rounds).
+
+    1. strict `cooperate sync` → context + observation (no context → control NOT obtained: BSK_SYNC_FAILED family);
+       evaluate with that receipt (+ `--depends-on` when confirmed, else `--observation`). Success → no wait at all.
+    2. only if refused with effect_state none and (cooperation_sync_required | unresolvable dependency):
+       round 1: keep the refusal → wait 3 s → `cooperate wait` + `cooperate sync --policy strict --settle` (fresh
+       receipt; a person in control / stopped task / moved tab stops here) → task-tab URL re-check (never navigates)
+       → classify the new observation + refused changes (classify_page_interference):
+         risk → pause as JD verification (restriction_tip; never waited out, nothing clicked);
+         promo_modal → round 2 directly (no read while the popup is up);
+         otherwise → ONE read with the new receipt; if refused and now a promo popup is confirmed → round 2.
+       round 2 (confirmed ordinary promo popup only): poll every ~1.25 s — wait → settled resync → URL + state
+       re-check — until no extra layer is left, then ONE read with that receipt. Deliberate waits per event never
+       exceed 3 s + 5 s = 8 s; still up → PROMO_MODAL_TIMEOUT.
+    Never resubmits an old receipt, never scrolls / navigates / clicks / closes anything, never --unverified.
+    The script itself re-checks host / URL / login / verification text at execution time (unchanged).
+    ``dependency``: PROBE_DEPENDENCY (passive read per attempt), a selector (already confirmed), or None.
+    Returns {ok, value, stop_reason, error, recovered, dependency, attempts, recovery, restriction_tip}.
+    """
+    attempts: list[dict[str, Any]] = []
+    t0 = time.monotonic()
+    rec: dict[str, Any] = {"budget_ms": int(quiet_ms) + int(promo_extra_ms), "waits_ms": [], "wait_total_ms": 0,
+                           "rounds": 0, "recovery_reads": 0, "page_states": [], "outcome": None}
+
+    def _done(ok: bool, *, value: Any = None, stop: str | None = None, error: Any = None, recovered: bool = False,
+              dep: str | None = None, outcome: str | None = None, restriction_tip: str | None = None
+              ) -> dict[str, Any]:
+        if rec["rounds"]:
+            rec["outcome"] = outcome or ("recovered" if ok else (stop or "failed"))
+            rec["elapsed_ms"] = int((time.monotonic() - t0) * 1000)
+        return {"ok": ok, "value": value, "stop_reason": stop, "error": error, "recovered": recovered,
+                "dependency": dep, "attempts": attempts, "recovery": rec if rec["rounds"] else None,
+                "restriction_tip": restriction_tip}
+
+    def _dep() -> str | None:
+        if dependency != PROBE_DEPENDENCY:
+            return dependency or None
+        pr = probe_state_dependency(client, session)
+        attempts.append({"stage": "dependency_probe", **pr})
+        return pr["selector"]
+
+    def _evaluate(ctx: Any, obs: Any, dep: str | None) -> tuple[bool, dict[str, Any], dict[str, Any]]:
+        ev = eval_json(client, session, EXTRACT_STATE_JS, context_id=ctx, observation_id=obs,
+                       cooperate_policy=policy, depends_on=[dep] if dep else None)
+        v = ev.get("value")
+        ok = bool(ev.get("ok")) and isinstance(v, dict) and bool(v)
+        return ok, ev, (classify_bsk_failure(ev.get("raw") if isinstance(ev.get("raw"), dict) else None)
+                        if not ok else {})
+
+    def _wait(ms: int, stage: str) -> None:
+        ms = max(0, min(int(ms), rec["budget_ms"] - rec["wait_total_ms"]))
+        client.run(["wait-ms", str(ms)], timeout=max(15, ms // 1000 + 10))
+        rec["waits_ms"].append(ms)
+        rec["wait_total_ms"] += ms
+        rec.setdefault("timeline", []).append({"stage": stage, "wait_ms": ms, "wait_total_ms": rec["wait_total_ms"],
+                                               "elapsed_ms": int((time.monotonic() - t0) * 1000)})
+
+    def _resync(stage: str) -> tuple[dict[str, Any], dict[str, Any] | None]:
+        """Settled resync + task-tab check. Returns (ctl, stop_result_or_None); ctl['tab_kind'] is set."""
+        ctl = establish_control(client, session, policy=policy, settle=True)
+        attempts.append({"stage": stage, "ok": ctl.get("ok"), "stop_reason": ctl.get("stop_reason"),
+                         "detail": ctl.get("detail"), "context_id": ctl.get("context_id"),
+                         "observation_id": ctl.get("observation_id"), "tab_id": ctl.get("tab_id"),
+                         "human_activity": ctl.get("human_activity"), "attempts": ctl.get("attempts")})
+        if not ctl.get("ok"):
+            return ctl, _done(False, stop=ctl.get("stop_reason") or BSK_SYNC_FAILED, error=ctl.get("error") or first_err)
+        ctl["tab_kind"] = "target"
+        if query is not None:
+            tab = task_tab_info(client, session, ctl.get("tab_id"))
+            kind = classify_task_url(tab.get("url"), query) if tab.get("ok") else None
+            attempts.append({"stage": "task_tab_check", "ok": tab.get("ok"), "url": tab.get("url"),
+                             "tab_id": tab.get("tab_id"), "kind": kind, "error": tab.get("error")})
+            if not tab.get("ok"):
+                return ctl, _done(False, stop=BSK_OBSERVATION_STALE, error=first_err, outcome="task_tab_unreadable")
+            if kind not in ("target", "jd_other"):
+                return ctl, _done(False, stop=BSK_TASK_TAB_CHANGED, error=first_err)
+            ctl["tab_kind"] = kind
+        return ctl, None
+
+    def _page_state(stage: str, ctl: dict[str, Any], refusals: list[Any]) -> dict[str, Any]:
+        ps = classify_page_interference(ctl.get("observation_text"), refusals)
+        rec["page_states"].append({"after": stage, **ps})
+        rec.setdefault("timeline", []).append({"stage": "page_state", "after": stage, "verdict": ps["verdict"],
+                                               "elapsed_ms": int((time.monotonic() - t0) * 1000)})
+        return ps
+
+    def _risk_stop(ps: dict[str, Any]) -> dict[str, Any]:
+        tip = "页面弹窗疑似京东验证/登录/访问限制：" + str(ps.get("risk_text") or ",".join(ps["risk_hits"]))[:120]
+        return _done(False, stop=None, error=first_err, outcome="verification_like_modal", restriction_tip=tip)
+
+    # --- first read
+    s1 = cooperate_sync(client, session, policy=policy)
+    attempts.append({"stage": "sync_1", **_sync_summary(s1)})
+    first_err: dict[str, Any] | None = None
+    first_raw: Any = None
+    dep1: str | None = None
+    if s1.get("ok"):
+        dep1 = _dep()
+        ok, ev, err = _evaluate(s1["context_id"], s1.get("observation_id"), dep1)
+        attempts.append({"stage": "evaluate_1", **_eval_summary(ev, ok)})
+        if ok:
+            return _done(True, value=ev["value"], dep=dep1)
+        first_err, first_raw = err, ev.get("raw")
+        recoverable = err.get("effect_state") in (None, "none") and (
+            err.get("category") == "sync_required" or _dependency_target_error(err, dep1))
+        if not recoverable:
+            return _done(False, stop=_READ_STOP.get(err.get("category") or ""), error=err, dep=dep1)
+    else:
+        err = classify_bsk_failure(s1.get("raw") if isinstance(s1.get("raw"), dict) else None)
+        first_err = err
+        if not (err.get("category") == "sync_required" and err.get("effect_state") in (None, "none")):
+            return _done(False, stop=_SYNC_STOP.get(err.get("category") or "", BSK_SYNC_FAILED), error=err)
+
+    # --- round 1: 3 s, settled resync, one read
+    rec["rounds"] = 1
+    _wait(quiet_ms, "quiet_wait")
+    ctl, stop = _resync("resync")
+    if stop:
+        return stop
+    ps = _page_state("resync", ctl, [first_raw] if first_raw else [])
+    if ps["verdict"] == "risk":
+        return _risk_stop(ps)
+    dep_skip = _dependency_target_error(first_err or {}, dep1)
+    promo = ps["verdict"] == "promo_modal" and ctl["tab_kind"] == "target"
+    last_err: dict[str, Any] = first_err or {}
+    dep2: str | None = None
+    if not promo:
+        dep2 = None if dep_skip else _dep()
+        ok, ev, err = _evaluate(ctl["context_id"], ctl.get("observation_id"), dep2)
+        rec["recovery_reads"] += 1
+        attempts.append({"stage": "evaluate_2", **_eval_summary(ev, ok)})
+        if ok:
+            return _done(True, value=ev["value"], recovered=True, dep=dep2)
+        last_err = err
+        if not (err.get("category") == "sync_required" and err.get("effect_state") in (None, "none")):
+            return _done(False, stop=_READ_STOP.get(err.get("category") or "", BSK_OBSERVATION_STALE), error=err,
+                         dep=dep2)
+        ps = _page_state("evaluate_2", ctl, [ev.get("raw")])
+        if ps["verdict"] == "risk":
+            return _risk_stop(ps)
+        if not (ps["verdict"] == "promo_modal" and ctl["tab_kind"] == "target"):
+            # no popup that can be confirmed as ordinary promo: the page itself kept changing (or unknown layer)
+            return _done(False, stop=BSK_OBSERVATION_STALE, error=err, dep=dep2,
+                         outcome="stale_" + ps["verdict"])
+
+    # --- round 2: confirmed ordinary promo popup — poll until it is gone, within the remaining budget
+    rec["rounds"] = 2
+    rec["promo_text"] = ps.get("promo_text")
+    while rec["wait_total_ms"] < rec["budget_ms"]:
+        _wait(min(int(poll_ms), rec["budget_ms"] - rec["wait_total_ms"]), "promo_wait")
+        ctl, stop = _resync("promo_resync")
+        if stop:
+            return stop
+        ps = _page_state("promo_resync", ctl, [])
+        if ps["verdict"] == "risk":
+            return _risk_stop(ps)
+        if ps["verdict"] in ("promo_modal", "modal_unknown") and ctl["tab_kind"] == "target":
+            continue  # the confirmed popup (or its layer) is still up: keep waiting, touch nothing
+        # popup gone (or JD redirected: the read's own login / verification checks take over) → one read
+        dep3 = None if dep_skip else _dep()
+        ok, ev, err = _evaluate(ctl["context_id"], ctl.get("observation_id"), dep3)
+        rec["recovery_reads"] += 1
+        attempts.append({"stage": "evaluate_3", **_eval_summary(ev, ok)})
+        if ok:
+            return _done(True, value=ev["value"], recovered=True, dep=dep3, outcome="recovered_after_promo_wait")
+        if not (err.get("category") == "sync_required" and err.get("effect_state") in (None, "none")):
+            return _done(False, stop=_READ_STOP.get(err.get("category") or "", BSK_OBSERVATION_STALE), error=err,
+                         dep=dep3)
+        ps = _page_state("evaluate_3", ctl, [ev.get("raw")])
+        if ps["verdict"] == "risk":
+            return _risk_stop(ps)
+        return _done(False, stop=PROMO_MODAL_TIMEOUT if ps["promo_hits"] else BSK_OBSERVATION_STALE, error=err,
+                     dep=dep3, outcome="refused_after_promo_wait")
+    return _done(False, stop=PROMO_MODAL_TIMEOUT, error=last_err, dep=dep2, outcome="promo_modal_still_up")
+
+
+SCROLL_LABELS = frozenset({"evaluate:SCROLL_STEP", "evaluate:SCROLL_TO_NEXT", "evaluate:MARK_NEXT",
+                           "evaluate:inline_scroll", "scroll-to", "scroll", "wheel"})
+
+
+def command_label(args: list[str]) -> str:
+    if not args:
+        return ""
+    if args[0] in ("cooperate", "session", "tab", "extract"):
+        return " ".join(args[:2])
+    if args[0] == "evaluate":
+        expr = next((a for a in args[1:] if not a.startswith("--") and len(a) > 40), "")
+        for name in ("EXTRACT_STATE_JS", "SCROLL_STEP_JS", "SCROLL_TO_NEXT_JS", "MARK_NEXT_JS"):
+            if expr and expr == globals().get(name):
+                return "evaluate:" + name[:-3]
+        return "evaluate:inline_scroll" if ("scrollBy" in expr or "scrollIntoView" in expr) else "evaluate:inline"
+    return args[0]
+
+
+class RecordingClient:
+    """Pass-through BSK client that keeps a compact log of every command actually issued (evidence)."""
+
+    def __init__(self, inner: Any):
+        self.inner = inner
+        self.exe = getattr(inner, "exe", None)
+        self.log: list[dict[str, Any]] = []
+
+    def run(self, args: list[str], *, timeout: int = 120) -> dict[str, Any]:
+        at = utc_iso_now()
+        res = self.inner.run(args, timeout=timeout)
+        flags = [a for a in args if a in ("--context", "--observation", "--depends-on", "--settle", "--unverified")]
+        self.log.append({"at_utc": at, "cmd": command_label(args), "flags": flags, "ok": bool(res.get("ok")),
+                         "exit_code": res.get("exit_code")})
+        return res
+
+    def scrolls_issued(self) -> int:
+        return sum(1 for e in self.log if e["cmd"] in SCROLL_LABELS)
+
+
+def stop_session_verified(client: Any, session_id: str | None, *, agent_window_id: Any = None) -> dict[str, Any]:
+    """`session stop` + read-only verification. Window closing itself is not observable from the CLI."""
+    if not session_id:
+        return {"ok": True, "skipped": True, "close_ok": True}
+    res = stop_session(client, session_id)
+    st = client.run(["status"], timeout=60)
+    sd = st.get("data") if isinstance(st.get("data"), dict) else {}
+    sessions = sd.get("sessions") if isinstance(sd.get("sessions"), list) else None
+    listed = None if sessions is None else any(
+        isinstance(s, dict) and str(s.get("session_id") or s.get("id") or "") == str(session_id) for s in sessions)
+    tabs = client.run(["tab", "list", "--scope", "agent", "--session", str(session_id)], timeout=60)
+    ok = bool(res.get("ok"))
+    cleanup = ("session_ended_agent_window_released" if ok and listed is False else
+               "session_still_listed" if listed else "stop_failed" if not ok else "unverified_status_unreadable")
+    return {"ok": ok, "session_id": session_id, "agent_window_id": agent_window_id, "stop_raw": res,
+            "status_after_ok": bool(st.get("ok")), "session_listed_after_stop": listed,
+            "tab_list_after_stop": {"ok": bool(tabs.get("ok")), "error": None if tabs.get("ok") else classify_bsk_failure(tabs)},
+            "agent_window_cleanup": cleanup, "close_ok": ok and listed is not True,
+            "note": "session stop 由 BrowserSkill 关闭未被用户操作过的 Agent Window；CLI 无法直接观测窗口，此处以会话已不在 status 列表为准",
+            "recorded_at_utc": utc_iso_now()}
+
+
 def start_session(client: BskClient, browser: str, *, focus: bool = False) -> dict[str, Any]:
     start = client.run(
         [
@@ -2537,14 +3293,30 @@ def stop_session(client: BskClient, session_id: str | None) -> dict[str, Any]:
     return sanitize(client.run(["session", "stop", session_id]))
 
 
+def _open_fail(stop: str, detail: Any, session_id: str, evidence: dict[str, Any], raw: Any = None,
+               bsk_error: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Structured open_search failure: the caller must not scroll, extract or count anything."""
+    return {"ok": False, "reason": "navigate_failed", "stop_reason": stop,
+            "stop_reason_zh": BSK_CONTROL_STOP_ZH.get(stop, stop), "detail": detail, "bsk_error": bsk_error,
+            "session_id": session_id, "evidence": sanitize(evidence), "raw": sanitize(raw)}
+
+
 def open_search(
     client: BskClient,
     session_id: str,
     query: str,
     *,
     reuse_search_tab: bool = True,
+    cooperate_policy: str = "strict",
 ) -> dict[str, Any]:
+    """Put the session's task tab on this query's JD search page, or return ok=False with a BSK stop_reason.
+
+    First navigation follows the official bootstrap (context-free navigate of the untouched initial tab). If
+    BrowserSkill refuses it (cooperation_sync_required) or the call times out, recover_navigation() runs the
+    bounded wait → sync → inspect → at-most-one-navigate path. Nothing is retried blindly.
+    """
     reused = False
+    evidence: dict[str, Any] = {}
     if reuse_search_tab:
         tabs = client.run(["tab", "list", "--scope", "user", "--session", session_id])
         tab_items = tabs.get("data")
@@ -2569,12 +3341,26 @@ def open_search(
                         reused = True
                         break
     if not reused:
-        nav = client.run(
-            ["navigate", search_url_for(query), "--session", session_id],
-            timeout=90,
-        )
+        url = search_url_for(query)
+        before = task_tab_info(client, session_id)
+        evidence["task_tab_before"] = {k: before[k] for k in ("ok", "url", "title", "tab_id", "tab_count", "error")}
+        evidence["task_tab_before"]["kind"] = classify_task_url(before.get("url"), query) if before.get("ok") else None
+        nav = client.run(["navigate", url, "--session", session_id], timeout=90)
+        evidence["initial_navigate"] = {"ok": bool(nav.get("ok")), "raw": sanitize(nav)}
+        if nav.get("ok") and _navigate_error_text(nav):
+            return _open_fail(BSK_PAGE_LOAD_FAILED, f"navigate error_text={_navigate_error_text(nav)}",
+                              session_id, evidence, nav)
         if not nav.get("ok"):
-            return {"ok": False, "reason": "navigate_failed", "raw": sanitize(nav)}
+            err = classify_bsk_failure(nav)
+            evidence["initial_navigate"]["error"] = err
+            if err["category"] not in ("sync_required", "timeout"):
+                return _open_fail(_CATEGORY_STOP.get(err["category"], BSK_NAVIGATION_FAILED), err.get("message"),
+                                  session_id, evidence, nav, err)
+            rec = recover_navigation(client, session_id, url, query, first_failure=err, policy=cooperate_policy)
+            evidence["recovery"] = rec
+            if not rec.get("ok"):
+                return _open_fail(rec["stop_reason"], rec.get("detail"), session_id, evidence, nav, err)
+            evidence["recovered"] = {"navigated": rec.get("navigated"), "already_on": rec.get("already_on")}
     client.run(
         [
             "wait-for-element",
@@ -2590,8 +3376,34 @@ def open_search(
         timeout=40,
     )
     client.run(["wait-ms", "800"], timeout=10)
-    state = eval_json(client, session_id, EXTRACT_STATE_JS)
-    v = state.get("value") if isinstance(state.get("value"), dict) else {}
+    # v4.2.3-p1: read-only first state read with one bounded settled resync (see read_search_state). The navigate
+    # above is never repeated here; nothing is scrolled.
+    rs = read_search_state(client, session_id, query=query, policy=cooperate_policy)
+    evidence["state_read"] = {"ok": rs["ok"], "recovered": rs["recovered"], "dependency": rs["dependency"],
+                              "stop_reason": rs["stop_reason"], "recovery": rs.get("recovery"),
+                              "restriction_tip": rs.get("restriction_tip"), "attempts": rs["attempts"]}
+    v = rs["value"] if rs["ok"] and isinstance(rs.get("value"), dict) else {}
+    if not rs["ok"] and rs.get("restriction_tip") and not rs.get("stop_reason"):
+        v = {"restriction_tip": rs["restriction_tip"]}  # verification-like layer → existing JD restriction pause
+    if not rs["ok"]:
+        # A control refusal here is a BrowserSkill stop, never an empty result list.
+        err = rs.get("error") or {}
+        evidence["first_state_read"] = {"ok": False, "error": err}
+        ctl_stop = rs.get("stop_reason")
+        if ctl_stop:
+            last_eval = next((a for a in reversed(rs["attempts"]) if a.get("stage", "").startswith("evaluate")), {})
+            resynced = any(a.get("stage") == "resync" for a in rs["attempts"])
+            if ctl_stop == PROMO_MODAL_TIMEOUT:
+                what = (f"已取得控制权，但京东促销弹窗在 {(rs.get('recovery') or {}).get('wait_total_ms')} 毫秒有限等待内"
+                        "未自然消失（未点击、未关闭）")
+            elif ctl_stop == BSK_OBSERVATION_STALE:
+                what = "已取得控制权，但搜索页状态读取在重新同步后仍被拒绝" if resynced else "搜索页状态读取被拒绝"
+            elif ctl_stop in (BSK_SYNC_FAILED, BSK_HUMAN_CONTROL, BSK_SESSION_ENDED):
+                what = "搜索页状态读取前未取得控制权"
+            else:
+                what = "搜索页状态读取失败"
+            return _open_fail(ctl_stop, f"{what}：{err.get('message')}", session_id, evidence,
+                              last_eval.get("raw"), err)
     host = str(v.get("host") or "")
     url = str(v.get("url") or "")
     login_required = "passport.jd.com" in host or "/login" in url.lower()
@@ -2605,6 +3417,8 @@ def open_search(
         "restriction_tip": tip,
         "login_required": login_required,
         "page_hint": v.get("current_page_hint"),
+        "session_id": session_id,
+        "evidence": sanitize(evidence),
     }
 
 

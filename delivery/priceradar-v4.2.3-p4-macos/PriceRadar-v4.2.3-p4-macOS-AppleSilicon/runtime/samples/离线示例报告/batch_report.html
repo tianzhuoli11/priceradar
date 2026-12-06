@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<meta name="referrer" content="no-referrer">
+<title>PriceRadar · 京东价格监控看板</title><style>
+:root{color-scheme:dark;--bg:#0B1222;--bg2:#070C17;--card:#142338;--card-a:rgba(20,35,56,.72);--head:#1A2D46;
+--ink:#F0F7FF;--mut:#91ACC2;--faint:#839EB6;--line:#29425A;--line-hi:#3A5D7E;--blue:#36C5F0;--cyan:#65E2DF;
+--price:#F0F7FF;--save:#65E2DF;--warn:#F5C26B;--warnbg:rgba(245,194,107,.12);--stop:#FF8F8F;--stopbg:rgba(255,143,143,.12);
+--idle:#A9BCCD;--idlebg:rgba(145,172,194,.14);--glow:0 0 0 1px rgba(54,197,240,.35),0 8px 28px rgba(54,197,240,.12);
+--shadow:0 10px 30px rgba(0,0,0,.28);--r:14px;--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;background:var(--bg2)}
+body{margin:0;min-height:100vh;color:var(--ink);
+font:14px/1.6 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+background:
+radial-gradient(900px 420px at 12% -8%,rgba(54,197,240,.13),transparent 70%),
+radial-gradient(700px 380px at 92% 4%,rgba(101,226,223,.08),transparent 70%),
+linear-gradient(rgba(54,197,240,.035) 1px,transparent 1px) 0 0/32px 32px,
+linear-gradient(90deg,rgba(54,197,240,.035) 1px,transparent 1px) 0 0/32px 32px,
+linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);background-attachment:fixed}
+main{max-width:1100px;margin:0 auto;padding:40px 24px 48px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+h1{display:flex;align-items:center;gap:14px;margin:0 0 28px;font-size:24px;font-weight:600;letter-spacing:.3px}
+h1 .logo{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+background:linear-gradient(145deg,rgba(54,197,240,.18),rgba(101,226,223,.06));border:1px solid rgba(54,197,240,.35);
+box-shadow:0 0 22px rgba(54,197,240,.18)}
+h1 .logo svg{width:26px;height:26px}
+h1 .brand{font-weight:700;background:linear-gradient(90deg,var(--blue),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 .sep{color:var(--line-hi);font-weight:400}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.stat{position:relative;display:flex;align-items:center;gap:16px;padding:20px 22px;border-radius:var(--r);
+background:var(--card-a);border:1px solid var(--line);box-shadow:var(--shadow);
+-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:border-color .2s,box-shadow .2s}
+.stat::before{content:"";position:absolute;inset:0 22px auto;height:1px;background:linear-gradient(90deg,transparent,rgba(54,197,240,.55),transparent)}
+.stat:hover{border-color:var(--line-hi);box-shadow:var(--shadow),var(--glow)}
+.stat .ic{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:var(--blue);
+background:rgba(54,197,240,.1);border:1px solid rgba(54,197,240,.22)}
+.stat .ic svg{width:20px;height:20px}
+.stat span{display:block;font-size:13px;color:var(--mut)}
+.stat b{display:block;font-size:32px;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.stat b small{font-size:13px;font-weight:400;color:var(--mut);margin-left:6px;letter-spacing:0}
+.stat.hit .ic{color:var(--cyan);background:rgba(101,226,223,.1);border-color:rgba(101,226,223,.25)}
+.stat.hit b{color:var(--cyan);text-shadow:0 0 18px rgba(101,226,223,.25)}
+.state{margin:14px 0 0;font-size:12px;color:var(--faint);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{display:inline-block;font-size:12px;line-height:20px;padding:0 9px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+.tag.warn{color:var(--warn);background:var(--warnbg);border-color:rgba(245,194,107,.28)}
+.tag.stop{color:var(--stop);background:var(--stopbg);border-color:rgba(255,143,143,.28)}
+.tag.idle{color:var(--idle);background:var(--idlebg);border-color:rgba(145,172,194,.25)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-end;margin:30px 0 12px;font-size:13px}
+button,select,input{font:inherit;color:inherit}
+.tools input,.tools select{height:34px;padding:0 12px;border:1px solid var(--line);border-radius:9px;font-size:13px;color:var(--ink);
+background:rgba(20,35,56,.8);transition:border-color .15s,box-shadow .15s}
+.tools input{width:240px}.tools input::placeholder{color:var(--faint)}
+.tools select option{background:var(--card);color:var(--ink)}
+.tools input:hover,.tools select:hover{border-color:var(--line-hi)}
+.tools input:focus,.tools select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(54,197,240,.2)}
+.tools a{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:9px;color:var(--mut);
+text-decoration:none;border:1px solid transparent;transition:color .15s,border-color .15s}
+.tools a:hover{color:var(--blue);border-color:var(--line)}
+.tools a svg,td a svg{width:13px;height:13px}
+details.sku{border-radius:var(--r);margin:0 0 12px;overflow:hidden;background:var(--card-a);border:1px solid var(--line);
+box-shadow:0 6px 18px rgba(0,0,0,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+transition:border-color .2s,box-shadow .2s}
+details.sku:hover{border-color:var(--line-hi)}
+details.sku[open]{border-color:rgba(54,197,240,.6);box-shadow:0 0 0 1px rgba(54,197,240,.18),0 10px 30px rgba(54,197,240,.08)}
+details.sku>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(120px,1.2fr) 1fr 1.3fr 84px 24px;
+align-items:center;gap:12px;padding:16px 22px;user-select:none;border-radius:var(--r)}
+details.sku>summary::-webkit-details-marker{display:none}
+details.sku>summary:hover{background:rgba(54,197,240,.04)}
+details.sku>summary:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.code{font-size:16px;font-weight:600;letter-spacing:.6px;font-family:"Cascadia Mono","Consolas","Segoe UI",monospace}
+details.sku[open] .code{color:var(--blue)}
+.red,.cnt{color:var(--mut);white-space:nowrap}.red b,.cnt b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.cnt b{color:var(--cyan)}
+.st{text-align:right}
+.arrow{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;color:var(--mut);font-size:10px;
+border:1px solid var(--line);transition:color .2s,border-color .2s}
+.arrow::before{content:"▼"}details.sku[open] .arrow::before{content:"▲"}
+details.sku:hover .arrow{color:var(--blue);border-color:var(--line-hi)}
+details.sku[open] .arrow{color:var(--blue);border-color:rgba(54,197,240,.5)}
+.body{border-top:1px solid var(--line)}
+details.sku[open] .body{animation:pr-in .22s var(--ease)}
+@keyframes pr-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@supports (interpolate-size:allow-keywords){
+details.sku{interpolate-size:allow-keywords}
+details.sku::details-content{block-size:0;overflow:hidden;transition:block-size .22s var(--ease),content-visibility .22s allow-discrete}
+details.sku[open]::details-content{block-size:auto}}
+.none{margin:0;padding:16px 22px;color:var(--mut)}
+table.list{border-collapse:collapse;width:100%;table-layout:fixed}
+table.list th,table.list td{padding:11px 12px;border-bottom:1px solid rgba(41,66,90,.7);text-align:left;vertical-align:middle}
+table.list tr:last-child td{border-bottom:0}
+table.list th{font-size:12px;font-weight:600;color:var(--mut);background:var(--head);white-space:nowrap;letter-spacing:.3px}
+table.list th small{font-weight:400;color:var(--faint)}
+table.list th:first-child,table.list td:first-child{padding-left:22px}
+table.list th:last-child,table.list td:last-child{padding-right:22px}
+table.list tbody tr{transition:background-color .15s}
+table.list tbody tr:hover{background:rgba(54,197,240,.06)}
+col.c-t{width:auto}col.c-r{width:96px}col.c-p{width:132px}col.c-d{width:96px}col.c-s{width:200px}col.c-a{width:108px}
+.ttl{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;color:var(--ink)}
+.n{text-align:right!important;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.n{color:var(--mut)}
+.price{color:var(--price);font-weight:700;font-size:15px}
+.diff{display:inline-block;color:var(--save);background:rgba(101,226,223,.1);border-radius:6px;padding:0 7px}
+.shop{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#B5C8D8}
+td a{display:inline-flex;align-items:center;gap:5px;color:var(--blue);text-decoration:none;white-space:nowrap;font-size:13px;
+padding:3px 2px;border-bottom:1px solid transparent;transition:color .15s,border-color .15s}
+td a:hover{color:var(--cyan);border-bottom-color:rgba(101,226,223,.5)}
+#empty{text-align:center;color:var(--mut);padding:24px 0}
+details.batch{margin-top:28px;font-size:13px;color:var(--mut)}
+details.batch>summary{cursor:pointer;width:max-content;padding:4px 2px;border-radius:6px}
+details.batch>summary:hover{color:var(--blue)}
+.det{padding:12px 0 0}
+.det dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0 0 14px}
+.det dt{color:var(--mut)}.det dd{margin:0;color:var(--ink);overflow-wrap:anywhere}
+.det .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card-a);margin-bottom:12px}
+.det table{border-collapse:collapse;width:100%;min-width:760px;font-size:12px;color:var(--ink)}
+.det th,.det td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.det th{background:var(--head);white-space:nowrap;font-weight:600;color:var(--mut)}
+.tag.flag{margin-top:4px}
+footer{margin-top:32px;padding-top:18px;border-top:1px solid rgba(41,66,90,.6);text-align:center;font-size:12px;color:var(--faint)}
+@media (max-width:720px){
+main{padding:24px 16px 34px}h1{font-size:18px;gap:10px;margin-bottom:20px}h1 .logo{width:36px;height:36px}
+.stats{gap:8px}.stat{display:block;padding:12px}.stat .ic{display:none}.stat span{font-size:12px}.stat b{font-size:22px}
+.stat b small{display:none}
+.tools{justify-content:flex-start}.tools input{flex:1 1 100%;width:auto;min-width:0}.tools select{flex:1}
+details.sku>summary{grid-template-columns:1fr auto 24px;gap:4px 10px;padding:13px 16px}
+details.sku>summary .code{grid-column:1}details.sku>summary .cnt{grid-column:2;grid-row:1}
+details.sku>summary .arrow{grid-column:3;grid-row:1}details.sku>summary .red{grid-column:1;grid-row:2;font-size:13px}
+details.sku>summary .st{grid-column:2/4;grid-row:2;text-align:right}
+table.list,table.list tbody,table.list tr,table.list td{display:block;width:100%}
+table.list colgroup,table.list thead{display:none}
+table.list tr{padding:12px 16px;border-bottom:1px solid rgba(41,66,90,.7)}table.list tr:last-child{border-bottom:0}
+table.list td{border:0;padding:2px 0!important;text-align:left!important}
+table.list td[data-k]{display:flex;justify-content:space-between;gap:12px}
+table.list td[data-k]::before{content:attr(data-k);color:var(--faint);font-size:12px}
+.ttl{white-space:normal}td.act{padding-top:8px!important}
+.none{padding:12px 16px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,details.sku::details-content{animation:none!important;transition:none!important}}
+@media print{:root{color-scheme:light}html,body{background:#fff!important;color:#111}
+.tools{display:none}.arrow{display:none}.stat,details.sku{background:#fff;box-shadow:none;border-color:#ccc;backdrop-filter:none}
+.stat b,.stat.hit b,.cnt b,.code,.price{color:#111;text-shadow:none}h1 .brand{color:#111;background:none}
+table.list th,.det th{background:#f2f2f2;color:#333}td.n,.shop,.red,.stat span{color:#333}.diff{color:#0a6;background:none}
+details.sku::details-content{block-size:auto}}
+</style></head>
+<body><main>
+<h1><span class="logo"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><defs><linearGradient id="prg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36C5F0"/><stop offset="1" stop-color="#65E2DF"/></linearGradient></defs><circle cx="16" cy="16" r="12" stroke="url(#prg)" stroke-width="1.6" opacity=".9"/><circle cx="16" cy="16" r="7.5" stroke="url(#prg)" stroke-width="1.3" opacity=".55"/><circle cx="16" cy="16" r="3" stroke="url(#prg)" stroke-width="1.2" opacity=".4"/><path d="M16 16 L25.5 8.8" stroke="url(#prg)" stroke-width="1.8" stroke-linecap="round"/><path d="M16 4 A12 12 0 0 1 25.5 8.8 L16 16 Z" fill="url(#prg)" opacity=".22"/><circle cx="21.5" cy="12.4" r="1.6" fill="#65E2DF"/></svg></span><span><span class="brand">PriceRadar</span> <span class="sep">·</span> 京东价格监控看板</span></h1>
+<section class="stats" aria-label="本次汇总"><div class="stat"><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></i><div><span>本次查询 SKU</span><b>2<small>个</small></b></div></div><div class="stat"><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></i><div><span>查询商品链接</span><b>416<small>条</small></b></div></div><div class="stat hit"><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h5l3 6 4-8 3 6h3"/><path d="M3 19h18"/></svg></i><div><span>破价候选</span><b>1<small>条</small></b></div></div></section>
+<p class="state"><span class="tag warn">部分采集</span><span>1 个 SKU 未查完</span><span>离线回放：使用历史采集数据生成，不是本次京东实时价格 · 已暂停 · 最后采集 2026-11-19 15:24（北京时间）</span></p>
+<div id="tools" class="tools" hidden>
+<input id="f-q" type="search" placeholder="搜索 SKU 或商品名称" aria-label="搜索 SKU 或商品名称">
+<select id="f-sort" aria-label="排序"><option value="tier">推荐核验顺序</option>
+<option value="price-asc">价格从低到高</option><option value="price-desc">价格从高到低</option>
+<option value="far">低于红线最多</option></select>
+<a href="batch_report.xlsx" download title="同目录下的 batch_report.xlsx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5"/><path d="M4 20h16"/></svg>导出 Excel</a>
+</div>
+<details class="sku" data-sku="B702A"><summary><span class="code">B702A</span><span class="red">红线 <b>¥103.00</b></span><span class="cnt">破价候选 <b>0</b> 条</span><span class="st"></span><span class="arrow" aria-hidden="true"></span></summary><div class="body"><p class="none">暂无符合条件的破价候选。</p></div></details><details class="sku" data-sku="E706A"><summary><span class="code">E706A</span><span class="red">红线 <b>¥112.00</b></span><span class="cnt">破价候选 <b>1</b> 条</span><span class="st"><span class="tag stop">已暂停</span></span><span class="arrow" aria-hidden="true"></span></summary><div class="body"><table class="list"><colgroup><col class="c-t"><col class="c-r"><col class="c-p"><col class="c-d"><col class="c-s"><col class="c-a"></colgroup><thead><tr><th>商品标题</th><th class="n">红线价</th><th class="n">实际价格<small>（搜索卡片价）</small></th><th class="n">低于红线</th><th>店铺</th><th>操作</th></tr></thead><tbody><tr data-cand="1" data-sku="E706A" data-ord="0" data-price="103.50" data-below="8.50"><td><span class="ttl" title="唯洁雅餐巾纸双层230mm正方形方巾纸50张72包E706A餐饮商务商用纸西餐纸">唯洁雅餐巾纸双层230mm正方形方巾纸50张72包E706A餐饮商务商用纸西餐纸</span><span class="tag warn flag">疑似整箱 · 待核验</span></td><td class="n" data-k="红线价">¥112.00</td><td class="n" data-k="实际价格（搜索卡片价）"><span class="price">¥103.50</span></td><td class="n" data-k="低于红线"><span class="diff">¥8.50</span></td><td class="shop" data-k="店铺" title="百顺家居百货店店">百顺家居百货店店</td><td class="act"><a href="https://item.jd.com/10237614576754.html" target="_blank" rel="noopener noreferrer">查看商品<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></a></td></tr></tbody></table></div></details>
+<p id="empty" hidden>没有符合搜索条件的 SKU 或商品。</p>
+<details class="batch"><summary>查看批次详情</summary><div class="det"><dl><dt>Excel</dt><dd>示例-商品红线监控.xlsx</dd><dt>任务状态</dt><dd>已暂停</dd><dt>暂停原因</dt><dd>遇到京东访问限制或安全验证，全部自动搜索已停止。请在可见的 Chrome 中手动完成验证，并确认搜索正常。 本报告为历史或离线数据，不能从这里恢复采集。</dd><dt>最后采集时间</dt><dd>2026-11-19 15:24（北京时间）</dd><dt>程序版本</dt><dd>PriceRadar 4.2.3-p4（SKU 匹配规则 sku-exact-v1）</dd><dt>筛选规则</dt><dd>max(0, 红线 − 20) ≤ 搜索卡片价格 &lt; 红线（含下界、不含红线价）</dd><dt>商品链接口径</dt><dd>各 SKU 已采集的有效京东商品 ID 去重计数，同一商品在同一 SKU 下只计 1 次，不同 SKU 分别计；不含无商品 ID 的广告位</dd><dt>破价候选口径</dt><dd>搜索卡片价格落在上述区间内、且标题含独立完整目标型号（SKU 精确匹配）、包装规格可比的记录数；只表示价格符合筛选条件，不等于已确认破价</dd><dt>SKU 匹配口径</dt><dd>sku-exact-v1：型号不一致或明确为其他商品的不展示；型号或规格有歧义的列入「待人工确认」（Excel 工作表与 batch_review_required.csv），不计入破价候选；标题写明其他包装规格的不与整箱红线比较。</dd><dt>说明</dt><dd>本报告为京东搜索卡片价格初筛结果，仅显示低于红线 20 元以内的候选。商品实际品牌、型号、购买规格、箱规、优惠条件及到手价需人工核验。</dd><dt>待后续批次</dt><dd>B913A、B913AC、B913A1S、BJ02A1C、Z915A；在 WorkBuddy 输入「继续下一批」处理。</dd></dl><div class="tbl"><table><thead><tr><th>SKU</th><th>商品名称</th><th>覆盖</th><th>采集页数</th><th>商品链接</th><th>破价候选</th><th>待人工确认</th><th>低于区间未展示</th><th>展示区间</th><th>说明</th><th>暂停原因</th></tr></thead><tbody><tr><td>B702A</td><td>1层50张230餐巾纸</td><td>完整覆盖</td><td>确认 5 页 / 共 5 页</td><td>206</td><td>0</td><td>0</td><td>111</td><td>¥83.00 ≤ 价格 &lt; ¥103.00</td><td>已完整覆盖（部分页面商品与前页重复较多）</td><td>—</td></tr><tr><td>E706A</td><td>唯洁雅2层50张230餐巾纸</td><td>已停止，未完整覆盖</td><td>确认 3 页 / 共 7 页（访问过 4 页）</td><td>210</td><td>1</td><td>3</td><td>37</td><td>¥92.00 ≤ 价格 &lt; ¥112.00</td><td>采集中途停止，不代表没有低价商品</td><td>采集未能正常完成，为避免继续触发限制已暂停。请检查 Chrome 中的京东搜索是否正常。</td></tr></tbody></table></div><p>推荐核验顺序按审核优先级排列：A 型号匹配·疑似整箱·优先审核；B 型号未明确·疑似整箱·次优先；A2 型号匹配·包装线索不明；C 型号匹配·标题写小包装·低优先；D 型号未明确·包装线索不足·待确认。优先级只用于排序；完整字段见 Excel。</p><p>表中未参与价格筛选的条目（3）</p><div class="tbl"><table><thead><tr><th>表格行</th><th>SKU</th><th>红线原文</th><th>原因</th></tr></thead><tbody><tr><td>9</td><td>BJ00AB</td><td></td><td>红线缺失（或公式没有计算结果），不猜测金额</td></tr><tr><td>10</td><td>B915A</td><td>99</td><td>计价单位不明确或不是「箱」，不换算、不猜测</td></tr><tr><td>11</td><td>BR40AB</td><td>不允许线上售卖</td><td>禁售条目：单列，不进入价格筛选</td></tr></tbody></table></div></div></details>
+<footer>本看板为京东搜索价格初筛结果，商品规格及实际到手价请以商品页面为准。</footer>
+</main><script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var cards = Array.prototype.slice.call(document.querySelectorAll('details.sku'));
+  var q = $('f-q'), sort = $('f-sort'), saved = null;
+  function num(r, k){ return Number(r.getAttribute('data-' + k)); }
+  function cmp(a, b){
+    var v = sort.value, d = 0;
+    if (v === 'price-asc') d = num(a, 'price') - num(b, 'price');
+    if (v === 'price-desc') d = num(b, 'price') - num(a, 'price');
+    if (v === 'far') d = num(b, 'below') - num(a, 'below');
+    return d || num(a, 'ord') - num(b, 'ord');
+  }
+  function render(){
+    var words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean), shown = 0;
+    if (words.length && !saved) saved = cards.map(function(c){ return c.open; });
+    cards.forEach(function(card, idx){
+      var tb = card.querySelector('tbody'), code = card.getAttribute('data-sku').toLowerCase();
+      var rows = tb ? Array.prototype.slice.call(tb.querySelectorAll('tr[data-cand]')) : [];
+      var codeHit = words.length > 0 && words.every(function(w){ return code.indexOf(w) >= 0; }), n = 0;
+      rows.sort(cmp).forEach(function(r){
+        var t = r.querySelector('.ttl').textContent.toLowerCase();
+        var show = codeHit || words.every(function(w){ return t.indexOf(w) >= 0; });
+        r.hidden = !show; if (show) n++;
+        tb.appendChild(r);
+      });
+      var vis = !words.length || codeHit || n > 0;
+      card.hidden = !vis; if (vis) shown++;
+      card.querySelector('.cnt b').textContent = n;
+      if (words.length && vis && n > 0 && !codeHit) card.open = true;
+      if (!words.length && saved) card.open = saved[idx];
+    });
+    if (!words.length) saved = null;
+    $('empty').hidden = shown > 0;
+  }
+  sort.addEventListener('change', render);
+  q.addEventListener('input', render);
+  $('tools').hidden = false;
+  render();
+})();
+</script></body></html>

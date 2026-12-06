@@ -1,0 +1,36 @@
+{
+  "name": "PriceRadar runtime",
+  "version": "4.2.3-p4",
+  "platform": "macos",
+  "arch": [
+    "arm64"
+  ],
+  "target": "Apple M2 · macOS 15.6 · WorkBuddy · Google Chrome · BrowserSkill",
+  "macos_min": "11.0",
+  "python": "3.12–3.14 (arm64)",
+  "entry": "scripts/p10_skill_entry.py",
+  "build_date_utc": "2026-12-05T07:41:51Z",
+  "band_rule": "max(0, red_line - 20) <= card_price < red_line",
+  "sku_match_rules": "sku-exact-v1",
+  "segment": {
+    "pages": 4,
+    "seconds": 330,
+    "hard_timeout_s": 480
+  },
+  "max_pages_per_sku": 60,
+  "max_skus_per_batch": 5,
+  "data_folder": "PRICERADAR_DATA_DIR (installer default ~/PriceRadarWork = WorkBuddy workspace)",
+  "status": {
+    "BUILD_COMPLETE": true,
+    "OFFLINE_VERIFIED": "see docs/离线测试结果.md",
+    "MAC_INSTALL_VERIFIED": false,
+    "MAC_WORKBUDDY_VERIFIED": false,
+    "MAC_JD_VERIFIED": false
+  },
+  "source": {
+    "baseline": "v4.2.3-p4 (Windows patch 2026-12-05)",
+    "commit": "c8e2fd6",
+    "uncommitted_changes": true,
+    "mac_edits": "packaging/macos-v4.2.3-p4/mac_edits.py"
+  }
+}

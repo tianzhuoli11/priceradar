@@ -1,0 +1,28 @@
+{
+  "from": "4.2.1",
+  "to": "4.2.2",
+  "base": {
+    "PRICERADAR_RUNTIME.json": "73abe7bc2c6dcd3c603f41f4964f7978802a77384fab193b1e45a8090d8d86a4",
+    "samples/示例-商品红线监控.xlsx": "37bf3f7609e80edad281bdeba2ac6418501a5555a0d3c7981b90f4a9dc307265",
+    "samples/离线示例报告/batch_report.xlsx": "b9fc1cdf5667ed3aee4c5153dfa3ea4fa0a2d0b360bb9922d596fb3435b309f3",
+    "scripts/p10_band_report.py": "51eccd96718b70f9233e97b270ecd8307944477c72a8627843ac635171039a52",
+    "scripts/p10_skill_entry.py": "0aa8f1def9d73c43e496c875709b10a3df4e2880c4b4f9c16a2c5f9b7fc989da",
+    "scripts/p5_bsk_runtime.py": "793e6f1e12fef83d5f8319c61219d0b4a87f3e0130def6d7b832f3146c73c8bf",
+    "scripts/p5f_collect_all_links.py": "b32b0872f2dc030a13536589294733411c9a67c560a692186eaefa21297be450",
+    "scripts/p5p_fast_price_batch.py": "474b4e1680033f7ffec873df148ac79901e7a3e848dfd343871ae64795faf9b8",
+    "VERSION": "e5d77a995a7d89c4b24498cb8947c3b40e53f4d2c0ba2380796cdb059d237848",
+    "MANIFEST.json": "4ff744ca619ce26d5386d2a6a173421380c5820eefb9f4bb0fc50cddfc7eea2a"
+  },
+  "files": {
+    "PRICERADAR_RUNTIME.json": "0313f61078a1b5a85040057ec5e5b653763e353c7cffe2438997d26decf5b747",
+    "samples/示例-商品红线监控.xlsx": "d5a96c268628cc53938e7284338d9371c79d412b373c337fa4512c15a88fbe87",
+    "samples/离线示例报告/batch_report.xlsx": "09c808e39b086a100f784be444d5044409b60c29e4621e25d017d16c866bf5b3",
+    "scripts/p10_band_report.py": "5b97857eda1449a8dfaca33492fc410deaa42a77c95f8607611c50860ee01b7f",
+    "scripts/p10_skill_entry.py": "dd4922ba8265dfee1b0b34d759d3a0939db260cf089672c09eb5d27b5580e65e",
+    "scripts/p5_bsk_runtime.py": "c0ef49ebf5a8b588b5bb4019e7a35b84a96e0fc6cf1f68fc180046bfd2a287fa",
+    "scripts/p5f_collect_all_links.py": "dd23dc51abf3cec52cb4d6bde4924e2085a99a9762ce6626566b006480d914f7",
+    "scripts/p5p_fast_price_batch.py": "f6fb652f1a9af1cfb544a48b4332573201e58d8f4ccf33d33a0acc86fa32ff2d",
+    "VERSION": "1467d465785bff74035e6f7cc652495a7a5f0c4e182e0d16c0db514beea967de",
+    "MANIFEST.json": "8a80ab8af012e05df46b0d6359ccd961a4701ca6ce5cbb3c013f44716e556a9f"
+  }
+}

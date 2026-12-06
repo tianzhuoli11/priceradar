@@ -1,0 +1,31 @@
+{
+  "from": "4.2.3",
+  "to": "4.2.3-p1",
+  "platform": "windows",
+  "base": {
+    "scripts/p5_bsk_runtime.py": "12751c8bd9eae6ad408df4963d20a96ff9fafb8bb597538c652bd04ef00b62b7",
+    "scripts/p5f_collect_all_links.py": "3cd5b3d864715e2b8efa7182fb234e98611a963cec00c3bea72dbe971d1733d7",
+    "scripts/p5p_fast_price_batch.py": "f6fb652f1a9af1cfb544a48b4332573201e58d8f4ccf33d33a0acc86fa32ff2d",
+    "scripts/p10_band_report.py": "a42033683430fe6313f47589ab6487928c7333b55c9cfa359d3526749afe1937",
+    "VERSION": "eb1d4f74f49b26c3962477ded60a202b83893a2f0389125d0670e0ead7e97032",
+    "PRICERADAR_RUNTIME.json": "f7c6cb976ee693282d724e25fc3f45d78ba308b944b112600827ed77b561b19d",
+    "MANIFEST.json": "fd03fd7b18ea10adfe77839edddaf5c39d99134dd0c426c6d1555cf8f629bcdc"
+  },
+  "files": {
+    "scripts/p5_bsk_runtime.py": "a939f21ef4413e8ce7fdb15b9870dfa16a63ededed348f012a16ef9ce78b1053",
+    "scripts/p5f_collect_all_links.py": "e0cef579fcd02ef71dc87947d7e028fd851bb034894d75d8024990c0f8b4dec1",
+    "scripts/p5p_fast_price_batch.py": "6e0c976401314919046df47802d6cfc5734fac1d01779c936ca60960b5419e28",
+    "scripts/p10_band_report.py": "de90500d06e5ff63e3411e10a0f1b22fd2b8134dc50669e925c41fa9102d7e69",
+    "scripts/fixtures/bsk_observation_stale_test.py": "7135a9823014d2a6dea5ec8477c54ab8af6db22ccb3c416e9b0842e2c4ecdcbf",
+    "scripts/fixtures/real_bsk060_observation_refusal_20261202.json": "95df13acf1ab43f3123f9dd657eca5d9c7afefeee945b35ff0004970fc6574b4",
+    "scripts/fixtures/bsk_cooperation_sync_test.py": "eba47ea7d114945532ba7578c2368eb6368af2c5c5fd42e63ca1f809696461ad",
+    "VERSION": "58be2c92b5d5feab30f2d94ee9f9e5e6e03e64537c6ee583f84fe12a9c872402",
+    "PRICERADAR_RUNTIME.json": "55411e0487dbe9dfeef3b695f2d663d9fb2f1a161fa5a0404cf245edfa7727f0",
+    "MANIFEST.json": "5ecab068cdd1a25ffeefd20ad86f5cb844c983dae4ce81368003bca0184e650f"
+  },
+  "new_files": [
+    "scripts/fixtures/bsk_observation_stale_test.py",
+    "scripts/fixtures/real_bsk060_observation_refusal_20261202.json",
+    "scripts/fixtures/bsk_cooperation_sync_test.py"
+  ]
+}

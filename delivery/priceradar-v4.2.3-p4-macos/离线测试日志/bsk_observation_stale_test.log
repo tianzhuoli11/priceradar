@@ -1,0 +1,65 @@
+=== BSK collect page 1 ===
+BSK页1: unique=3 titled=3 scrolls=5 status=PAGE_LOAD_STABLE_SOFT coverage=UNCONFIRMED_NO_PAGER_EVIDENCE pager=NOT_FOUND hint=1/1
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpjb1k636v\ok\20261205T074346Z_collect_3f2e99
+integrity=PARTIAL stop=NO_NEXT_CONTROL
+unique=3 pages=[1]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 3}
+report=C:\Users\tianz\AppData\Local\Temp\tmpjb1k636v\ok\20261205T074346Z_collect_3f2e99\report.html
+BrowserSkill 已打开京东搜索页但未能读到稳定的页面状态，已停止（滚动 0 次、未采集）：BrowserSkill 已取得任务标签页控制权，但京东页面在读取前持续变化（观察已失效），重新同步后仍未读到稳定页面；已取得控制权，但搜索页状态读取在重新同步后仍被拒绝：The action's observed content changed; synchronize and replan。证据：C:\Users\tianz\AppData\Local\Temp\tmpjb1k636v\stale\20261205T074346Z_collect_764286\bsk_control_failure.json
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpjb1k636v\stale\20261205T074346Z_collect_764286
+integrity=PARTIAL stop=BSK_OBSERVATION_STALE
+unique=0 pages=[]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 0}
+report=C:\Users\tianz\AppData\Local\Temp\tmpjb1k636v\stale\20261205T074346Z_collect_764286\report.html
+BrowserSkill 已打开京东搜索页但未能读到稳定的页面状态，已停止（滚动 0 次、未采集）：BrowserSkill 已取得任务标签页控制权，但京东页面在读取前持续变化（观察已失效），重新同步后仍未读到稳定页面；已取得控制权，但搜索页状态读取在重新同步后仍被拒绝：The action's observed content changed; synchronize and replan。证据：C:\Users\tianz\AppData\Local\Temp\tmpjb1k636v\stopfail\20261205T074346Z_collect_755170\bsk_control_failure.json
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpjb1k636v\stopfail\20261205T074346Z_collect_755170
+integrity=PARTIAL stop=BSK_OBSERVATION_STALE
+unique=0 pages=[]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 0}
+report=C:\Users\tianz\AppData\Local\Temp\tmpjb1k636v\stopfail\20261205T074346Z_collect_755170\report.html
+=== BSK collect page 1 ===
+BSK页1: unique=3 titled=3 scrolls=1 status=EXTRACTION_FAILED coverage=UNCONFIRMED_STATE_READ_REFUSED pager=NOT_FOUND hint=None/None
+run_dir=C:\Users\tianz\AppData\Local\Temp\tmpjb1k636v\midpage\20261205T074346Z_collect_65ae7b
+integrity=PARTIAL stop=BSK_OBSERVATION_STALE
+unique=0 pages=[]
+model_tags={'TITLE_MODEL_HIT': 0, 'TITLE_NEAR_MODEL': 0, 'TITLE_MODEL_UNKNOWN': 0, 'OTHER': 0}
+report=C:\Users\tianz\AppData\Local\Temp\tmpjb1k636v\midpage\20261205T074346Z_collect_65ae7b\report.html
+PASS 01 首次 navigate 成功（初始空白页 bootstrap，仅 1 次）
+PASS 02 首次 sync 成功（strict，取得 context+observation）
+PASS 03 首次 evaluate 因页面变化被拒：原始拒绝完整保留
+PASS 04 effect_state=none → 静置后有界重新同步（cooperate wait + sync --settle）
+PASS 04b 重新同步后只读核对任务标签页 URL（仍是本关键词搜索页）
+PASS 05 新凭证下只读 evaluate 成功；旧凭证从未重发
+PASS 05b 不重复导航、不滚动、无 --unverified
+PASS 06 商品区唯一时使用 --depends-on .plugin_goodsContainer，且不带 --observation（BSK 0.5/0.6 语义）
+PASS 06b 无关 AI 推荐模块变化：若商品区作用域有界，首次读取即成功，不需要重新同步
+PASS 06c 京东实测结构（商品区无语义祖先 → 作用域为整页）：AI 模块一次性插入后经一次重新同步读取成功
+PASS 06d 商品区选择器不唯一：不声明依赖，退回整页 strict 校验（--observation），不猜选择器
+PASS 07 商品区域真实变化（两次均被拒）：停止为 BSK_OBSERVATION_STALE，只 2 次读取、1 次导航、0 滚动
+PASS 07b 失败说明不是「未取得控制权」，并保留第二次拒绝原文
+PASS 07c 商品区一次性变化后稳定：重新同步后读取成功
+PASS 08 用户接管浏览器：安全暂停 BSK_HUMAN_CONTROL，不再同步、不再读取
+PASS 08b 用户停止任务：BSK_SESSION_ENDED，不等待恢复
+PASS 08c 重新同步后任务页已离开京东搜索：BSK_TASK_TAB_CHANGED，不覆盖、不导航
+PASS 08d 重新同步后被京东重定向（验证页）：仍执行只读读取，交给风控/登录识别
+PASS 09 重新同步失败：BSK_COOPERATION_SYNC_FAILED（未取得控制权），不重复导航、不滚动
+PASS 09b 首次 sync 即被用户停止：不进入恢复
+PASS 10a 真实拒绝 JSON：category=sync_required / effect_state=none（可安全恢复）
+PASS 10b BSK_OBSERVATION_STALE 属于 BrowserSkill 控制停止集合（WorkBuddy 状态机沿用 STOPPED_ACCESS）
+PASS 11 p5f 端到端：同一失败场景现在恢复并采集到商品（3 张卡片），只导航 1 次
+PASS 11b checkpoint/覆盖率照常写出（非 PAUSED 的正常结束）
+PASS 12 session stop 原始结果被记录，close_ok 来自真实停止结果
+PASS 12b 证据：navigate 原始结果、sync 原始回复、evaluate 完整拒绝、重新同步与重读结果均已保存
+PASS 13 页面持续变化：p5f PAUSED / PARTIAL，next_page=1（可从断点恢复），不是空结果/末页
+PASS 13b 失败证据：已取得控制权=是、实际滚动 0 次（来自命令日志）、命令日志与 session stop 结果
+PASS 13c 失败后只有停止会话与停止后核对，不再读取/滚动
+PASS 13d coverage.close_ok 为真实停止结果
+PASS 14 session stop 失败：如实记录 close_ok=false，不再默认 true
+PASS 15 页内读取在重新同步后仍被拒：该页停止（不计入覆盖），停止原因 BSK_OBSERVATION_STALE，checkpoint PAUSED
+PASS 15b 页内停止的证据：where=collect_page、实际滚动次数如实记录
+PASS 16 p5p：观察失效 → STOPPED_ACCESS 批次停止，第二个 SKU 不运行（WorkBuddy 状态机不变）
+PASS 16b WorkBuddy 文字：已取得控制权、页面持续变化；不再说「未取得控制权」，也不说京东限制
+PASS 16c 看板显示新说明，深色模板不变
+PASS 17 价格区间规则不变：[max(0, 红线-20), 红线)
+PASS 17b 恢复后的批次照常筛选并出看板（深色模板）
+BSK_OBSERVATION_STALE_TEST 38/38

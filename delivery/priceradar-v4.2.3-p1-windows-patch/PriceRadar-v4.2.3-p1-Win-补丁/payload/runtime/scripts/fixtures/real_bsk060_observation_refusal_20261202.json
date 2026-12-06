@@ -1,0 +1,143 @@
+{
+ "_source": "PriceRadar v4.2.3 Windows real run 20261202T140718Z_collect_b93620 (job 20261202T135421Z_ff8bc81a), copied verbatim; read-only",
+ "_source_sha256": {
+  "bsk_open_search.json": "4de2d6287531ba76c337cd1942f6721eae3af8375734e13a9268a5d552ae4509",
+  "bsk_session_start.json": "3bc4120e91a30c28098f420c59d4e13b8a084755aafeecc0148e2e0056e4073e",
+  "bsk_prereq.json": "3d209ad08cc8a27dc47b84fd2626747cee800d246d9063c9d37ef72224a76535"
+ },
+ "bsk_status_data": {
+  "local_auth": {
+   "mode": "warn",
+   "paired_devices": 0,
+   "last_unpaired_attempt": null
+  },
+  "daemon_version": "0.6.0",
+  "protocol_version": "2.0",
+  "pid": 13288,
+  "uptime_secs": 201,
+  "ws_port": 54100,
+  "sock_path": "\\\\.\\pipe\\bsk-daemon-a49c585153d3ea1a",
+  "browsers": [
+   {
+    "instance_id": "2636aa80",
+    "browser_name": "chrome",
+    "browser_version": "158.0.0.0",
+    "extension_version": "0.6.0",
+    "label": "",
+    "session_count": 0,
+    "connected_at_ms": 1796220355847,
+    "version_skew": false,
+    "extension_protocol_version": "2.0",
+    "unresponsive": false
+   }
+  ],
+  "sessions": [],
+  "version_skew_browsers": [],
+  "ipc_envelope": true
+ },
+ "session_start_data": {
+  "agent_window_id": 794581438,
+  "browser_instance_id": "2636aa80",
+  "interaction": {
+   "borrow_confirmation": "always",
+   "request_help": "enabled"
+  },
+  "session_id": "asvf"
+ },
+ "task_tab_before": {
+  "ok": true,
+  "url": "about:blank",
+  "title": "about:blank",
+  "tab_id": 794581439,
+  "tab_count": 1,
+  "error": null,
+  "kind": "blank"
+ },
+ "navigate_data": {
+  "tab_id": 794581439,
+  "url": "https://search.jd.com/Search?keyword=B913A1S&enc=utf-8",
+  "final_url": "https://search.jd.com/Search?keyword=B913A1S&enc=utf-8",
+  "reached": "load"
+ },
+ "evaluate_refusal_data": {
+  "code": "permission_denied",
+  "message": "The action's observed content changed; synchronize and replan",
+  "hint": "Read observed_changes and decide whether it touches what the script relies on. If those regions can be named, synchronize and pass them with --depends-on (MCP: depends_on): then only they, form values and modal layers are checked, and the rest of the page may keep changing. Only if they cannot be named, synchronize and run evaluate with unverified, which compares nothing about the page; make the script check its own preconditions and throw when they do not hold. Do not resubmit the same script i…[truncated]",
+  "exit_code": 1,
+  "data": {
+   "effect_state": "none",
+   "observed_change": {
+    "after": "B913A1S - 商品搜索 - 京东 京东首页  同款搜低价 桌面版   搜索 上传和粘贴图片搜同款 上传图片搜索 Ctrl + V粘贴图片到此处 上…",
+    "before": "B913A1S - 商品搜索 - 京东 京东首页  同款搜低价 桌面版   搜索 上传和粘贴图片搜同款 上传图片搜索 Ctrl + V粘贴图片到此处 上…",
+    "change": "changed",
+    "field": "name",
+    "name": "B913A1S - 商品搜索 - 京东 京东首页  同款搜低价 桌面版   搜索 上传和粘贴图片搜同款 上传图片搜索 Ctrl + V粘贴图片到此处 上…",
+    "part": "region",
+    "phase": "decision",
+    "role": "none",
+    "scope": "page"
+   },
+   "observed_changes": {
+    "added": 5,
+    "changed": 35,
+    "examples": [
+     {
+      "after": "div",
+      "before": "",
+      "change": "changed",
+      "field": "tag",
+      "name": "购物灵感 分析关键词 检索热销商品",
+      "part": "region",
+      "role": "generic"
+     },
+     {
+      "after": "div",
+      "before": "",
+      "change": "changed",
+      "field": "tag",
+      "name": "购物灵感 分析关键词 检索热销商品",
+      "part": "region",
+      "role": "generic"
+     },
+     {
+      "after": "img",
+      "before": "",
+      "change": "changed",
+      "field": "tag",
+      "name": "ai-icon",
+      "part": "region",
+      "role": "image"
+     },
+     {
+      "after": "img",
+      "before": "",
+      "change": "changed",
+      "field": "tag",
+      "part": "region",
+      "role": "image"
+     },
+     {
+      "after": "div",
+      "before": "",
+      "change": "changed",
+      "field": "tag",
+      "name": "分析关键词",
+      "part": "region",
+      "role": "generic"
+     }
+    ],
+    "removed": 0
+   },
+   "reason": "cooperation_sync_required",
+   "recovery": "Read observed_changes and decide whether it touches what the script relies on. If those regions can be named, synchronize and pass them with --depends-on (MCP: depends_on): then only they, form values and modal layers are checked, and the rest of the page may keep changing. Only if they cannot be named, synchronize and run evaluate with unverified, which compares nothing about the page; make the script check its own preconditions and throw when they do not hold. Do not resubmit the same script i…[truncated]",
+   "tab_id": 794581439
+  }
+ },
+ "evaluate_refusal_cmd_flags": [
+  "--json",
+  "--session",
+  "--context",
+  "--observation"
+ ],
+ "query": "B913A1S"
+}

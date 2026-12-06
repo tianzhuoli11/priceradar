@@ -1,0 +1,14 @@
+PASS I1 全新安装：7 步走完（doctor 退出码 1，模拟机上浏览器 / BrowserSkill 不存在属预期）
+PASS I2 程序装到 资源库/PriceRadar/runtime（含独立 .venv，不含 wheels）
+PASS I3 数据文件夹 ~/PriceRadarWork 建立：标记、artifacts、inbox、说明.txt；data_home.txt 指向它
+PASS I4 依赖只从安装包自带的 arm64 离线文件安装（--no-index --only-binary --find-links wheels/macos-arm64）
+PASS I5 安装时预编译（WorkBuddy 以 python -B 运行，不需要写入程序文件夹）
+PASS I6 安装结束提示：把 PriceRadarWork 选为 WorkBuddy 工作空间
+PASS I7 重复安装：数据文件夹（任务断点、访问状态、报告、收件箱）逐字节不变
+PASS I8 重复安装：旧程序保存为 runtime-old-<时间>，新程序就位
+PASS I10 Intel Mac：拒绝安装（中文说明），程序与数据不变
+PASS I11 Rosetta 转译的 x86_64 Python：拒绝安装（中文说明），程序不变
+PASS I12 非 macOS / macOS 10.15：拒绝安装（中文说明）
+PASS I13 数据文件夹是文件 / 是用户自己的非空文件夹：拒绝（中文说明），不写入、不改动用户文件
+PASS I14 每次安装都留有安装记录（logs/install_*.log：7 份）
+INSTALL_SIM_TEST 13/13
