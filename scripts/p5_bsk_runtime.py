@@ -566,6 +566,19 @@ MARK_NEXT_JS = r"""(() => {
   };
 })()"""
 
+# v4.2.3-p5 fast scan (O2): identical marking, but (1) a hidden tab is refused BEFORE anything is marked or scrolled
+# (the fresh visibility check that turn_to_next_page's separate pre-turn read did in p4), and (2) the page hint is
+# returned for the record. Runs under the same strict context + observation receipt as MARK_NEXT_JS.
+MARK_NEXT_FAST_JS = MARK_NEXT_JS.replace(
+    "(() => {\n  document.querySelectorAll('[data-pr-next]')",
+    "(() => {\n  if (document.visibilityState === 'hidden') return { ok: false, reason: 'tab_hidden', "
+    "document_visibility: 'hidden' };\n  document.querySelectorAll('[data-pr-next]')", 1,
+).replace(
+    "    selector: '[data-pr-next=\"1\"]',\n  };",
+    "    selector: '[data-pr-next=\"1\"]',\n    document_visibility: document.visibilityState,\n  };", 1,
+)
+assert MARK_NEXT_FAST_JS.count("tab_hidden") == 1 and MARK_NEXT_FAST_JS.count("document_visibility") == 2
+
 
 def utc_iso_now() -> str:
     from datetime import datetime, timezone
@@ -1288,8 +1301,14 @@ def wait_grid_and_page(
     before_page: int | None,
     expect_page: int | None = None,
     timeout_s: int = 28,
+    max_settled_resyncs: int | None = None,
+    poll_ms: int = 700,
 ) -> dict[str, Any]:
     """Wait (read-only) until the page label and grid confirm the turn.
+
+    ``max_settled_resyncs`` (P5-2 page jump): when given, the caller's remaining resync budget — a sync-required
+    refusal beyond it ends the wait at once (PAGE_TURN_UNCONFIRMED) instead of reading again. ``poll_ms``: the
+    read-only pause between reads. Both default to the p4 behaviour (WAIT_MAX_SETTLED_RESYNCS, 700 ms).
 
     Each state read is classified as one of:
       confirmed  - valid read, expected page + changed grid, not loading
@@ -1355,12 +1374,14 @@ def wait_grid_and_page(
                                 "reason": ((err or {}).get("data") or {}).get("reason") if isinstance((err or {}).get("data"), dict) else (err or {}).get("reason")})
             if not is_sync_required_error(err):
                 return _result(False, PAGE_TURN_UNCONFIRMED)  # non-sync error: stop, no retry
-            if stats["settled_resyncs"] < WAIT_MAX_SETTLED_RESYNCS:
+            if max_settled_resyncs is not None and stats["settled_resyncs"] >= max_settled_resyncs:
+                return _result(False, PAGE_TURN_UNCONFIRMED)  # the caller's resync budget is spent: stop, no re-read
+            if stats["settled_resyncs"] < (WAIT_MAX_SETTLED_RESYNCS if max_settled_resyncs is None else max_settled_resyncs):
                 s = cooperate_sync(client, session_id, settle=True)
                 stats["settled_resyncs"] += 1
                 if s.get("ok"):
                     next_receipt = s
-            client.run(["wait-ms", "700"], timeout=15)
+            client.run(["wait-ms", str(poll_ms)], timeout=15)
             continue
 
         stats["valid_reads"] += 1
@@ -1400,7 +1421,7 @@ def wait_grid_and_page(
                 ],
                 timeout=30,
             )
-        client.run(["wait-ms", "700"], timeout=15)
+        client.run(["wait-ms", str(poll_ms)], timeout=15)
 
     # Unconfirmed when no valid read at all, or the final read was refused
     # (an earlier same-page read no longer describes the current page).
@@ -1432,6 +1453,24 @@ def _bsk_error_payload(res: dict[str, Any] | None) -> dict[str, Any] | None:
         if isinstance(cand, dict) and (cand.get("code") or cand.get("message") or cand.get("reason")):
             return cand
     return {"code": None, "message": "bsk_call_failed", "detail": sanitize(res)}
+
+
+def fast_error_evidence(res: dict[str, Any], *, phase: str, scroll_pass: int) -> dict[str, Any]:
+    """v4.2.3-p5: full evidence of a failed fast-scan scroll command (page 3 of the 20261206 A/B lost its error code):
+    BSK code / reason / message / effect state, the command phase, the observed change and the receipt it used."""
+    err = _bsk_error_payload(res) or {}
+    data = err.get("data") if isinstance(err.get("data"), dict) else {}
+    oc = data.get("observed_change") if isinstance(data.get("observed_change"), dict) else {}
+    ocs = data.get("observed_changes") if isinstance(data.get("observed_changes"), dict) else {}
+    return {"phase": phase, "scroll_pass": scroll_pass, "code": err.get("code"), "reason": err.get("reason") or data.get("reason"),
+            "message": str(err.get("message") or "")[:200], "effect_state": _effect_state(err),
+            "sync_required": is_sync_required_error(err),
+            "observed_change": {k: oc.get(k) for k in ("scope", "part", "role", "field", "change", "phase")} if oc else None,
+            "observed_change_name": str(oc.get("name") or "")[:120] or None,
+            "observed_changes": {k: ocs.get(k) for k in ("added", "changed", "removed")} if ocs else None,
+            "observed_examples": [str(x.get("after") or x.get("name") or "")[:60] for x in (ocs.get("examples") or [])[:3]] if ocs else None,
+            "receipt": {"context_id": bool(res.get("context_id")), "observation_id": bool(res.get("observation_id")),
+                        "sync_ok": (res.get("sync") or {}).get("ok") if isinstance(res.get("sync"), dict) else None}}
 
 
 def _effect_state(err: dict[str, Any] | None) -> str | None:
@@ -1468,8 +1507,16 @@ def click_next_page(
     *,
     from_page: int | None = None,
     before_ids: list[str] | None = None,
+    skip_pager_scroll: bool = False,
+    mark_js: str | None = None,
 ) -> dict[str, Any]:
     """Scroll, re-locate unique enabled next, native bsk click (P5-G verified).
+
+    v4.2.3-p5 (O2, fast scan only): ``skip_pager_scroll`` — the caller's page scan has just ended with a valid read at
+    the page bottom, so the separate SCROLL_TO_NEXT + 400 ms wait is skipped: the mark script itself scrolls the chosen
+    control into view (block center) and the strict BSK ``scroll-to`` before the click is unchanged. ``mark_js`` =
+    MARK_NEXT_FAST_JS refuses a hidden tab before marking. Every action still carries its own fresh strict context;
+    defaults are the unchanged p4 behaviour.
 
     Recovery is bounded to ONE settled resync per turn:
     - mark/scroll refused with a sync-required error -> resync, then redo scroll +
@@ -1484,19 +1531,23 @@ def click_next_page(
     """
     stages: list[dict[str, Any]] = []
     state = {"resync_used": False}
+    mark_script = mark_js or MARK_NEXT_JS
 
     def _scroll_and_mark() -> dict[str, Any]:
-        sc = eval_json(client, session_id, SCROLL_TO_NEXT_JS)
-        stages.append({"stage": "scroll_to_next", "ok": bool(sc.get("ok")), "error": sanitize(_bsk_error_payload(sc))})
-        client.run(["wait-ms", "400"], timeout=10)
-        mk = eval_json(client, session_id, MARK_NEXT_JS)
+        if skip_pager_scroll:
+            stages.append({"stage": "scroll_to_next", "skipped": "page_scan_ended_at_bottom_mark_scrolls_control"})
+        else:
+            sc = eval_json(client, session_id, SCROLL_TO_NEXT_JS)
+            stages.append({"stage": "scroll_to_next", "ok": bool(sc.get("ok")), "error": sanitize(_bsk_error_payload(sc))})
+            client.run(["wait-ms", "400"], timeout=10)
+        mk = eval_json(client, session_id, mark_script)
         stages.append({"stage": "mark_next", "ok": bool(mk.get("ok")), "error": sanitize(_bsk_error_payload(mk))})
         return mk
 
     def _remark_with(sync: dict[str, Any]) -> dict[str, Any]:
         # Re-locate with the resync's fresh context + observation receipt; the mark
         # script re-marks the element and scrolls it into view (fresh reference).
-        mk = eval_json(client, session_id, MARK_NEXT_JS,
+        mk = eval_json(client, session_id, mark_script,
                        context_id=sync.get("context_id"), observation_id=sync.get("observation_id"))
         stages.append({"stage": "mark_next_after_resync", "ok": bool(mk.get("ok")),
                        "context_id": sync.get("context_id"), "error": sanitize(_bsk_error_payload(mk))})
@@ -1518,6 +1569,9 @@ def click_next_page(
                 "error": sanitize(err),
             }
         mv = mark.get("value") if isinstance(mark.get("value"), dict) else {}
+        if not mv.get("ok") and mv.get("reason") == "tab_hidden":
+            # MARK_NEXT_FAST_JS: hidden tab seen at the moment of marking — nothing marked, nothing clicked.
+            return None, {"ok": False, "reason": "tab_hidden", "failed_stage": "mark_next", "mark": sanitize(mark)}
         if not mv.get("ok"):
             # Observation executed and found no unique enabled next button.
             return None, {"ok": False, "reason": "no_unique_enabled_next", "failed_stage": "mark_next", "mark": sanitize(mark)}
@@ -1606,9 +1660,24 @@ def turn_to_next_page(
     from_page: int,
     before_ids: list[str],
     timeout_s: int = 28,
+    prior_state: dict[str, Any] | None = None,
+    skip_pager_scroll: bool = False,
+    fast: bool = False,
 ) -> dict[str, Any]:
-    before = eval_json(client, session_id, EXTRACT_STATE_JS)
-    bv = before.get("value") if isinstance(before.get("value"), dict) else {}
+    """Click 「下一页」 and confirm page label + grid change.
+
+    v4.2.3-p5 (O2, ``fast`` only): ``prior_state`` is the caller's latest valid state read of this same page (its page
+    tail read, or the resume walk's read just before). Its DATA replaces the separate pre-turn read; no receipt of it
+    is reused — every later action syncs afresh. The visibility safety check moves into MARK_NEXT_FAST_JS, which runs
+    immediately before the click. p4 (defaults): unchanged.
+    """
+    if fast and isinstance(prior_state, dict) and prior_state:
+        bv = prior_state
+        pre_source = "prior_state_read"
+    else:
+        before = eval_json(client, session_id, EXTRACT_STATE_JS)
+        bv = before.get("value") if isinstance(before.get("value"), dict) else {}
+        pre_source = "pre_turn_read"
     hint = bv.get("current_page_hint")
     if isinstance(hint, int) and hint != from_page:
         # Soft: trust observed hint if we are locating; still require advance
@@ -1621,6 +1690,8 @@ def turn_to_next_page(
         "next_control": sanitize(bv.get("next_control")),
         "cards": len(ids),
     }
+    if fast:
+        pre_turn["source"] = pre_source
     if pre_turn["document_visibility"] == "hidden":
         # Hidden Agent Window: lazy load / page turn are unreliable. Do not click; pause.
         return {
@@ -1631,7 +1702,19 @@ def turn_to_next_page(
             "ids_changed": None,
             "pre_turn": pre_turn,
         }
-    click = click_next_page(client, session_id, from_page=from_page, before_ids=ids)
+    click = click_next_page(client, session_id, from_page=from_page, before_ids=ids,
+                            skip_pager_scroll=bool(fast and skip_pager_scroll),
+                            mark_js=MARK_NEXT_FAST_JS if fast else None)
+    if not click.get("ok") and click.get("reason") == "tab_hidden":
+        return {
+            "ok": False,
+            "reason": TAB_HIDDEN,
+            "reason_zh": "标签页处于隐藏状态（点击前标记下一页时检测到），未点击下一页",
+            "page_after": None,
+            "ids_changed": None,
+            "pre_turn": pre_turn,
+            "click": click,
+        }
     if not click.get("ok"):
         return {
             "ok": False,
@@ -2192,6 +2275,128 @@ SCROLL_STEP_JS = r"""(() => {
   return { host: 'document', y, max };
 })()"""
 
+# v4.2.3-p5 fast scan (O1). Scroll so that the area just below the LAST currently rendered product card is inside
+# the viewport (its bottom at 60 % of the viewport height). That is where JD's next lazy batch is triggered, so
+# no trigger region is jumped over. Never scrolls up. No clicks, no style changes.
+SCROLL_JUMP_JS = r"""(() => {
+  const cards = Array.from(document.querySelectorAll('[data-sku]'))
+    .filter(e => /^\d{5,}$/.test((e.getAttribute('data-sku') || '').trim()));
+  let lastBottom = null;
+  for (const el of cards) {
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) lastBottom = lastBottom === null ? r.bottom : Math.max(lastBottom, r.bottom);
+  }
+  const box = document.querySelector('.plugin_goodsContainer, [class*="goodsContainer"], [class*="_goodsContainer"]');
+  if (box) {
+    const cs = getComputedStyle(box);
+    if (box.scrollHeight > box.clientHeight + 20 && /(auto|scroll)/.test(cs.overflowY || '')) {
+      const br = box.getBoundingClientRect();
+      const before = box.scrollTop;
+      const target = lastBottom === null ? box.scrollHeight
+        : box.scrollTop + (lastBottom - br.top) - box.clientHeight * 0.6;
+      box.scrollTop = Math.max(before, target);
+      return { host: 'goods_container', y: box.scrollTop, before, max: box.scrollHeight - box.clientHeight,
+               cards: cards.length, last_card_bottom: lastBottom === null ? null : Math.round(lastBottom) };
+    }
+  }
+  const before = window.scrollY || document.documentElement.scrollTop || 0;
+  const target = lastBottom === null ? document.documentElement.scrollHeight
+    : before + lastBottom - window.innerHeight * 0.6;
+  window.scrollTo(0, Math.max(before, target));
+  const y = window.scrollY || document.documentElement.scrollTop || 0;
+  const max = Math.max(0, (document.documentElement.scrollHeight || 0) - window.innerHeight);
+  return { host: 'document', y, before, max, cards: cards.length,
+           last_card_bottom_abs: lastBottom === null ? null : Math.round(lastBottom + before) };
+})()"""
+
+# v4.2.3-p5 fast scan fallback: back to the top of the result list before the original p4 step-by-step walk.
+SCROLL_TOP_JS = r"""(() => {
+  const box = document.querySelector('.plugin_goodsContainer, [class*="goodsContainer"], [class*="_goodsContainer"]');
+  if (box) {
+    const cs = getComputedStyle(box);
+    if (box.scrollHeight > box.clientHeight + 20 && /(auto|scroll)/.test(cs.overflowY || '')) {
+      box.scrollTop = 0;
+      return { host: 'goods_container', y: box.scrollTop };
+    }
+  }
+  window.scrollTo(0, 0);
+  return { host: 'document', y: window.scrollY || 0 };
+})()"""
+
+
+SCAN_P4 = "p4"
+SCAN_FAST = "fast"
+SCAN_PROFILES = (SCAN_P4, SCAN_FAST)
+# v4.2.3-p5 fast scan (O1/O4). Bounds only; no JD layout (30/60 cards, row height, batch count) is assumed anywhere.
+FAST_MAX_JUMPS = 6             # jumps to the end of the rendered grid before giving up → original p4 walk
+FAST_JUMP_PAUSE_MS = 1000      # wait after each jump (p4 waits 750 ms after each 0.85-viewport step)
+FAST_MIN_IDLE_MS = 3000        # deliberate waits with an unchanged grid, ending AT THE PAGE BOTTOM, before CONFIRMED
+FAST_MAX_READS = 10            # strict state reads of one fast scan before giving up → original p4 walk
+FAST_BOTTOM_STEPS = 6          # 0.85-viewport steps (p4's own step) from the grid end down to the page bottom
+FAST_SETTLE_POLLS = 3          # O4: passive `read` polls of the [data-sku] count while it is still changing
+FAST_SETTLE_POLL_MS = 500
+FAST_SETTLE_MAX_NODES = 600
+FAST_ROW_GAP_RATIO = 1.6       # a vertical gap > 1.6 × the median row gap = possible unrendered hole → p4 walk
+FAST_ROW_CLUSTER_PX = 8
+
+
+def grid_fingerprint(v: dict[str, Any]) -> str:
+    """Product-ID set + raw slot count + repeat slots + no-id tiles of one read. Equal = the grid did not change."""
+    ids = [str(x) for x in (v.get("unique_ids") or [])]
+    return (f"{id_fingerprint(ids)}|{int(v.get('data_sku_count') or 0)}|{len(v.get('duplicate_cards') or [])}"
+            f"|{len(v.get('no_sku_tiles') or [])}")
+
+
+def fast_grid_checks(t: dict[str, Any], *, seen_ids: set[str], reference_slots: int | None) -> list[str]:
+    """Reasons why the fast scan's last read T (at the page bottom, after the idle window) can NOT prove this page
+    complete (empty list = proven). Read-only."""
+    reasons: list[str] = []
+    cards = list(t.get("cards") or [])
+    dups = list(t.get("duplicate_cards") or [])
+    if not cards:
+        return ["no_cards_in_final_grid"]
+    if t.get("loading_hint"):
+        reasons.append("loading_at_tail")
+    y, ymax = float(t.get("scroll_y") or 0), float(t.get("scroll_max") or 0)
+    if not (ymax <= 0 or y >= ymax - 48):  # p4's own at_bottom rule
+        reasons.append("tail_not_at_bottom")
+    if not (t.get("next_control") or t.get("pager_text") or t.get("pager_near_bottom")):
+        reasons.append("no_pager_evidence")
+    # the pager must sit below every product card (nothing of the grid left under it)
+    cand = [c for c in (t.get("next_candidates") or []) if isinstance(c, dict) and c.get("y") is not None]
+    ys = [int(c["card_abs_y"]) for c in cards + dups if c.get("card_abs_y") is not None]
+    if t.get("scroll_host") == "document" and cand and ys:
+        pager_abs = int(cand[0]["y"]) + int(float(t.get("scroll_y") or 0))
+        if pager_abs <= max(ys):
+            reasons.append("cards_below_pager")
+    else:
+        reasons.append("pager_position_unmeasured")
+    cs = t.get("card_stats") or {}
+    if int(cs.get("animation_pending") or 0):
+        reasons.append("animation_pending_cards")
+    if int(cs.get("hidden_skipped") or 0):
+        reasons.append("hidden_cards")
+    incomplete = sum(1 for c in cards + dups
+                     if c.get("card_price_status") != "OK" or not str(c.get("title") or "").strip())
+    if incomplete:
+        reasons.append(f"cards_with_missing_title_or_price:{incomplete}")
+    rows: list[int] = []
+    for y in sorted(set(ys)):
+        if not rows or y - rows[-1] > FAST_ROW_CLUSTER_PX:
+            rows.append(y)
+    if len(rows) >= 3:
+        gaps = sorted(b - a for a, b in zip(rows, rows[1:]))
+        med = gaps[len(gaps) // 2]
+        if med > 0 and gaps[-1] > FAST_ROW_GAP_RATIO * med:
+            reasons.append(f"grid_gap:{gaps[-1]}>{FAST_ROW_GAP_RATIO}x{med}")
+    final_ids = {str(x) for x in (t.get("unique_ids") or [])}
+    if seen_ids - final_ids:
+        reasons.append(f"ids_left_final_grid:{len(seen_ids - final_ids)}")
+    if reference_slots and pager_from_state(t).get("status") == "FOUND" \
+            and int(t.get("data_sku_count") or 0) < int(reference_slots):
+        reasons.append(f"fewer_slots_than_reference:{t.get('data_sku_count')}<{reference_slots}")
+    return reasons
+
 
 def collect_one_page_bsk(
     client: BskClient,
@@ -2201,26 +2406,38 @@ def collect_one_page_bsk(
     page_index: int,
     expected_page: int | None = None,
     log: Any = print,
+    scan_profile: str = SCAN_P4,
+    reference_slots: int | None = None,
+    fast_settle: bool = True,
 ) -> dict[str, Any]:
-    """Scroll-while-collect all observed [data-sku] on the current result page."""
+    """Scroll-while-collect all observed [data-sku] on the current result page.
+
+    scan_profile "p4" (default): the original step-by-step walk (0.85 viewport per step, bottom + idle + pager).
+    scan_profile "fast" (v4.2.3-p5, O1): jump to just below the last rendered card whenever the grid changed; once it
+    did not, walk on to the page bottom in p4's own steps; CONFIRMED only when the full grid (ID set, slot count,
+    repeats, no-id tiles) stayed identical for FAST_MIN_IDLE_MS of waiting ending with a read at the page bottom and
+    fast_grid_checks finds nothing against that read (bottom + idle + pager, as p4). Any doubt → back to the top and
+    the original p4 walk, whose result then decides (merged by product ID: nothing counted twice). Same strict reads,
+    same stops.
+    """
+    if scan_profile not in SCAN_PROFILES:
+        raise ValueError(f"scan_profile 仅支持 {SCAN_PROFILES}")
+    fast = scan_profile == SCAN_FAST
     by_id: dict[str, dict[str, Any]] = {}
     card_occurrences: list[dict[str, Any]] = []  # every slot, incl. same-id repeats
     no_sku_tiles: list[dict[str, Any]] = []
     visibility_trace: list[dict[str, Any]] = []
-    hidden_stop: int | None = None
     # Page-integrity evidence: which ids are in the FINAL rendered grid.
-    last_snapshot_ids: set[str] = set()
-    final_snapshot_ids: set[str] = set()
-    max_snapshot_ids = 0
-    grid_cleared = False
     scroll_meta: list[dict[str, Any]] = []
-    load_status = "IN_PROGRESS"
-    page_load_coverage = "UNCONFIRMED"
-    stop_reason_detail = "in_progress"
-    stable = 0
-    scrolls = 0
     scroll_errors: list[dict[str, Any]] = []
     wait_info: dict[str, Any] = {}
+    st: dict[str, Any] = {
+        "hidden_stop": None, "last_snapshot_ids": set(), "max_snapshot_ids": 0, "grid_cleared": False,
+        "load_status": "IN_PROGRESS", "page_load_coverage": "UNCONFIRMED", "stop_reason_detail": "in_progress",
+        "scrolls": 0, "v": {}, "state_read_stop": None,
+    }
+    fast_meta: dict[str, Any] | None = {"profile": SCAN_FAST, "jumps": [], "bottom_steps": [], "idle_waits": [], "settle": [],
+                                       "outcome": None} if fast else None
 
     client.run(
         [
@@ -2240,30 +2457,35 @@ def collect_one_page_bsk(
     # v4.2.3-p1: one passive dependency probe per page; every snapshot is a read_search_state() (one bounded
     # settled resync on an observation refusal). A refused read is never counted as an idle/empty read.
     dep_probe = probe_state_dependency(client, session_id)
-    state_read_stop: dict[str, Any] | None = None
     state_read_recoveries: list[dict[str, Any]] = []
 
-    for scroll_pass in range(PAGE_MAX_SCROLLS + 1):
+    def read_pass(scroll_pass: Any, phase_seen: set[str] | None) -> tuple[str, Any]:
+        """One strict state read + merge (identical to the p4 loop body before v4.2.3-p5).
+
+        Returns ("ok", {v, added, added_phase}) | ("refused", None) | ("hidden", v) | ("return", page_result).
+        ``added`` counts IDs new to this page; ``added_phase`` IDs new to ``phase_seen`` (the p4 fallback walk).
+        """
         rs = read_search_state(client, session_id, query=query, dependency=dep_probe["selector"])
         if rs.get("recovery"):  # v4.2.3-p2: every bounded wait (count, ms, page state, outcome) is evidence
             state_read_recoveries.append({"scroll_pass": scroll_pass, **rs["recovery"]})
         if not rs["ok"] and rs["stop_reason"]:
-            state_read_stop = {"scroll_pass": scroll_pass, "stop_reason": rs["stop_reason"],
-                               "error": rs.get("error"), "attempts": rs["attempts"], "recovery": rs.get("recovery")}
-            load_status = "EXTRACTION_FAILED"
-            page_load_coverage = "UNCONFIRMED_STATE_READ_REFUSED"
-            stop_reason_detail = f"state_read_refused_at_scroll_pass_{scroll_pass}"
-            v = {}
-            break
+            st["state_read_stop"] = {"scroll_pass": scroll_pass, "stop_reason": rs["stop_reason"],
+                                     "error": rs.get("error"), "attempts": rs["attempts"], "recovery": rs.get("recovery")}
+            st["load_status"] = "EXTRACTION_FAILED"
+            st["page_load_coverage"] = "UNCONFIRMED_STATE_READ_REFUSED"
+            st["stop_reason_detail"] = f"state_read_refused_at_scroll_pass_{scroll_pass}"
+            st["v"] = {}
+            return "refused", None
         if not rs["ok"] and rs.get("restriction_tip"):
             # verification / login-like layer: handed to the existing JD restriction pause below (never waited out)
             v = {"restriction_tip": rs["restriction_tip"]}
         else:
             v = rs["value"] if rs["ok"] and isinstance(rs.get("value"), dict) else {}
+        st["v"] = v
         host = str(v.get("host") or "")
         url = str(v.get("url") or "")
         if "passport.jd.com" in host or "/login" in url.lower():
-            return {
+            return "return", {
                 "page": page_index,
                 "load_status": "SEARCH_RESTRICTED",
                 "page_load_coverage": "FAILED_RESTRICTED",
@@ -2278,11 +2500,12 @@ def collect_one_page_bsk(
                 "id_fingerprint": "",
                 "collected_at_utc": utc_iso_now(),
                 "url_safe": url.split("?")[0],
+                **({"scan_profile": SCAN_FAST, "fast_scan": {**fast_meta, "outcome": "STOPPED_RESTRICTED"}} if fast else {}),
             }
         rtip = risk_tip_from_state(v)
         if rtip:
             # Keep what was read before the restriction (evidence, page NOT counted).
-            return {
+            return "return", {
                 "page": page_index,
                 "load_status": "SEARCH_RESTRICTED",
                 "page_load_coverage": "FAILED_RESTRICTED",
@@ -2297,6 +2520,7 @@ def collect_one_page_bsk(
                 "id_fingerprint": "",
                 "collected_at_utc": utc_iso_now(),
                 "url_safe": url.split("?")[0],
+                **({"scan_profile": SCAN_FAST, "fast_scan": {**fast_meta, "outcome": "STOPPED_RESTRICTED"}} if fast else {}),
             }
         vis_now = (v.get("card_stats") or {}).get("document_visibility")
         visibility_trace.append({"scroll_pass": scroll_pass, "visibility": vis_now,
@@ -2304,11 +2528,11 @@ def collect_one_page_bsk(
         if vis_now == "hidden":
             # Hidden tab: lazy load may not run — this page cannot be confirmed. Keep the
             # evidence of earlier passes; do not merge this snapshot; stop the page.
-            hidden_stop = scroll_pass
-            load_status = PAGE_TAB_HIDDEN
-            page_load_coverage = "UNCONFIRMED_TAB_HIDDEN"
-            stop_reason_detail = f"tab_hidden_at_scroll_pass_{scroll_pass}"
-            break
+            st["hidden_stop"] = scroll_pass
+            st["load_status"] = PAGE_TAB_HIDDEN
+            st["page_load_coverage"] = "UNCONFIRMED_TAB_HIDDEN"
+            st["stop_reason_detail"] = f"tab_hidden_at_scroll_pass_{scroll_pass}"
+            return "hidden", v
         if expected_page is not None and isinstance(v.get("current_page_hint"), int):
             if v["current_page_hint"] != expected_page and scroll_pass == 0:
                 wait_info["page_hint_mismatch"] = {
@@ -2319,12 +2543,12 @@ def collect_one_page_bsk(
         cards = list(v.get("cards") or [])
         snap_ids = {str(c.get("jd_product_id") or c.get("product_id") or "") for c in cards} - {""}
         if snap_ids:
-            if not last_snapshot_ids and max_snapshot_ids:
-                grid_cleared = True  # an empty read between non-empty reads: the grid re-rendered
-            last_snapshot_ids = snap_ids
-            max_snapshot_ids = max(max_snapshot_ids, len(snap_ids))
-        elif max_snapshot_ids:
-            last_snapshot_ids = set()
+            if not st["last_snapshot_ids"] and st["max_snapshot_ids"]:
+                st["grid_cleared"] = True  # an empty read between non-empty reads: the grid re-rendered
+            st["last_snapshot_ids"] = snap_ids
+            st["max_snapshot_ids"] = max(st["max_snapshot_ids"], len(snap_ids))
+        elif st["max_snapshot_ids"]:
+            st["last_snapshot_ids"] = set()
         source_url = str(v.get("url") or "")
         rows = cards_to_rows(
             cards, query=query, page_index=page_index, source_url=source_url
@@ -2335,10 +2559,14 @@ def collect_one_page_bsk(
         )
         merge_no_sku_tiles(no_sku_tiles, v.get("no_sku_tiles") or [])
         added = 0
+        added_phase = 0
         for rec in rows:
             pid = str(rec.get("product_id") or "")
             if not pid:
                 continue
+            if phase_seen is not None and pid not in phase_seen:
+                phase_seen.add(pid)
+                added_phase += 1
             if pid in by_id:
                 prev = by_id[pid]
                 sources = prev.setdefault("scroll_passes_seen", [])
@@ -2358,77 +2586,253 @@ def collect_one_page_bsk(
             item["scroll_passes_seen"] = [scroll_pass]
             by_id[pid] = item
             added += 1
+        return "ok", {"v": v, "added": added, "added_phase": added_phase}
+
+    def meta_row(scroll_pass: Any, v: dict[str, Any], added: int, phase: str | None) -> dict[str, Any]:
         scroll_y = float(v.get("scroll_y") or 0)
         scroll_max = float(v.get("scroll_max") or 0)
-        at_bottom = scroll_max <= 0 or scroll_y >= scroll_max - 48
-        loading = bool(v.get("loading_hint"))
-        pager_near = bool(v.get("pager_near_bottom"))
         card_stats = v.get("card_stats") or {}
-        scroll_meta.append(
-            {
-                "scroll_pass": scroll_pass,
-                "raw_rows": len(cards),
-                "new_on_page": added,
-                "unique_on_page": len(by_id),
-                "data_sku_card_count": v.get("data_sku_count"),
-                "with_title": card_stats.get("with_title"),
-                "scroll_host": v.get("scroll_host"),
-                "scroll_y": scroll_y,
-                "scroll_max": scroll_max,
-                "at_bottom": at_bottom,
-                "loading": loading,
-                "pager_near_bottom": pager_near,
-                "page_hint": v.get("current_page_hint"),
-            }
-        )
-        if added == 0 and not loading:
-            stable += 1
-        else:
-            stable = 0
-        if at_bottom and not loading and stable >= PAGE_STABLE_ROUNDS:
-            pager_ok = pager_near or bool(v.get("next_control")) or bool(
-                v.get("pager_text")
-            )
-            if pager_ok:
-                load_status = "PAGE_LOAD_STABLE"
-                page_load_coverage = "CONFIRMED"
-                stop_reason_detail = "bottom_idle_with_pager"
-                break
-            if stable >= PAGE_STABLE_ROUNDS + 2:
-                load_status = "PAGE_LOAD_STABLE_SOFT"
-                page_load_coverage = "UNCONFIRMED_NO_PAGER_EVIDENCE"
-                stop_reason_detail = "bottom_idle_without_pager"
-                break
-        if scroll_pass >= PAGE_MAX_SCROLLS:
-            if at_bottom and not loading:
-                load_status = "PAGE_LOAD_STABLE_SOFT"
-                page_load_coverage = "UNCONFIRMED_SCROLL_BUDGET_AT_BOTTOM"
-                stop_reason_detail = "scroll_budget_at_bottom"
-            else:
-                load_status = "PAGE_SCROLL_BUDGET"
-                page_load_coverage = "UNCONFIRMED_SCROLL_BUDGET"
-                stop_reason_detail = "scroll_budget_not_at_bottom"
-            break
-        scroll_res = eval_json(client, session_id, SCROLL_STEP_JS)
-        if not scroll_res.get("ok"):
-            scroll_errors.append(
-                {
-                    "scroll_pass": scroll_pass,
-                    "reason": ((scroll_res.get("raw") or {}).get("data") or {}).get("code")
-                    or "scroll_eval_failed",
-                }
-            )
-        client.run(["wait-ms", str(PAGE_SCROLL_PAUSE_MS)], timeout=15)
-        scrolls += 1
+        row = {
+            "scroll_pass": scroll_pass,
+            "raw_rows": len(v.get("cards") or []),
+            "new_on_page": added,
+            "unique_on_page": len(by_id),
+            "data_sku_card_count": v.get("data_sku_count"),
+            "with_title": card_stats.get("with_title"),
+            "scroll_host": v.get("scroll_host"),
+            "scroll_y": scroll_y,
+            "scroll_max": scroll_max,
+            "at_bottom": scroll_max <= 0 or scroll_y >= scroll_max - 48,
+            "loading": bool(v.get("loading_hint")),
+            "pager_near_bottom": bool(v.get("pager_near_bottom")),
+            "page_hint": v.get("current_page_hint"),
+        }
+        if phase is not None:
+            row["phase"] = phase  # v4.2.3-p5: only fast / fallback rows carry it (p4 rows unchanged)
+        scroll_meta.append(row)
+        return row
 
-    if hidden_stop is None and state_read_stop is None:
+    def walk_p4(phase_seen: set[str] | None, pass_offset: int, phase: str | None) -> dict[str, Any] | None:
+        """The original p4 loop. In a fast fallback ``phase_seen`` makes "new" mean new to THIS walk, so its
+        stability rule is exactly p4's; the products themselves are still merged by ID into one page result."""
+        stable = 0
+        for i in range(PAGE_MAX_SCROLLS + 1):
+            scroll_pass = i + pass_offset
+            kind, d = read_pass(scroll_pass, phase_seen)
+            if kind == "return":
+                return d
+            if kind in ("refused", "hidden"):
+                break
+            v = d["v"]
+            added = d["added_phase"] if phase_seen is not None else d["added"]
+            m = meta_row(scroll_pass, v, added, phase)
+            at_bottom, loading, pager_near = m["at_bottom"], m["loading"], m["pager_near_bottom"]
+            if added == 0 and not loading:
+                stable += 1
+            else:
+                stable = 0
+            if at_bottom and not loading and stable >= PAGE_STABLE_ROUNDS:
+                pager_ok = pager_near or bool(v.get("next_control")) or bool(
+                    v.get("pager_text")
+                )
+                if pager_ok:
+                    st["load_status"] = "PAGE_LOAD_STABLE"
+                    st["page_load_coverage"] = "CONFIRMED"
+                    st["stop_reason_detail"] = "bottom_idle_with_pager"
+                    break
+                if stable >= PAGE_STABLE_ROUNDS + 2:
+                    st["load_status"] = "PAGE_LOAD_STABLE_SOFT"
+                    st["page_load_coverage"] = "UNCONFIRMED_NO_PAGER_EVIDENCE"
+                    st["stop_reason_detail"] = "bottom_idle_without_pager"
+                    break
+            if i >= PAGE_MAX_SCROLLS:
+                if at_bottom and not loading:
+                    st["load_status"] = "PAGE_LOAD_STABLE_SOFT"
+                    st["page_load_coverage"] = "UNCONFIRMED_SCROLL_BUDGET_AT_BOTTOM"
+                    st["stop_reason_detail"] = "scroll_budget_at_bottom"
+                else:
+                    st["load_status"] = "PAGE_SCROLL_BUDGET"
+                    st["page_load_coverage"] = "UNCONFIRMED_SCROLL_BUDGET"
+                    st["stop_reason_detail"] = "scroll_budget_not_at_bottom"
+                break
+            scroll_res = eval_json(client, session_id, SCROLL_STEP_JS)
+            if not scroll_res.get("ok"):
+                scroll_errors.append(
+                    {
+                        "scroll_pass": scroll_pass,
+                        "reason": ((scroll_res.get("raw") or {}).get("data") or {}).get("code")
+                        or "scroll_eval_failed",
+                    }
+                )
+            client.run(["wait-ms", str(PAGE_SCROLL_PAUSE_MS)], timeout=15)
+            st["scrolls"] += 1
+        return None
+
+    def passive_grid_count() -> int | None:
+        """Passive `bsk read` (no JavaScript, no control context, consumes nothing): [data-sku] node count."""
+        r = client.run(["read", "--session", session_id, "--selector", "[data-sku]", "--max-nodes",
+                        str(FAST_SETTLE_MAX_NODES), "--fields-json", '[{"key":"exists","read":"exists"}]'], timeout=60)
+        d = r.get("data") if isinstance(r.get("data"), dict) else {}
+        items = d.get("items") if isinstance(d.get("items"), list) else None
+        if not r.get("ok") or items is None or d.get("truncated"):
+            return None
+        return len(items)
+
+    def passive_settle(prev_count: int) -> dict[str, Any]:
+        """O4: only while the grid is still changing, wait (bounded) until two passive counts agree. A wait only —
+        it never decides coverage, never replaces the strict read and never skips its recovery."""
+        counts: list[int | None] = [passive_grid_count()]
+        if counts[0] is None or counts[0] == prev_count:
+            return {"counts": counts, "waited_ms": 0, "settled": counts[0] is not None}
+        waited = 0
+        for _ in range(FAST_SETTLE_POLLS - 1):
+            client.run(["wait-ms", str(FAST_SETTLE_POLL_MS)], timeout=15)
+            waited += FAST_SETTLE_POLL_MS
+            counts.append(passive_grid_count())
+            if counts[-1] is None or counts[-1] == counts[-2]:
+                break
+        return {"counts": counts, "waited_ms": waited,
+                "settled": counts[-1] is not None and len(counts) >= 2 and counts[-1] == counts[-2]}
+
+    def walk_to_bottom(p: int) -> bool:
+        """From the grid end down to the page bottom in p4's own 0.85-viewport steps (no region skipped, no read)."""
+        for _ in range(FAST_BOTTOM_STEPS):
+            r = eval_json(client, session_id, SCROLL_STEP_JS)
+            st["scrolls"] += 1
+            rv = r.get("value") if isinstance(r.get("value"), dict) else {}
+            fast_meta["bottom_steps"].append({"after_pass": p, "ok": bool(r.get("ok")), "y": rv.get("y"),
+                                              "max": rv.get("max"), "host": rv.get("host")})
+            if not r.get("ok"):
+                ev = fast_error_evidence(r, phase="bottom_step", scroll_pass=p)
+                fast_meta.setdefault("errors", []).append(ev)
+                scroll_errors.append({"scroll_pass": p, "reason": "bottom_step_eval_failed", "bsk_code": ev["code"],
+                                      "bsk_reason": ev["reason"], "effect_state": ev["effect_state"]})
+                return False
+            try:
+                if float(rv.get("max") or 0) <= 0 or float(rv.get("y") or 0) >= float(rv.get("max") or 0) - 48:
+                    return True
+            except (TypeError, ValueError):
+                return False
+        return False
+
+    def fast_scan() -> tuple[str, Any]:
+        """("done", final_state) | ("fallback", reason) | ("return", page_result) | ("halt", None).
+
+        Read → (grid changed: jump to just below the last rendered card | unchanged once: walk on to the page bottom)
+        → wait → read, until the full grid (ID set, slots, repeats, no-id tiles) has stayed identical, with no loading
+        hint, for FAST_MIN_IDLE_MS of deliberate waiting that ends with a read AT THE PAGE BOTTOM — p4's own proof
+        (bottom + idle + pager) — and fast_grid_checks finds nothing against that last read.
+        """
+        p = 0
+        kind, d = read_pass(p, None)
+        if kind == "return":
+            return "return", d
+        if kind in ("refused", "hidden"):
+            return "halt", None
+        m = meta_row(p, d["v"], d["added"], "fast")
+        fp = grid_fingerprint(d["v"])
+        last_count = int(d["v"].get("data_sku_count") or 0)
+        idle_ms = 0  # deliberate waits since the grid last changed
+        while True:
+            if p + 1 >= FAST_MAX_READS:
+                return "fallback", "read_budget_exhausted"
+            waited = 0
+            if idle_ms == 0:
+                # first read, or the grid just changed: jump to just below the last rendered card, then wait
+                if len(fast_meta["jumps"]) >= FAST_MAX_JUMPS:
+                    return "fallback", "jump_budget_exhausted"
+                jr = eval_json(client, session_id, SCROLL_JUMP_JS)
+                st["scrolls"] += 1
+                jv = jr.get("value") if isinstance(jr.get("value"), dict) else {}
+                fast_meta["jumps"].append({"after_pass": p, "ok": bool(jr.get("ok")), **{k: jv.get(k) for k in (
+                    "host", "before", "y", "max", "cards")}})
+                if not jr.get("ok"):
+                    ev = fast_error_evidence(jr, phase="jump", scroll_pass=p)
+                    fast_meta.setdefault("errors", []).append(ev)
+                    scroll_errors.append({"scroll_pass": p, "reason": "jump_eval_failed", "bsk_code": ev["code"],
+                                          "bsk_reason": ev["reason"], "effect_state": ev["effect_state"]})
+                    return "fallback", "jump_eval_failed"
+                client.run(["wait-ms", str(FAST_JUMP_PAUSE_MS)], timeout=15)
+                waited += FAST_JUMP_PAUSE_MS
+            else:
+                if not m["at_bottom"] and not walk_to_bottom(p):
+                    return "fallback", "page_bottom_not_reached"
+                rest = max(0, FAST_MIN_IDLE_MS - idle_ms)
+                client.run(["wait-ms", str(rest)], timeout=15)
+                waited += rest
+                fast_meta["idle_waits"].append({"after_pass": p, "wait_ms": rest})
+            if fast_settle:
+                ps = passive_settle(last_count)
+                waited += int(ps.get("waited_ms") or 0)
+                fast_meta["settle"].append({"after_pass": p, **ps})
+            p += 1
+            kind, d = read_pass(p, None)
+            if kind == "return":
+                return "return", d
+            if kind in ("refused", "hidden"):
+                return "halt", None
+            m = meta_row(p, d["v"], d["added"], "fast")
+            new_fp = grid_fingerprint(d["v"])
+            last_count = int(d["v"].get("data_sku_count") or 0)
+            if new_fp == fp and not m["loading"]:
+                idle_ms += waited
+            else:
+                idle_ms = 0
+            fp = new_fp
+            if idle_ms >= FAST_MIN_IDLE_MS and m["at_bottom"]:
+                break
+        fast_meta["tail_pass"] = p
+        reasons = fast_grid_checks(d["v"], seen_ids=set(by_id), reference_slots=reference_slots)
+        if reasons:
+            return "fallback", ";".join(reasons)
+        return "done", d["v"]
+
+    fv: dict[str, Any]
+    ran_p4_tail = True
+    if fast:
+        outcome, payload = fast_scan()
+        if outcome == "return":
+            return payload
+        if outcome == "done":
+            st["load_status"] = "PAGE_LOAD_STABLE"
+            st["page_load_coverage"] = "CONFIRMED"
+            st["stop_reason_detail"] = "fast_bottom_idle_with_pager"
+            fast_meta["outcome"] = "CONFIRMED_FAST"
+            fv = payload
+            ran_p4_tail = False
+        elif outcome == "fallback":
+            fast_meta["outcome"] = "FALLBACK_P4"
+            fast_meta["fallback_reason"] = payload
+            fast_meta["fallback_at_pass"] = len(scroll_meta)
+            eval_json(client, session_id, SCROLL_TOP_JS)
+            client.run(["wait-ms", str(PAGE_SCROLL_PAUSE_MS)], timeout=15)
+            early = walk_p4(set(), len(scroll_meta), "p4_fallback")
+            if early is not None:
+                early.update({"scan_profile": SCAN_FAST, "fast_scan": fast_meta})
+                return early
+        else:  # halt: refused read / hidden tab — handled exactly like the p4 loop
+            fast_meta["outcome"] = "STOPPED"
+    else:
+        early = walk_p4(None, 0, None)
+        if early is not None:
+            return early
+
+    hidden_stop = st["hidden_stop"]
+    state_read_stop = st["state_read_stop"]
+    if not ran_p4_tail:
+        pass
+    elif hidden_stop is None and state_read_stop is None:
         eval_json(client, session_id, SCROLL_TO_NEXT_JS)
         client.run(["wait-ms", "400"], timeout=10)
         final = eval_json(client, session_id, EXTRACT_STATE_JS)
         fv = final.get("value") if isinstance(final.get("value"), dict) else {}
     else:
         # hidden: the hidden snapshot itself; refused read: nothing (v == {}). No further page actions.
-        fv = v
+        fv = st["v"]
+    load_status = st["load_status"]
+    page_load_coverage = st["page_load_coverage"]
+    stop_reason_detail = st["stop_reason_detail"]
+    scrolls = st["scrolls"]
     pending_rechecks: list[dict[str, Any]] = []
     # Only animation-pending cards and no visible one: wait on the SAME page (no
     # refresh, no re-search, no style change) and re-read; at most PENDING_RECHECKS.
@@ -2478,7 +2882,8 @@ def collect_one_page_bsk(
     # Cards seen early (e.g. right after a page turn) but absent from the final grid are not
     # this page's results. Only judged when the final grid is not smaller than any earlier
     # read (JD search does not recycle DOM; a shrinking grid would be virtualization).
-    final_snapshot_ids = last_snapshot_ids
+    final_snapshot_ids = st["last_snapshot_ids"]
+    max_snapshot_ids = st["max_snapshot_ids"]
     transient_ids: list[str] = []
     if hidden_stop is None and final_snapshot_ids and len(final_snapshot_ids) >= max_snapshot_ids:
         transient_ids = sorted(set(by_id) - final_snapshot_ids)
@@ -2491,7 +2896,7 @@ def collect_one_page_bsk(
     page_integrity = {
         "final_grid_ids": len(final_snapshot_ids),
         "max_grid_ids": max_snapshot_ids,
-        "grid_rerendered_during_scroll": grid_cleared,
+        "grid_rerendered_during_scroll": st["grid_cleared"],
         "transient_count": len(transient_ids),
         "transient_ids": transient_ids[:60],
         "rule": "id seen on this page but absent from the final rendered grid → transient (not counted)",
@@ -2512,8 +2917,9 @@ def collect_one_page_bsk(
         f"status={load_status} coverage={page_load_coverage} "
         f"pager={pager.get('status')} "
         f"hint={pager.get('current_page_hint')}/{pager.get('total_pages_hint')}"
+        + (f" fast={fast_meta.get('outcome')}" if fast else "")
     )
-    return {
+    out = {
         "page": page_index,
         "load_status": load_status,
         "page_load_coverage": page_load_coverage,
@@ -2565,7 +2971,14 @@ def collect_one_page_bsk(
         "page_source": fv.get("page_source"),
         "card_stats_last": fv.get("card_stats"),
     }
-
+    if fast:
+        out["scan_profile"] = SCAN_FAST
+        out["fast_scan"] = fast_meta
+        out["final_data_sku_count"] = fv.get("data_sku_count")
+        # O2: data of this last valid read for the page turn (never its receipt). Popped by p5f, not persisted.
+        out["tail_state_for_turn"] = {k: fv.get(k) for k in ("current_page_hint", "unique_ids", "card_stats",
+                                                              "next_control", "page_source")} if fv else None
+    return out
 
 
 # ---------------------------------------------------------------- shared-control (cooperate) handling
@@ -3214,7 +3627,10 @@ def read_search_state(
 
 
 SCROLL_LABELS = frozenset({"evaluate:SCROLL_STEP", "evaluate:SCROLL_TO_NEXT", "evaluate:MARK_NEXT",
+                           "evaluate:SCROLL_JUMP", "evaluate:SCROLL_TOP", "evaluate:MARK_NEXT_FAST",
                            "evaluate:inline_scroll", "scroll-to", "scroll", "wheel"})
+_LABELED_SCRIPTS = ("EXTRACT_STATE_JS", "SCROLL_STEP_JS", "SCROLL_TO_NEXT_JS", "MARK_NEXT_JS",
+                    "SCROLL_JUMP_JS", "SCROLL_TOP_JS", "MARK_NEXT_FAST_JS")
 
 
 def command_label(args: list[str]) -> str:
@@ -3224,31 +3640,96 @@ def command_label(args: list[str]) -> str:
         return " ".join(args[:2])
     if args[0] == "evaluate":
         expr = next((a for a in args[1:] if not a.startswith("--") and len(a) > 40), "")
-        for name in ("EXTRACT_STATE_JS", "SCROLL_STEP_JS", "SCROLL_TO_NEXT_JS", "MARK_NEXT_JS"):
+        for name in _LABELED_SCRIPTS:
             if expr and expr == globals().get(name):
                 return "evaluate:" + name[:-3]
         return "evaluate:inline_scroll" if ("scrollBy" in expr or "scrollIntoView" in expr) else "evaluate:inline"
     return args[0]
 
 
+# v4.2.3-p5 (P5-0): every issued command falls into exactly one cost category (performance statistics only).
+PERF_CATEGORIES = ("sync", "coop_wait", "dom_extract", "scroll", "turn_action", "wait", "wait_element",
+                   "passive_read", "navigation", "session", "screenshot", "other")
+
+
+def command_category(label: str) -> str:
+    if label == "cooperate sync":
+        return "sync"
+    if label == "cooperate wait":
+        return "coop_wait"
+    if label == "evaluate:EXTRACT_STATE":
+        return "dom_extract"
+    if label in ("evaluate:MARK_NEXT", "evaluate:MARK_NEXT_FAST", "click"):
+        return "turn_action"  # locate / click the visible 「下一页」 control
+    if label in SCROLL_LABELS:
+        return "scroll"
+    if label == "wait-ms":
+        return "wait"
+    if label == "wait-for-element":
+        return "wait_element"
+    if label == "read":
+        return "passive_read"
+    if label in ("navigate", "tab list", "tab borrow", "request-help"):
+        return "navigation"
+    if label in ("session start", "session stop", "status", "doctor", "browsers"):
+        return "session"
+    if label == "screenshot":
+        return "screenshot"
+    return "other"
+
+
 class RecordingClient:
-    """Pass-through BSK client that keeps a compact log of every command actually issued (evidence)."""
+    """Pass-through BSK client that keeps a log of every command actually issued (evidence).
+
+    v4.2.3-p5 (P5-0): each entry also carries its duration (ms), cost category and the caller's current phase
+    (``set_phase``: open_search / resume_walk / page:N / turn:N / session). ``log`` is kept complete in memory for the
+    whole invocation (one segment, a few hundred entries); what is written to disk is capped elsewhere, while
+    ``counters()`` always covers every command. Recording never changes what is sent to BrowserSkill.
+    """
 
     def __init__(self, inner: Any):
         self.inner = inner
         self.exe = getattr(inner, "exe", None)
         self.log: list[dict[str, Any]] = []
+        self.phase = "session"
+
+    def set_phase(self, phase: str) -> None:
+        self.phase = str(phase)
 
     def run(self, args: list[str], *, timeout: int = 120) -> dict[str, Any]:
         at = utc_iso_now()
+        t0 = time.monotonic()
         res = self.inner.run(args, timeout=timeout)
+        ms = int((time.monotonic() - t0) * 1000)
         flags = [a for a in args if a in ("--context", "--observation", "--depends-on", "--settle", "--unverified")]
-        self.log.append({"at_utc": at, "cmd": command_label(args), "flags": flags, "ok": bool(res.get("ok")),
-                         "exit_code": res.get("exit_code")})
+        label = command_label(args)
+        self.log.append({"at_utc": at, "cmd": label, "flags": flags, "ok": bool(res.get("ok")),
+                         "exit_code": res.get("exit_code"), "ms": ms, "cat": command_category(label),
+                         "phase": self.phase})
         return res
 
     def scrolls_issued(self) -> int:
         return sum(1 for e in self.log if e["cmd"] in SCROLL_LABELS)
+
+    def counters(self, entries: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+        return summarize_command_entries(self.log if entries is None else entries)
+
+
+def summarize_command_entries(entries: list[dict[str, Any]]) -> dict[str, Any]:
+    """Complete counts / durations of recorded commands (no cap): totals, per category, per label."""
+    by_cat: dict[str, dict[str, int]] = {}
+    by_label: dict[str, dict[str, int]] = {}
+    for e in entries:
+        cat = e.get("cat") or command_category(str(e.get("cmd") or ""))
+        for key, bucket in ((cat, by_cat), (str(e.get("cmd") or ""), by_label)):
+            b = bucket.setdefault(key, {"n": 0, "ms": 0, "failed": 0})
+            b["n"] += 1
+            b["ms"] += int(e.get("ms") or 0)
+            b["failed"] += 0 if e.get("ok") else 1
+    return {"calls": len(entries), "ms": sum(int(e.get("ms") or 0) for e in entries),
+            "failed": sum(1 for e in entries if not e.get("ok")),
+            "settled_syncs": sum(1 for e in entries if e.get("cmd") == "cooperate sync" and "--settle" in (e.get("flags") or [])),
+            "by_category": by_cat, "by_label": by_label}
 
 
 def stop_session_verified(client: Any, session_id: str | None, *, agent_window_id: Any = None) -> dict[str, Any]:

@@ -82,6 +82,14 @@ def load_sibling(stem: str) -> Any:
 p3a = load_sibling("p3a_jd_search")
 adapt = load_sibling("priceradar_candidate_adapt")
 bsk_rt = load_sibling("p5_bsk_runtime")
+perf_mod = load_sibling("priceradar_perf")  # v4.2.3-p5 (P5-0): statistics only
+jump_mod = load_sibling("priceradar_page_jump")  # v4.2.3-p5 (P5-2): resume navigation by the pager input (experiment)
+NAV_STRATEGIES = jump_mod.NAV_STRATEGIES
+
+# v4.2.3-p5: page scan profile, fixed per run in its checkpoint (absent in older checkpoints = "p4").
+# p4 = the original step-by-step walk; fast = adaptive scan with automatic fallback to the p4 walk (O1/O2/O4).
+SCAN_PROFILE_DEFAULT = bsk_rt.SCAN_P4
+SCAN_PROFILES = bsk_rt.SCAN_PROFILES
 
 
 def utc_now() -> datetime:
@@ -723,10 +731,21 @@ def run_collect_all(
     segment_pages: int | None = None,
     segment_seconds: int | None = None,
     owner_tag: str | None = None,
+    scan_profile: str | None = None,
+    fast_settle: bool | None = None,
+    nav_strategy: str | None = None,
 ) -> dict[str, Any]:
+    """nav_strategy (v4.2.3-p5 P5-2, per invocation, NOT part of the run identity): how a resumed BSK run reaches
+    its breakpoint. "walk" (default) = the p4 「下一页」 walk from page 1; "jump" = EXPERIMENT: the pager's
+    「到第 N 页」 input, falling back to the walk only when the page is verified unchanged and normal."""
     query = (query or "").strip()
+    nav_strategy = (nav_strategy or jump_mod.NAV_WALK).strip().lower()
+    if nav_strategy not in NAV_STRATEGIES:
+        raise ValueError(f"nav_strategy 仅支持 {NAV_STRATEGIES}")
     if not query:
         raise ValueError("query 不能为空")
+    if scan_profile is not None and scan_profile not in SCAN_PROFILES:
+        raise ValueError(f"scan_profile 仅支持 {SCAN_PROFILES}")
     if max_pages < 1 or max_pages > MAX_PAGES_SAFETY:
         raise ValueError(f"max_pages 安全范围 1..{MAX_PAGES_SAFETY}")
     if search_timeout_seconds < 30 or search_timeout_seconds > 1800:
@@ -765,9 +784,19 @@ def run_collect_all(
             raise RuntimeError(
                 f"恢复拒绝：backend 不一致 checkpoint={cp_backend!r} current={backend!r}"
             )
+        # v4.2.3-p5: the scan profile is part of the run identity (absent in pre-p5 checkpoints = p4)
+        cp_profile = checkpoint.get("scan_profile") or SCAN_PROFILE_DEFAULT
+        if scan_profile is not None and scan_profile != cp_profile:
+            raise RuntimeError(
+                f"恢复拒绝：扫描模式不一致 checkpoint={cp_profile!r} current={scan_profile!r}"
+            )
+        scan_profile = cp_profile
+        if fast_settle is None:
+            fast_settle = bool(checkpoint.get("fast_settle", True))
         run_id = resume_run_id
         checkpoint.setdefault("resume_segments", []).append(
-            {"resumed_at_utc": utc_iso(), "from_page": checkpoint.get("next_page_to_collect"), "owner_tag": owner_tag}
+            {"resumed_at_utc": utc_iso(), "from_page": checkpoint.get("next_page_to_collect"), "owner_tag": owner_tag,
+             **({"nav_strategy": nav_strategy} if nav_strategy != jump_mod.NAV_WALK else {})}
         )
         # Keep original page completion timestamps; do not rewrite completed pages.
         # Allow CLI to raise safety budgets on resume (never lower below checkpoint).
@@ -795,11 +824,22 @@ def run_collect_all(
         )
         if owner_tag:
             checkpoint["owner_tag"] = owner_tag
+        scan_profile = scan_profile or SCAN_PROFILE_DEFAULT
+        if fast_settle is None:
+            fast_settle = True
+        checkpoint["scan_profile"] = scan_profile
+        if scan_profile == bsk_rt.SCAN_FAST:
+            checkpoint["fast_settle"] = bool(fast_settle)
         write_json_atomic(run_dir / "checkpoint.json", checkpoint)
+    fast = scan_profile == bsk_rt.SCAN_FAST
 
     lock = CollectLock(run_dir)
     lock.acquire()
     started = utc_now()
+    perf = perf_mod.SegmentPerf(
+        run_dir, run_id=run_id, query=query, owner_tag=owner_tag, scan_profile=scan_profile,
+        fast_settle=bool(fast_settle) if fast else None, start_page=int(checkpoint.get("next_page_to_collect") or 1),
+        resumed=bool(resume_run_id), backend=backend, nav_strategy=nav_strategy)
     if resume_run_id:
         # the owner tag of this invocation is on disk before any page work (crash-recovery identity)
         write_json_atomic(run_dir / "checkpoint.json", checkpoint)
@@ -815,11 +855,13 @@ def run_collect_all(
             return True
         return bool(seg["seconds"]) and segment_elapsed() + SEGMENT_TURN_EST_S + SEGMENT_PAGE_EST_S > seg["seconds"]
 
-    def resume_walk_fits(start: int) -> bool:
-        """Walking 1→start plus one page must fit into this segment; otherwise do not start walking at all."""
-        if not seg["seconds"] or start <= 1:
+    def resume_walk_fits(start: int, *, strategy: str = jump_mod.NAV_WALK, from_page: int = 1) -> bool:
+        """Reaching start (walk: from_page→start 「下一页」 turns; jump: one pager jump) plus one page must fit into
+        this segment; otherwise do not start navigating at all."""
+        if not seg["seconds"] or start <= from_page:
             return True
-        return segment_elapsed() + (start - 1) * SEGMENT_TURN_EST_S + SEGMENT_PAGE_EST_S <= seg["seconds"]
+        nav_s = jump_mod.SEGMENT_JUMP_EST_S if strategy in jump_mod.JUMP_STRATEGIES else (start - from_page) * SEGMENT_TURN_EST_S
+        return segment_elapsed() + nav_s + SEGMENT_PAGE_EST_S <= seg["seconds"]
     deadline = started.timestamp() + search_timeout_seconds
     occurrences: list[dict[str, Any]] = []
     # Reload prior occurrences on resume
@@ -836,6 +878,22 @@ def run_collect_all(
             pages_summary = list(read_json(pages_path))
         except (OSError, json.JSONDecodeError):
             pages_summary = []
+    if resume_run_id and pages_summary:
+        # v4.2.3-p5 R3 offline: a stop page that was never confirmed (e.g. JD SEARCH_RESTRICTED / verification) is
+        # collected again by this resume; its stale record must not stay in the summary (two entries for one page =
+        # pages_not_continuous, the run could never become COMPLETE). It is kept apart as evidence, not counted.
+        nxt = int(checkpoint.get("next_page_to_collect") or 1)
+        stale = [p for p in pages_summary
+                 if int(p.get("page") or 0) >= nxt and p.get("page_load_coverage") != "CONFIRMED"]
+        if stale:
+            pages_summary = [p for p in pages_summary if p not in stale]
+            sup_path = run_dir / "resume_superseded_pages.json"
+            try:
+                prior = list(read_json(sup_path)) if sup_path.exists() else []
+            except (OSError, json.JSONDecodeError):
+                prior = []
+            write_json_atomic(sup_path, prior + [dict(p, superseded_at_utc=utc_iso()) for p in stale])
+            write_json_atomic(pages_path, pages_summary)
 
     # Card price evidence (BSK card-price-v1): every card slot incl. same-id repeats,
     # plus no-data-sku ad tiles. Separate from `occurrences` so coverage math is unchanged.
@@ -871,6 +929,15 @@ def run_collect_all(
         write_json_atomic(run_dir / "pages_summary.json", pages_summary)
         write_json_atomic(run_dir / "card_occurrences.json", card_occurrences)
         write_json_atomic(run_dir / "no_sku_ad_tiles.json", no_sku_tiles)
+        # v4.2.3-p5: this segment's statistics, upserted by segment key (never raises)
+        perf.flush(status=checkpoint.get("status"), stop_reason=stop_reason,
+                   pages_completed=checkpoint.get("pages_completed"))
+
+    def reference_slots() -> int | None:
+        """fast scan: the largest final grid (raw [data-sku] slots) among this run's earlier fast-confirmed pages."""
+        vals = [int(p["final_data_sku_count"]) for p in pages_summary
+                if p.get("page_load_coverage") == "CONFIRMED" and p.get("final_data_sku_count")]
+        return max(vals) if vals else None
 
     try:
         checkpoint["status"] = "RUNNING"
@@ -1081,6 +1148,12 @@ def run_collect_all(
                     "document_visibility_final": (page_result.get("card_stats_last") or {}).get("document_visibility"),
                     "pending_rechecks": page_result.get("pending_rechecks"),
                     "collected_at_utc": page_result.get("collected_at_utc"),
+                    # v4.2.3-p5: only fast-scan pages carry these (p4 summaries unchanged)
+                    **({"scan_profile": page_result["scan_profile"],
+                        "fast_outcome": (page_result.get("fast_scan") or {}).get("outcome"),
+                        "fast_fallback_reason": (page_result.get("fast_scan") or {}).get("fallback_reason"),
+                        "final_data_sku_count": page_result.get("final_data_sku_count")}
+                       if page_result.get("scan_profile") else {}),
                 }
             )
             completed = list(checkpoint.get("pages_completed") or [])
@@ -1107,7 +1180,9 @@ def run_collect_all(
                     budget_hit = True
                     stop_reason = p3a.STOP_SEARCH_TIMEOUT
                     break
+                perf.page_begin(page_index)
                 pr = page_fn(page_index=page_index, query=query)
+                perf.page_end(page_index, pr)
                 if not process_page_result(page_index, pr):
                     break
                 # Decide next
@@ -1147,7 +1222,7 @@ def run_collect_all(
                 budget_hit = True
                 stop_reason = p3a.STOP_HIT_PAGE_BUDGET
 
-        elif backend == BACKEND_BSK and start_page > 1 and not resume_walk_fits(start_page):
+        elif backend == BACKEND_BSK and start_page > 1 and not resume_walk_fits(start_page, strategy=nav_strategy):
             # v4.2.3-p4: re-walking 1→start_page would not fit this segment — decide BEFORE any BrowserSkill
             # session or JD page is opened (nothing turned, nothing read; the run stays resumable).
             stop_reason = STOP_SEGMENT_RESUME_TOO_DEEP
@@ -1160,6 +1235,7 @@ def run_collect_all(
                 raise RuntimeError("allow_browser=False 需要 page_fn")
             # v4.2.3-p1: every BSK command actually issued is logged (scroll count / stop evidence come from it)
             client = bsk_rt.RecordingClient(bsk_rt.BskClient(bsk_exe or bsk_rt.DEFAULT_BSK))
+            perf.attach(client)
             pre = bsk_rt.check_prereqs(client)
             write_json_atomic(run_dir / "bsk_prereq.json", pre)
             if not pre.get("daemon_ready"):
@@ -1195,9 +1271,13 @@ def run_collect_all(
             def stop_bsk_session() -> dict[str, Any]:
                 """Exactly one `session stop` per run; its real result (not a default) becomes close_ok."""
                 if not bsk_stop_info:
+                    perf.phase("session")
                     bsk_stop_info.update(bsk_rt.stop_session_verified(client, session_id, agent_window_id=agent_window_id))
                     bsk_stop_info["scrolls_issued"] = client.scrolls_issued()
                     bsk_stop_info["command_log"] = list(client.log)
+                    # v4.2.3-p5: the file keeps a capped log (sanitize: 80); the complete counts live here and in perf.json
+                    bsk_stop_info["command_counts"] = client.counters()
+                    bsk_stop_info["command_log_entries"] = len(client.log)
                     write_json_atomic(run_dir / "bsk_session_stop.json", bsk_rt.sanitize(bsk_stop_info))
                 return bsk_stop_info
 
@@ -1228,12 +1308,14 @@ def run_collect_all(
                 }))
 
             try:
+                perf.phase("open_search")
                 opened = bsk_rt.open_search(
                     client,
                     session_id,
                     query,
                     reuse_search_tab=reuse_search_tab,
                 )
+                perf.phase("session")
                 write_json_atomic(run_dir / "bsk_open_search.json", bsk_rt.sanitize(opened))
                 if opened.get("login_required") or (
                     opened.get("restriction_tip")
@@ -1334,6 +1416,7 @@ def run_collect_all(
                     checkpoint["stop_reason"] = stop_reason
                     persist()
                     return _finalize(
+                perf=perf,
                         close_ok=bool(stop_info.get("close_ok")),
                         run_dir=run_dir,
                         run_id=run_id,
@@ -1367,6 +1450,7 @@ def run_collect_all(
                     checkpoint["stop_reason"] = stop_reason
                     persist()
                     return _finalize(
+                perf=perf,
                         run_dir=run_dir,
                         run_id=run_id,
                         query=query,
@@ -1406,8 +1490,42 @@ def run_collect_all(
                 ):
                     current = start_page
                     print(f"恢复：任务页已在第{observed_hint}页，跳过定位翻页")
-                walk_blocked = current < start_page and not resume_walk_fits(start_page)
+                jump_stop: dict[str, Any] | None = None
+                if nav_strategy in jump_mod.JUMP_STRATEGIES and current < start_page:
+                    # v4.2.3-p5 P5-2 (experiment): reach the breakpoint through the pager's 「到第 N 页」 input. It only
+                    # navigates: nothing is collected or counted here; the target page is collected below as usual.
+                    print(f"恢复定位（分页跳转实验）：第{current}页 → 第{start_page}页")
+                    perf.jump_begin(current, start_page)
+                    jr = jump_mod.jump_to_page(bsk_rt, client, session_id, query=query, from_page=current,
+                                               target_page=start_page, max_pages_safety=MAX_PAGES_SAFETY)
+                    perf.jump_end(jr)
+                    write_json_atomic(run_dir / f"resume_jump_{start_page:03d}.json",
+                                      bsk_rt.sanitize({k: v for k, v in jr.items() if k != "state_after"}))
+                    if jr.get("ok"):
+                        current = start_page
+                    elif jr.get("outcome") == jump_mod.FALLBACK and nav_strategy == jump_mod.NAV_JUMP_ONLY:
+                        # jump-only: the page is verified unchanged, but no page-by-page fallback — pause, keep evidence
+                        jump_stop = {**jr, "reason": f"fallback_refused:{jr.get('reason')}",
+                                     "reason_zh": f"分页跳转未成功（{jr.get('reason_zh')}）；本次只允许直接跳页，未改用逐页翻页，已暂停"}
+                    elif jr.get("outcome") == jump_mod.FALLBACK:
+                        print(f"分页跳转不可用（{jr.get('reason_zh')}），改用原有逐页翻页")
+                    else:
+                        jump_stop = jr
+                walk_blocked = current < start_page and not resume_walk_fits(start_page, from_page=current)
                 while current < start_page:
+                    if jump_stop:
+                        # break (not a false condition): skips the page loop — the jump stopped; nothing is counted
+                        if jump_stop.get("restricted"):
+                            restricted = True
+                            stop_reason = p3a.STOP_SEARCH_RESTRICTED
+                        elif (jump_stop.get("stop_code") in bsk_rt.BSK_CONTROL_STOP_REASONS
+                              or jump_stop.get("stop_code") == bsk_rt.TAB_HIDDEN):
+                            stop_reason = str(jump_stop["stop_code"])
+                        else:
+                            stop_reason = p3a.STOP_NO_PROGRESS
+                        page_failures.append(f"resume_jump_stopped:{jump_stop.get('reason')}")
+                        print(f"分页跳转已暂停：{jump_stop.get('reason_zh')}")
+                        break
                     if walk_blocked:
                         # break (not a false condition): skips the while/else page loop — nothing turned, nothing read
                         stop_reason = STOP_SEGMENT_RESUME_TOO_DEEP
@@ -1419,6 +1537,7 @@ def run_collect_all(
                         budget_hit = True
                         stop_reason = p3a.STOP_SEARCH_TIMEOUT
                         break
+                    perf.walk_begin(current)
                     before_state = bsk_rt.eval_json(
                         client, session_id, bsk_rt.EXTRACT_STATE_JS
                     )
@@ -1433,7 +1552,10 @@ def run_collect_all(
                         session_id,
                         from_page=current,
                         before_ids=before_ids,
+                        # O2 (fast only): the read just above is this page's latest state — its data, not its receipt
+                        **({"prior_state": bv, "fast": True} if fast else {}),
                     )
+                    perf.walk_end(current, nav)
                     write_json_atomic(
                         run_dir / f"resume_turn_{current:03d}.json",
                         bsk_rt.sanitize(nav),
@@ -1461,19 +1583,24 @@ def run_collect_all(
                             stop_reason = p3a.STOP_SEARCH_TIMEOUT
                             break
                         print(f"=== BSK collect page {page_index} ===")
+                        perf.page_begin(page_index)
                         pr = bsk_rt.collect_one_page_bsk(
                             client,
                             session_id,
                             query=query,
                             page_index=page_index,
                             expected_page=page_index,
+                            **({"scan_profile": bsk_rt.SCAN_FAST, "reference_slots": reference_slots(),
+                                "fast_settle": bool(fast_settle)} if fast else {}),
                         )
+                        tail_state = pr.pop("tail_state_for_turn", None)  # O2 data only; never persisted
                         shot = bsk_rt.screenshot(
                             client,
                             session_id,
                             run_dir / "shots" / f"page_{page_index:03d}_pager.png",
                         )
                         pr["pager_screenshot"] = shot
+                        perf.page_end(page_index, pr)
                         if not process_page_result(page_index, pr):
                             break
                         if pr.get("load_status") in {
@@ -1531,12 +1658,17 @@ def run_collect_all(
                             f"pager={pager.get('pager_text')!r} "
                             f"src={pager.get('page_source')}"
                         )
+                        perf.turn_begin(page_index)
                         nav = bsk_rt.turn_to_next_page(
                             client,
                             session_id,
                             from_page=page_index,
                             before_ids=before_ids,
+                            # O2 (fast only): reuse the DATA of the page scan's last valid read (at the page bottom); no receipt reused
+                            **({"prior_state": tail_state, "skip_pager_scroll": True, "fast": True}
+                               if fast and tail_state else {}),
                         )
+                        perf.turn_end(page_index, nav)
                         write_json_atomic(
                             run_dir / f"page_turn_{page_index:03d}.json",
                             bsk_rt.sanitize(nav),
@@ -1582,6 +1714,7 @@ def run_collect_all(
             close_ok = bool(loop_closed and stop_info.get("close_ok"))
 
             return _finalize(
+                perf=perf,
                 run_dir=run_dir,
                 run_id=run_id,
                 query=query,
@@ -1631,6 +1764,7 @@ def run_collect_all(
                         checkpoint["stop_reason"] = stop_reason
                         persist()
                         return _finalize(
+                perf=perf,
                             run_dir=run_dir,
                             run_id=run_id,
                             query=query,
@@ -1834,6 +1968,7 @@ def run_collect_all(
             stop_reason = "UNKNOWN_STOP"
 
         return _finalize(
+                perf=perf,
             run_dir=run_dir,
             run_id=run_id,
             query=query,
@@ -1886,6 +2021,7 @@ def _finalize(
     browser_instance: str | None = None,
     card_occurrences: list[dict[str, Any]] | None = None,
     no_sku_tiles: list[dict[str, Any]] | None = None,
+    perf: Any = None,
 ) -> dict[str, Any]:
     candidates, occ_out = build_deduped_candidates(occurrences)
     # Ensure model tags on canonical rows
@@ -2122,6 +2258,9 @@ def _finalize(
     checkpoint["integrity"] = completeness["integrity"]
     checkpoint["updated_at_utc"] = utc_iso()
     write_json_atomic(run_dir / "checkpoint.json", checkpoint)
+    if perf is not None:  # v4.2.3-p5: final record of this segment (never raises)
+        perf.flush(status=checkpoint["status"], stop_reason=stop_reason, final=True,
+                   pages_completed=checkpoint.get("pages_completed"))
 
     print(f"run_dir={run_dir}")
     print(f"integrity={completeness['integrity']} stop={stop_reason}")
@@ -2962,6 +3101,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--segment-seconds", type=int, default=None,
                    help="soft time budget of this invocation: no new page / turn that would not fit")
     p.add_argument("--owner-tag", type=str, default=None, help="caller identity job:batch:sku:nonce (crash recovery)")
+    p.add_argument("--scan-profile", choices=list(SCAN_PROFILES), default=None,
+                   help="new run: p4 (default) or fast; resume: must match the checkpoint (omit = checkpoint's)")
+    p.add_argument("--fast-settle", choices=["on", "off"], default=None,
+                   help="fast scan only: passive grid-count wait after each jump (O4); default on")
+    p.add_argument("--nav-strategy", choices=list(NAV_STRATEGIES), default=None,
+                   help="resume navigation: walk (default, p4) or jump (P5-2 EXPERIMENT: pager 「到第 N 页」, verified walk fallback)")
     p.add_argument("--self-check", action="store_true")
     return p.parse_args(argv)
 
@@ -3003,6 +3148,9 @@ def main(argv: list[str] | None = None) -> int:
             segment_pages=args.segment_pages,
             segment_seconds=args.segment_seconds,
             owner_tag=args.owner_tag,
+            scan_profile=args.scan_profile,
+            fast_settle=None if args.fast_settle is None else args.fast_settle == "on",
+            nav_strategy=args.nav_strategy,
         )
     except (ValueError, RuntimeError, FileNotFoundError, PlaywrightError) as exc:
         print(f"错误: {exc}", file=sys.stderr)

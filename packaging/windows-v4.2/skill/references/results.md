@@ -21,6 +21,8 @@
 | 未完整覆盖 | `summary.not_fully_covered` |
 | 待后续批次 | `remaining_skus` |
 | 暂停原因 | `pause_reason` |
+| 采集设置 | `settings`（`scan_profile`：p4 保守 / fast 快速；`nav_strategy`：walk 逐页 / jump 跳页） |
+| 各 SKU 恢复方式 | `recovery[].code` / `recovery[].message_zh` |
 | 网页 / Excel / CSV | `report_html` / `report_xlsx` / `report_csv` |
 
 每次都附上这句话：
@@ -36,6 +38,16 @@
 - 未查完的 SKU 带「部分采集 / 已暂停 / 未查询」标识；暂停原因等细节在底部「查看批次详情」中。
 - 「导出 Excel」指向同一文件夹里的 `batch_report.xlsx`。
 - 因 BrowserSkill 未取得浏览器控制权而暂停时，结果里的 `pause_reason` 会说明这不是京东限制；`pause_detail` 是原始停止原因（如 `BSK_COOPERATION_SYNC_FAILED`），照原文转述，不要自行重试。
+
+## 覆盖提示（v4.2.3-p5）
+
+- 总页数按最新一次看到的分页栏计。
+- 断点续采时，若采集过程中总页数有变化，或相邻两页相隔 12 小时以上（跨日续采），覆盖说明里会多一句以「提示：」开头的话，说明期间搜索结果和排名可能已变化。它只是提示，不改变任务状态，不会自动重采；照原文转述即可。
+- 「覆盖风险：第N页 x/y 与前页重复」表示该页有较多商品在前面页面出现过，已去重，供人工判断。
+
+## 性能统计
+
+每次采集的耗时与调用统计保存在采集目录的 `perf.json`，批次汇总为批次目录里的 `perf_summary.json` / `perf_summary.csv`，任务汇总为任务目录里的 `perf_summary.json`。用户问起时给出路径即可，不需要逐项解释。
 
 ## 优先级（只用于排序，不是结论）
 

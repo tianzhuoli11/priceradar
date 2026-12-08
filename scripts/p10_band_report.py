@@ -82,15 +82,15 @@ def _read_cands(path: Path) -> list[dict[str, Any]]:
 
 
 def load_wide(batch_dir: Path, ck: dict[str, Any]) -> list[dict[str, Any]]:
-    """All wide candidates, each checked against ITS OWN SKU red line."""
+    """All wide candidates, each checked against ITS OWN SKU red line.
+
+    v4.2.3-p5 R2: only the Active Run's candidates (batch_candidates_sku.json). Archived files of earlier runs
+    (batch_candidates_sku.attempt*.json) stay on disk as evidence but are never mixed into a report: products, pages,
+    board rows and review rows of one SKU always come from one run."""
     out: list[dict[str, Any]] = []
     for e in ck["skus"]:
         d = batch_dir / "skus" / e["sku"]
         files = [(d / "batch_candidates_sku.json", False)]
-        if e["status"] != p5p.ST_COMPLETE and d.is_dir():
-            older = sorted(d.glob("batch_candidates_sku.attempt*.json"),
-                           key=lambda p: int(re.sub(r"\D", "", p.name) or 0), reverse=True)
-            files += [(p, True) for p in older]
         red, seen = Decimal(str(e["red_line"])), set()
         for path, prior in files:
             if not path.exists():
@@ -130,6 +130,14 @@ def runtime_version() -> str:
         return "dev"
 
 
+def _paths() -> Any:
+    import importlib.util as _ilu
+    _spec = _ilu.spec_from_file_location("priceradar_paths", Path(__file__).with_name("priceradar_paths.py"))
+    _m = _ilu.module_from_spec(_spec)
+    _spec.loader.exec_module(_m)
+    return _m
+
+
 def sku_run_dir(batch_dir: Path, e: dict[str, Any]) -> Path | None:
     """The p5f run behind an SKU's current result: this runtime's own collect_all_runs first, else the recorded path."""
     rid = e.get("p5f_run_id")
@@ -137,7 +145,7 @@ def sku_run_dir(batch_dir: Path, e: dict[str, Any]) -> Path | None:
     if rid:
         cands.append(Path(batch_dir).resolve().parents[3] / "collect_all_runs" / str(rid))
     if (e.get("collect") or {}).get("run_dir"):
-        cands.append(Path(e["collect"]["run_dir"]))
+        cands.append(_paths().localize(e["collect"]["run_dir"]))  # paths-v1: never another runtime's run
     return next((d for d in cands if (d / "coverage.json").exists()), None)
 
 
@@ -241,11 +249,17 @@ def last_collected(ck: dict[str, Any]) -> str:
 
 
 def products_seen(e: dict[str, Any]) -> int:
-    """Unfinished SKU: the largest attempt, so a blocked retry does not hide what was already collected."""
-    screens = [e.get("screen")]
-    if e["status"] != p5p.ST_COMPLETE:
-        screens += [a.get("screen") for a in e.get("attempts") or []]
-    return max(int((s or {}).get("unique_products") or 0) for s in screens)
+    """Products of the SKU's Active Run only (v4.2.3-p5 R2: never the maximum over other runs)."""
+    return int((e.get("screen") or {}).get("unique_products") or 0)
+
+
+def attempt_note(e: dict[str, Any]) -> str:
+    """A failed / not-promoted Attempt Run, shown apart from the Active Run's numbers."""
+    la = e.get("last_attempt")
+    if not la or la.get("outcome") == "promoted":
+        return ""
+    return (f"；最近一次新采集尝试（{la.get('p5f_run_id') or '未建立采集目录'}）未替换原有效采集："
+            f"{la.get('promotion') or la.get('reason') or la.get('status')}，以上数字仍来自原有效采集")
 
 
 def stop_text(reason: Any) -> str:
@@ -286,6 +300,13 @@ def task_state(ck: dict[str, Any]) -> tuple[str, str]:
 
 
 def cover(e: dict[str, Any]) -> dict[str, str]:
+    c = _cover(e)
+    if e.get("resume_risk") and e["status"] != p5p.ST_PENDING:  # report-only note (pages-hint-v1)
+        c = {**c, "note": c["note"] + "；提示：" + "；".join(e["resume_risk"])}
+    return c
+
+
+def _cover(e: dict[str, Any]) -> dict[str, str]:
     st, conf, hint = e["status"], int(e.get("pages_confirmed") or 0), e.get("total_pages_hint")
     if st == p5p.ST_PENDING:
         pages = "0 页"
@@ -296,17 +317,17 @@ def cover(e: dict[str, Any]) -> dict[str, str]:
         note = "已完整覆盖"
         if e.get("overlap_risk_pages"):
             note += "（部分页面商品与前页重复较多）"
-        return {"cls": "ok", "label": "✓ 完整覆盖", "pages": pages, "note": note}
+        return {"cls": "ok", "label": "✓ 完整覆盖", "pages": pages, "note": note + attempt_note(e)}
     if e.get("deferred"):
-        return {"cls": "idle", "label": "Ⅱ 已搁置，未完整覆盖", "pages": pages, "note": "已按要求搁置，不代表没有低价商品"}
+        return {"cls": "idle", "label": "Ⅱ 已搁置，未完整覆盖", "pages": pages, "note": "已按要求搁置，不代表没有低价商品" + attempt_note(e)}
     if st == p5p.ST_PENDING:
         return {"cls": "idle", "label": "○ 未采集", "pages": pages, "note": "尚未搜索，不代表没有低价商品"}
     if st == p5p.ST_PARTIAL and e.get("segment_continue"):
         return {"cls": "warn", "label": "… 分段采集中", "pages": pages,
                 "note": "分段采集中：后续页面将在下一次运行继续，尚未完整覆盖"}
     if st == p5p.ST_PARTIAL:
-        return {"cls": "warn", "label": "! 未完整覆盖", "pages": pages, "note": "只覆盖部分页面，不代表没有其他低价商品"}
-    return {"cls": "stop", "label": "× 已停止，未完整覆盖", "pages": pages, "note": "采集中途停止，不代表没有低价商品"}
+        return {"cls": "warn", "label": "! 未完整覆盖", "pages": pages, "note": "只覆盖部分页面，不代表没有其他低价商品" + attempt_note(e)}
+    return {"cls": "stop", "label": "× 已停止，未完整覆盖", "pages": pages, "note": "采集中途停止，不代表没有低价商品" + attempt_note(e)}
 
 
 def sku_infos(ck: dict[str, Any], tinfo: dict[str, Any], wide: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -807,7 +828,7 @@ def write_band_reports(batch_dir: Path, ck: dict[str, Any], tinfo: dict[str, Any
                                          and not c.get("price_comparable")),
         "tier_counts": dict(Counter(c["tier"] for c in band)),
         "skus": [{k: i[k] for k in ("sku", "red", "lower", "upper", "status", "label", "pages", "products", "band", "wide", "below_band",
-                                    "review", "band_not_exact")}
+                                    "review", "band_not_exact", "note")}
                  for i in infos],
         "remaining_skus": tinfo.get("remaining") or [],
         "output_consistency": cons, "paths": {k: str(v) for k, v in paths.items()},
@@ -865,7 +886,10 @@ def run_self_checks() -> int:
             {"sku": "BB202", "status": p5p.ST_STOPPED, "red_line": "50"}]}
         s = write_band_reports(bd, ck, {"targets": []}, Path(td) / "r", excel_name="<合成>.xlsx")
         doc = Path(s["paths"]["html"]).read_text(encoding="utf-8")
-        ok(s["candidates_band"] == 4 and s["candidates_wide"] == 7, f"per-SKU band + prior attempt kept {s['candidates_band']}")
+        ok(s["candidates_band"] == 3 and s["candidates_wide"] == 6,
+           f"per-SKU band, only the Active Run's candidates (archived attempt file not mixed in) {s['candidates_band']}")
+        ok((bd / "skus" / "BB202" / "batch_candidates_sku.attempt1.json").exists() and "20009" not in doc,
+           "archived attempt candidates kept on disk, not shown")
         ok(s["review_required_band"] == 1 and s["band_by_match"].get(sx.NOT_MATCH) == 1 and s["output_consistency"]["consistent"]
            and "AA101/AA102" not in doc and "没有型号" not in doc, f"sku-exact: review/not-match kept off the board {s['band_by_match']}")
         with Path(s["paths"]["review_csv"]).open(encoding="utf-8-sig") as fh:

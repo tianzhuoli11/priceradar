@@ -25,6 +25,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
+def _load_paths():
+    import importlib.util as _ilu
+    _spec = _ilu.spec_from_file_location("priceradar_paths", Path(__file__).with_name("priceradar_paths.py"))
+    _m = _ilu.module_from_spec(_spec)
+    _spec.loader.exec_module(_m)
+    return _m
+
+
+rpaths = _load_paths()  # paths-v1: recorded paths resolve inside THIS runtime
+
 RULES_VERSION = "run-recovery-v1"
 INTERRUPT_SUFFIX = "采集进程中断"
 TIMEOUT_SUFFIX = "采集进程超时中断"
@@ -99,7 +109,7 @@ def candidate_runs(collect_root: Path, ck: dict[str, Any], sku: str, signal: dic
         return out, "owner_tag"
     rd = (entry.get("collect") or {}).get("run_dir")
     if rd:  # an already-registered run that was resumed and then killed
-        return [Path(rd)], "entry_run_dir"
+        return [rpaths.localize(rd)], "entry_run_dir"
     lo, hi = _window(ck, sku)
     out = []
     for d in sorted(collect_root.iterdir()) if collect_root.is_dir() else []:
@@ -152,6 +162,11 @@ def verify_run(run_dir: Path, *, collect_root: Path, ck: dict[str, Any], sku: st
         bad(f"采集模式或规则版本不同（{c.get('mode')} / {c.get('rules_version')}，当前 {p5f_rules}）")
     if c.get("backend") != "bsk":
         bad(f"采集后端不是 BrowserSkill（{c.get('backend')}）")
+    # v4.2.3-p5: scan profile is part of the identity (absent on either side = the original p4 scan)
+    run_prof, job_prof = c.get("scan_profile") or "p4", ck.get("scan_profile") or "p4"
+    facts["scan_profile"] = run_prof
+    if run_prof != job_prof:
+        bad(f"扫描模式不一致：采集 {run_prof}，任务 {job_prof}")
     if (c.get("query") or "") != entry.get("search_query"):
         bad(f"搜索词不一致：采集 {c.get('query')!r}，任务 {entry.get('search_query')!r}")
     exp = target.get("expected_model")
@@ -203,7 +218,7 @@ def verify_run(run_dir: Path, *, collect_root: Path, ck: dict[str, Any], sku: st
         bad(f"商品记录里出现未确认页面 {sorted(set(occ_per) - set(done))}")
     if {int(o.get("page") or 0) for o in card_occ} - set(done):
         bad("卡片记录里出现未确认页面")
-    page_hashes, new_total, hint = {}, 0, None
+    page_hashes, new_total, hint, hint_n = {}, 0, None, 0
     for n in done:
         pf = run_dir / "pages" / f"page_{n:03d}.json"
         try:
@@ -225,8 +240,8 @@ def verify_run(run_dir: Path, *, collect_root: Path, ck: dict[str, Any], sku: st
         if pg.get("id_fingerprint") != s.get("id_fingerprint"):
             bad(f"第{n}页商品指纹与汇总不一致")
         new_total += int(s.get("new_global") or 0)
-        if isinstance(s.get("total_pages_hint"), int):
-            hint = max(hint or 0, s["total_pages_hint"])
+        if isinstance(s.get("total_pages_hint"), int) and n >= hint_n:  # pages-hint-v1: the newest page's hint
+            hint, hint_n = s["total_pages_hint"], n
         page_hashes[f"page_{n:03d}.json"] = _sha(pf) if pf.exists() else None
     uniq = {str(o.get("jd_product_id")) for o in occ if o.get("jd_product_id")}
     if len(uniq) != new_total:
@@ -273,7 +288,7 @@ def inspect(bd: Path, ck: dict[str, Any], tinfo: dict[str, Any], *, collect_root
         if not sig:
             continue
         if e.get("adopted") and e["status"] == ST_PARTIAL and e.get("p5f_run_id") == e["adopted"].get("run_id") \
-                and not (Path(str((e.get("collect") or {}).get("run_dir") or "")) / "collect.lock").exists():
+                and not (rpaths.localize(str((e.get("collect") or {}).get("run_dir") or "x")) / "collect.lock").exists():
             out.append({"sku": e["sku"], "state": "already_adopted", "run_id": e["p5f_run_id"], "signal": sig})
             continue
         runs, how = candidate_runs(collect_root, ck, e["sku"], sig)
