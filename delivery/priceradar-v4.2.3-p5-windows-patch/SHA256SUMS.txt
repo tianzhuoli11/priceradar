@@ -1,0 +1,2 @@
+4f913f4576701eab2bf4fe149882aa48aa5a6e7018d32baee65b6def2c981593  priceradar-v4.2.3-p5-windows-patch-from-4.2.3-p4.zip
+e4dfd57ba66903be3453f42eb64749d1d66de3822b9beaf8547c2251a2ad3ff3  priceradar-workbuddy-skill-v4.2.3-p5-windows.zip

@@ -1,0 +1,33 @@
+{
+  "built_at_utc": "2026-12-08T13:35:42+00:00",
+  "from": "4.2.3-p4",
+  "to": "4.2.3-p5",
+  "source_commit": "c904927",
+  "dirty_build": false,
+  "base_runtime": "C:\\PR423\\priceradar-v4.2.3-windows-test-full\\PriceRadar-v4.2.3-Win\\runtime",
+  "changed": [
+    "scripts/p10_band_report.py",
+    "scripts/p10_skill_entry.py",
+    "scripts/p5_bsk_runtime.py",
+    "scripts/p5f_collect_all_links.py",
+    "scripts/p5p_fast_price_batch.py",
+    "scripts/priceradar_run_recovery.py"
+  ],
+  "new_files": [
+    "scripts/priceradar_paths.py",
+    "scripts/priceradar_page_jump.py",
+    "scripts/priceradar_perf.py",
+    "scripts/priceradar_run_pointer.py",
+    "scripts/fixtures/p5_fast_error_evidence_test.py",
+    "scripts/fixtures/p5_page_jump_test.py",
+    "scripts/fixtures/p5_perf_test.py",
+    "scripts/fixtures/p5_run_pointer_test.py",
+    "scripts/fixtures/p5_runtime_paths_test.py",
+    "scripts/fixtures/p5_scan_profile_test.py",
+    "scripts/fixtures/real_bsk060_countdown_refusal_20261206.json"
+  ],
+  "sha256": {
+    "priceradar-v4.2.3-p5-windows-patch-from-4.2.3-p4.zip": "4f913f4576701eab2bf4fe149882aa48aa5a6e7018d32baee65b6def2c981593",
+    "priceradar-workbuddy-skill-v4.2.3-p5-windows.zip": "e4dfd57ba66903be3453f42eb64749d1d66de3822b9beaf8547c2251a2ad3ff3"
+  }
+}

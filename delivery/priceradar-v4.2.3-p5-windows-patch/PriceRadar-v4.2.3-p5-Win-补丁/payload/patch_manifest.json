@@ -1,0 +1,53 @@
+{
+  "from": "4.2.3-p4",
+  "to": "4.2.3-p5",
+  "platform": "windows",
+  "source_commit": "c904927",
+  "dirty_build": false,
+  "base": {
+    "scripts/p10_band_report.py": "0bf140659969296ff7098d426aa88bac66364d2d9f0df63238b270a75cb0750a",
+    "scripts/p10_skill_entry.py": "e2c4d01773ac3964f29c4c82f9c0e6817e8b4ee225e8498ae870bd42a2264377",
+    "scripts/p5_bsk_runtime.py": "f7d53c6ed5c792856c481cf71b7e8c42547cd3291ec26d0a27a66cb1ebb59127",
+    "scripts/p5f_collect_all_links.py": "0492e5d4d09eca407ee891b49253fdfb9c438b22087ef18dbca30338a817cf66",
+    "scripts/p5p_fast_price_batch.py": "4e5dd9b5534262b27fc077271b790c95ce010eb7b158eacb5eb6c09e6cee4f13",
+    "scripts/priceradar_run_recovery.py": "a727c8c3ee8d07efb969ff56d6a8f0c3bc98180ed6d2d8225930a55057c0c753",
+    "VERSION": "75da6ab4d8a33d481cccefa713065d27b4f3e00ad4be2869cc490650a74b01d6",
+    "PRICERADAR_RUNTIME.json": "5914cf3ddff58ff692acedc31dce6af1072359b3189eca440dfde6d404e2944c",
+    "MANIFEST.json": "3c64e3dadf7b2793a44ed3c5dcba8c166542b1d5532d8d69cf087d64e677f5b4"
+  },
+  "files": {
+    "scripts/p10_band_report.py": "cf0e19f6ea33aa76de1e5f6fbf5eda9acbddb4bb0882784b5e7164a589c0d83c",
+    "scripts/p10_skill_entry.py": "a8d94d84ef683c8308426019fa905940b8f0ac6ee9bce239592795c81622a6a0",
+    "scripts/p5_bsk_runtime.py": "88c408b4a457da7e005060f3ab5f98f5454b563a2d55bdf65b3be025e8109f12",
+    "scripts/p5f_collect_all_links.py": "3798a617817eb459ee5f350eb72fa03076b4ff54c15ccfef3896c074ce32f99a",
+    "scripts/p5p_fast_price_batch.py": "f7cc83c0970909fa16280a4dc4a54cc40b307c3dcb67118546c0d9249e796e68",
+    "scripts/priceradar_run_recovery.py": "4b9947fa0078c56259617fb66f695d97c9b0506d846fd2e264175c7cb2874a3e",
+    "scripts/priceradar_paths.py": "fb2cea4b0cab65d6aa7a312dbbf3ded915ed980b6984749db7fb6e9cf88559d0",
+    "scripts/priceradar_page_jump.py": "6ccdb9440335178003bd2d39a67d26a91192fca323ac305d945f80abb4db7115",
+    "scripts/priceradar_perf.py": "259130c2fd425a50a4eb2f6e0e9c560c7e47fda9930b94acf0ca1e0b49693123",
+    "scripts/priceradar_run_pointer.py": "02810018a9ba05b0a7761de141e36b45ba7188f5991742d50c25801dcbe61753",
+    "scripts/fixtures/p5_fast_error_evidence_test.py": "4e5fa418273c61fc9f11fd5266220566c0676f07e3c70ac2ca5bb4910b2d0ed9",
+    "scripts/fixtures/p5_page_jump_test.py": "59660d3862b3111e2627561dac31e68ee19933e8a7fbc535afc309031b3a5478",
+    "scripts/fixtures/p5_perf_test.py": "afca1e9b650d34073549ddc1f8a2dbe10c91ac4a8601c6ca29561819bff8fb90",
+    "scripts/fixtures/p5_run_pointer_test.py": "8f1ace60dafbfa78adf18db0e6143b4438441bb243294462829dae45c5ddc22e",
+    "scripts/fixtures/p5_runtime_paths_test.py": "614fc21532679211f9781cbe6995fe2b4ad7cb24e5e45beb4417431055dae193",
+    "scripts/fixtures/p5_scan_profile_test.py": "ed82235a66909840e244dd3a540cedcef6ab28ff502c8e282f5afedd5012a9bc",
+    "scripts/fixtures/real_bsk060_countdown_refusal_20261206.json": "84d63361048c0bd61ceb8243b04afcf1439716dde1878c2f767dd88c938fc7eb",
+    "VERSION": "9e2d76fb55f9e909ff50e07b242f28e7c580a980d64ea11a19a0bdbeb4b234bf",
+    "PRICERADAR_RUNTIME.json": "17197493d6e164b1ddca101eb6df64baa3a7dbd970af069a001fb32f5845c564",
+    "MANIFEST.json": "a9d1ca1caf85e51659c9cf0a131b8c75a74bc6a326717b3a4d40ebda7b123ddc"
+  },
+  "new_files": [
+    "scripts/priceradar_paths.py",
+    "scripts/priceradar_page_jump.py",
+    "scripts/priceradar_perf.py",
+    "scripts/priceradar_run_pointer.py",
+    "scripts/fixtures/p5_fast_error_evidence_test.py",
+    "scripts/fixtures/p5_page_jump_test.py",
+    "scripts/fixtures/p5_perf_test.py",
+    "scripts/fixtures/p5_run_pointer_test.py",
+    "scripts/fixtures/p5_runtime_paths_test.py",
+    "scripts/fixtures/p5_scan_profile_test.py",
+    "scripts/fixtures/real_bsk060_countdown_refusal_20261206.json"
+  ]
+}

@@ -1,0 +1,213 @@
+{
+  "schema": "priceradar-handover-v1",
+  "generated_date": "2026-12-09",
+  "generated_by": "Claude (Claude Code) — final handover to Cursor",
+  "repo_path": "C:\\Users\\tianz\\Desktop\\love\\jasmineskill\\priceradar",
+  "git": {
+    "branch": "main",
+    "head": "c9049279f991905afe1e374358123624e52da6e2",
+    "tag": "v4.2.3-p5 (local only)",
+    "origin_main": "2b6ad619097d627b2d3ed61cb09f5c04c2535396",
+    "ahead_behind_origin_main": [
+      1,
+      0
+    ],
+    "pushed": false,
+    "remote": "https://github.com/tianzhuoli11/priceradar.git",
+    "clean_tracked": true,
+    "untracked": [
+      "delivery/priceradar-v4.2.3-p5-windows-patch/",
+      "docs/handover/20261209/"
+    ],
+    "stable_rollback_commits": {
+      "p5": "c904927",
+      "p4_baseline": "2b6ad61"
+    }
+  },
+  "project_version": {
+    "dev": "4.2.3-p5",
+    "installed_official": "4.2.3-p4"
+  },
+  "runtimes": {
+    "official": {
+      "path": "C:\\PR423\\priceradar-v4.2.3-windows-test-full\\PriceRadar-v4.2.3-Win\\runtime",
+      "version": "4.2.3-p4",
+      "files": 2299,
+      "digest16": "13e729ee37baf633",
+      "pointer": "%LOCALAPPDATA%\\PriceRadar\\runtime_home.txt",
+      "access_gate": "BLOCKED (BJ02A1C segment no progress, 20261206T152259Z)",
+      "p5_installed": false,
+      "modify": "FORBIDDEN without user authorization"
+    },
+    "test_pr5r": {
+      "path": "C:\\PR5R\\runtime",
+      "version": "4.2.3-p5r-test",
+      "role": "L1/L2/R3/takeover evidence; read by tests"
+    },
+    "test_pr5l": {
+      "path": "C:\\PR5L\\runtime",
+      "version": "4.2.3-p5-test",
+      "role": "Fast A/B evidence only (outdated code)"
+    },
+    "rehearsal": [
+      "C:\\PR5U",
+      "C:\\PR5V"
+    ],
+    "sandboxes": [
+      "C:\\PRS9",
+      "C:\\PRH1",
+      "C:\\PRT"
+    ]
+  },
+  "deliverables": {
+    "dir": "C:\\Users\\tianz\\Desktop\\love\\jasmineskill\\priceradar\\delivery\\priceradar-v4.2.3-p5-windows-patch",
+    "patch_zip": {
+      "file": "priceradar-v4.2.3-p5-windows-patch-from-4.2.3-p4.zip",
+      "bytes": 303215,
+      "sha256": "4f913f4576701eab2bf4fe149882aa48aa5a6e7018d32baee65b6def2c981593"
+    },
+    "skill_zip": {
+      "file": "priceradar-workbuddy-skill-v4.2.3-p5-windows.zip",
+      "bytes": 10939,
+      "sha256": "e4dfd57ba66903be3453f42eb64749d1d66de3822b9beaf8547c2251a2ad3ff3"
+    },
+    "acceptance_prompt": "五SKU正式验收提示词.md",
+    "install_notes": "更新说明.md",
+    "committed": false,
+    "macos_latest": {
+      "dir": "delivery\\priceradar-v4.2.3-p4-macos",
+      "runtime_zip_sha256": "921817f1ac34da58f9559d43c085d02f6b9f7a1a61094eb78489c7659662ca12",
+      "skill_zip_sha256": "e0105a4f482dde6745c677ec681b264b67d38d7b1e5ebb1772606a294a678295",
+      "status": "offline-verified only; Mac install state unknown"
+    }
+  },
+  "test_evidence": {
+    "audit_regression": "C:\\PRH1\\SUMMARY.txt",
+    "precommit_regression": "C:\\PRS9\\SUMMARY.txt",
+    "upgrade_rehearsal": [
+      "C:\\PR5V\\evidence",
+      "C:\\PR5U\\evidence"
+    ],
+    "fast_ab": [
+      "C:\\PR5L\\runtime\\artifacts\\collect_all_runs\\20261206T105417Z_collect_bcfefb",
+      "C:\\PR5L\\runtime\\artifacts\\collect_all_runs\\20261206T134400Z_collect_c4fb33",
+      "C:\\PR5L\\runtime\\artifacts\\collect_all_runs\\20261206T135801Z_collect_6808fa"
+    ],
+    "l1_v1_fail": "C:\\PR5R\\runtime\\artifacts\\p5_2\\l1_20261208T100149Z\\l1_report.json",
+    "l1_v2_pass": "C:\\PR5R\\runtime\\artifacts\\p5_2\\l1_20261208T102345Z\\l1_report.json",
+    "l2_pass": "C:\\PR5R\\runtime\\artifacts\\p5_2\\l2_20261208T120822Z\\L2_acceptance_report.md",
+    "r3_probe": "C:\\PR5R\\runtime\\artifacts\\r3_probe\\20261207T112405Z\\probe_report.json",
+    "r3b_local": "C:\\PR5R\\runtime\\artifacts\\r3b_local"
+  },
+  "regression_2026_12_09": {
+    "env": "C:\\PRH1",
+    "source": "c904927",
+    "suites_pass": 20,
+    "suites_total": 20,
+    "note": "p5_scan_profile_test 190/191 in sandbox (no .git) and 204/204 in repo",
+    "counts": {
+      "p1": "38/38",
+      "p2": "33/33",
+      "p3": "29/29",
+      "p4": "36/36",
+      "coop": "33/33",
+      "perf": "18/18",
+      "run_pointer": "57/57",
+      "fast_error": "23/23",
+      "page_jump": "81/81",
+      "runtime_paths": "17/17",
+      "scan_profile": "204/204"
+    }
+  },
+  "status": {
+    "p5": "released locally (commit+tag+patch+skill+rehearsal); L1/L2 live PASS; Fast partially live; R3 BLOCKED_BY_BSK_LIMITATION; official install + 5-SKU live acceptance PENDING",
+    "macos": "frozen; v4.2.3-p4-macos offline-verified only",
+    "official_windows": "4.2.3-p4 installed; job 20261203T125453Z_ff8bc81a partial (B913AC deferred, BJ02A1C 4/8, BJ00AB not run)",
+    "p6": "not started; roadmap only"
+  },
+  "open_items": [
+    "User installs p5 patch on official runtime and replaces the Skill (delete old first)",
+    "Official 5-SKU live acceptance",
+    "Decide commit/push of delivery and handover folders",
+    "Official job: B913AC takeover of 78644f? BJ02A1C resume from page 5? BJ00AB?",
+    "Submit BSK feedback draft (R3)? user decision",
+    "macOS line resume and p5 port",
+    "p6 stage 0 read-only probe (needs authorization)"
+  ],
+  "first_task_for_cursor": "Read-only verification per CURSOR_FIRST_PROMPT.md, sandbox regression, report; then wait",
+  "sensitive_data": "none included (no passwords, API keys, cookies, browser login data, business Excel)",
+  "files": {
+    "CURSOR_FIRST_PROMPT.md": {
+      "bytes": 4816,
+      "sha256": "406ae5c10532740bcb6fcd2eb77db661f334b9f6d47dc23df206a2dc4764683a"
+    },
+    "PRICERADAR_CODE_MAP.md": {
+      "bytes": 16278,
+      "sha256": "3a4c16d39f3d7414ea480cfcc0c8e1bfde321f4d81875248c128f1d6572fb504"
+    },
+    "PRICERADAR_CURRENT_STATE.md": {
+      "bytes": 3894,
+      "sha256": "b845c69731c249b50dc547b5f7f6dea3f14bf702e95a429e9f6f29cbad548e57"
+    },
+    "PRICERADAR_MASTER_HANDOVER.md": {
+      "bytes": 75646,
+      "sha256": "b28e57fae5b5d094f4da9857844548539a7af2a4065c2be2942f2b2ebb9439c1"
+    },
+    "PRICERADAR_P6_ROADMAP.md": {
+      "bytes": 7689,
+      "sha256": "723b8de4a567580872eb5333dd670a3822bee7b5267467fb3192f2f008a5ad07"
+    },
+    "PRICERADAR_RUNBOOK.md": {
+      "bytes": 9172,
+      "sha256": "babee88090eca92b188600b1dae8072f1e946ec497195a38186f76ba2dc75614"
+    },
+    "PRICERADAR_TEST_EVIDENCE.md": {
+      "bytes": 8575,
+      "sha256": "f37bfe50526ecc1dec775ec08025092a97ca1153df36dbb33e4db5c32d43934b"
+    },
+    "scratch_tools/l1_jump.py": {
+      "bytes": 17068,
+      "sha256": "714e378976b3be004e6064c711adb627387783e19e32292943b545cf15704b79"
+    },
+    "scratch_tools/l2_guard/sitecustomize.py": {
+      "bytes": 1720,
+      "sha256": "7c2b3328a8e7928159f176a1a20bf7adb3dff039d1b30af275b6df0f65dbf0d4"
+    },
+    "scratch_tools/l2_guard_check.py": {
+      "bytes": 579,
+      "sha256": "e814728e6e7407542e883b42c235a247d85070303921567b94fdc966f60f89dc"
+    },
+    "scratch_tools/l2_prep.py": {
+      "bytes": 5898,
+      "sha256": "e5eee9c2890a2483c62c6483defe6b1bba532d5660cc6463f263de84fd40e58b"
+    },
+    "scratch_tools/l2_verify.py": {
+      "bytes": 3656,
+      "sha256": "dd35568bab373c0c17647cbd605e58d884139e8aad32a7f26149e3b89a762ad7"
+    },
+    "scratch_tools/p5_rehearsal.py": {
+      "bytes": 4344,
+      "sha256": "7b1f273ad66cbcb74046529a8841b0caef42a43cfa89565c01b2492deff61b25"
+    },
+    "scratch_tools/r3_probe.py": {
+      "bytes": 47385,
+      "sha256": "cdfc8f21a6083fc398e4241a3857612b550131f26c68d1d6c131bc031d779468"
+    },
+    "scratch_tools/r3b_local.py": {
+      "bytes": 11481,
+      "sha256": "808ff986b6dfb784ff3beecb30c72756035462fd2702ed1a649b5f3c3a7733b2"
+    },
+    "scratch_tools/README.md": {
+      "bytes": 1473,
+      "sha256": "70283bbef6e6053306348c9d3b23f332a7490b28d6ae95b1a93abbc429f512b4"
+    },
+    "scratch_tools/regress.ps1": {
+      "bytes": 3696,
+      "sha256": "2e64fa91253260b412185c1caee31d9df567e1d6f9f7d64003f93931c91fc846"
+    },
+    "scratch_tools/rtdigest.py": {
+      "bytes": 321,
+      "sha256": "448af0d89bcb70ea28f2f5d1abaae3764841189425a90f979a0463245e231021"
+    }
+  }
+}
