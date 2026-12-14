@@ -1,16 +1,16 @@
 ---
 name: priceradar
-description: 读取用户上传的商品红线监控 Excel（SKU、红线价），每批最多 5 个 SKU 在京东搜索，生成低于红线 20 元以内破价候选的网页看板。用户上传表格并说“按这个表帮我查一下京东有没有破价”“按这个表巡检价格”，或说“继续下一批”“恢复本次巡检”“恢复本次价格巡检”“看巡检报告”“检查 PriceRadar 环境”“检查 PriceRadar 文件写入”时使用。Use for Excel-driven JD search-card price patrol on Windows. 程序在用户本机安装的 PriceRadar 运行包中，本技能负责调用它。
+description: 读取用户上传的商品红线监控 Excel（SKU、红线价），每批最多 10 个 SKU 在京东搜索，生成低于红线 20 元以内破价候选的网页看板。用户上传表格并说“按这个表帮我查一下京东有没有破价”“按这个表巡检价格”，或说“继续下一批”“恢复本次巡检”“恢复本次价格巡检”“看巡检报告”“检查 PriceRadar 环境”“检查 PriceRadar 文件写入”时使用。Use for Excel-driven JD search-card price patrol on Windows. 程序在用户本机安装的 PriceRadar 运行包中，本技能负责调用它。
 metadata:
-  version: 4.2.3-p5
+  version: 4.2.3-p7
   platform: windows
-  runtime_required: 4.2.3-p5
-  display_name: PriceRadar 京东价格巡检（Excel · Windows · v4.2.3-p5）
+  runtime_required: 4.2.3-p7
+  display_name: PriceRadar 京东价格巡检（Excel · Windows · v4.2.3-p7）
   author: PriceRadar
   category: tools
 ---
 
-# PriceRadar 京东价格巡检（v4.2.3-p5 · Windows）
+# PriceRadar 京东价格巡检（v4.2.3-p7 · Windows）
 
 你替用户运行本机已安装的 PriceRadar 运行包。用户只需要上传表格和说话，**不需要**输入 SKU、红线或任何命令。
 
@@ -29,7 +29,7 @@ metadata:
 
 - 下文写作 `PR <命令>`，都指上面这一整行。
 - `runtime_home.txt` 不存在或 `$PR\.venv` 不存在：说明运行包还没装好。告诉用户双击 PriceRadar 文件夹里的「第1步-安装.cmd」，**不要**自己创建环境、安装依赖或改路径。
-- 本技能需要运行包 **4.2.3-p5**。`Get-Content -LiteralPath "$PR\VERSION"` 不是 `4.2.3-p5` 时，告诉用户先双击更新包里的「更新到v4.2.3-p5.cmd」，不要继续采集。
+- 本技能需要运行包 **4.2.3-p7**。`Get-Content -LiteralPath "$PR\VERSION"` 不是 `4.2.3-p7` 时，告诉用户先双击更新包里的「更新到v4.2.3-p7.cmd」，不要继续采集。
 - 每次只认输出中的 `PRICERADAR_RESULT=` 一行 JSON，按其中的 `next_step` 行动。不猜“最新目录”，不直接调用 p5f、p5p 等其他脚本，不修改 checkpoint、`access_gate.json`、`job.json` 或用户的表格。
 
 环境检查用另一个脚本（只读，不访问京东）：把上面一行末尾的 `"$PR\scripts\p10_skill_entry.py" <命令>` 换成 `"$PR\scripts\priceradar_tools.py" doctor`，向用户转述「未通过」项和「处理方法」。
@@ -56,7 +56,7 @@ metadata:
    路径用单引号，路径中的单引号写成两个。`plan` 会立即把表格复制进任务目录，之后原附件被清理也不影响续跑。
 3. **告诉用户**：本批选了哪些 SKU 及各自红线、采集设置（`settings`）、留给后续批次的 SKU（`remaining_skus`）、未参与的行和原因（`not_processed_rows`）。不补猜任何红线、单位、箱规或型号。
    - 返回 `red_columns` 或 `sheets`：问用户用哪一个，再加 `--red-column '<列名>'` 或 `--sheet '<表名>'`。
-   - 用户点名了 SKU：加 `--skus A,B`（最多 5 个）。
+   - 用户点名了 SKU：加 `--skus A,B`（最多 10 个）。
 4. **检查连接：** `PR preflight`。不通过时按 references/setup.md 请用户处理（多数是 BrowserSkill 没启动或扩展没连接）。
 5. **逐段采集：** `PR run --job <job_id>`
    - 每次只处理一个 SKU 的一段：最多 4 页，约 5 分半钟，最长 8 分钟后一定返回。一次只执行一条命令，等它结束，不并发执行第二次。

@@ -172,7 +172,7 @@ def build_sample_excel(path: Path) -> None:
                  "必须有的列：监控SKU（或 SKU / 商品型号）、单位（必须是「箱」）、红线价或管控价（如「26年新管控价」）。",
                  "品类、品名、层数、规格、箱规数量有就填。",
                  "最后三行演示不会被采集的情况：缺红线、单位不是「箱」、禁售条目。",
-                 "每批最多 5 个 SKU，其余留到下一批。"):
+                 "每批最多 10 个 SKU，其余留到下一批。"):
         note.append([line])
     note.column_dimensions["A"].width = 100
     path.parent.mkdir(parents=True, exist_ok=True)

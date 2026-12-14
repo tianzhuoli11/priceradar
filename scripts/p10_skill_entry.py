@@ -1,5 +1,5 @@
 """
-P10: entry point for the WorkBuddy skill (uploaded Excel → batches of ≤5 → band report).
+P10: entry point for the WorkBuddy skill (uploaded Excel → batches of ≤10 → band report).
 
 No WorkBuddy API is used or assumed. The agent passes a local file path and reads the
 PRICERADAR_RESULT=<json> line printed by every command.
@@ -12,7 +12,7 @@ PRICERADAR_RESULT=<json> line printed by every command.
   takeover --job ID --sku SKU    read-only preview of the runs that can become this SKU's Active Run
   takeover --job ID --sku SKU --run RUN_ID --execute   make the user-chosen, verified run the Active Run (no JD access)
   undefer --job ID --skus A,B    remove the deferred mark (no JD access; the run pointer is not changed)
-  next   --job ID                plan the next ≤5 SKUs (no JD access)
+  next   --job ID                plan the next ≤10 SKUs (no JD access)
   defer  --job ID --skus A,B     set unfinished SKUs aside (no JD access)
   status [--job ID]              read-only
   report --job ID                new report from saved data (no JD access)
@@ -59,7 +59,7 @@ p5p = band.p5p
 recovery = _load("priceradar_run_recovery")  # v4.2.3-p4 interrupted-collection adoption
 ptr = p5p.ptr  # v4.2.3-p5 R1/R2: pause decision matrix, Active / Attempt run pointer, verified takeover
 
-MAX_BATCH = 5
+MAX_BATCH = 10
 MAX_PAGES = 60
 SEARCH_TIMEOUT_S = 900
 JOB_ID_RE = re.compile(r"^\d{8}T\d{6}Z_[0-9a-f]{8}(?:_\d+)?$")
