@@ -346,7 +346,7 @@ def assess_run(target: dict[str, Any], run_dir: Path | None, collect: dict[str, 
     total_hint = raw_hint if isinstance(raw_hint, int) else (page_hints[-1] if page_hints else None)
     out = {
         "p5f_run_id": cov.get("run_id"), "query": cov.get("query"),
-        "pages_confirmed": sum(1 for p in pages if p.get("page_load_coverage") == "CONFIRMED"),
+        "pages_confirmed": sum(1 for p in pages if bsk_rt.page_load_is_confirmed(p.get("page_load_coverage"))),
         "pages_visited": len(pages), "total_pages_hint": total_hint,
         "integrity": comp.get("integrity"), "stop_reason": comp.get("stop_reason"),
         "incomplete_reasons": comp.get("incomplete_reasons"), "budget_hit": comp.get("budget_hit"),
@@ -374,7 +374,7 @@ def assess_run(target: dict[str, Any], run_dir: Path | None, collect: dict[str, 
     out["resume_risk"] = resume_risk(pages, page_hints, total_hint)
     out["collected_unconfirmed_pages"] = [
         {"page": p["page"], "cards": p.get("raw_observed"), "coverage": p.get("page_load_coverage"), "detail": p.get("stop_reason_detail")}
-        for p in pages if p.get("page_load_coverage") != "CONFIRMED"
+        for p in pages if not bsk_rt.page_load_is_confirmed(p.get("page_load_coverage"))
     ]
     out["transient_ids_total"] = 0
     for p in pages:

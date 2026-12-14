@@ -295,8 +295,13 @@ def run_totals(segs: list[dict[str, Any]]) -> dict[str, Any]:
                             "arrived": sum(1 for j in jumps if j.get("ok")),
                             "fallback_walk": sum(1 for j in jumps if j.get("outcome") == "FALLBACK_WALK"),
                             "stopped": sum(1 for j in jumps if j.get("outcome") == "STOP")}} if jumps else {}),
-        "fast_pages": {"confirmed_fast": sum(1 for p in fast if p.get("fast_outcome") == "CONFIRMED_FAST"),
-                       "fallback_p4": sum(1 for p in fast if p.get("fast_outcome") == "FALLBACK_P4")} if fast else None,
+        "fast_pages": (
+            {"confirmed_fast": sum(1 for p in fast if p.get("fast_outcome") == "CONFIRMED_FAST"),
+             "fallback_p4": sum(1 for p in fast if p.get("fast_outcome") == "FALLBACK_P4"),
+             **({"confirmed_single_page_no_pager": sum(
+                 1 for p in fast if p.get("fast_outcome") == "CONFIRMED_SINGLE_PAGE_NO_PAGER")}
+                if any(p.get("fast_outcome") == "CONFIRMED_SINGLE_PAGE_NO_PAGER" for p in fast) else {})}
+            if fast else None),
         "elapsed_s": round(sum(float(s.get("elapsed_s") or 0) for s in segs), 1),
         "stops": [{"segment_key": s.get("segment_key"), "status": s.get("status"), "stop_reason": s.get("stop_reason")}
                   for s in segs],

@@ -2257,6 +2257,48 @@ VISIBILITY_DIAG_JS = r"""(() => {
   };
 })()"""
 
+# Separate from EXTRACT_STATE_JS so a normal pager page sends the same reads as p4.
+# Run only when a snapshot already looks like a pager-less "1 / 1" page.
+SINGLE_PAGE_OBSERVE_JS = r"""(() => {
+  const visible = (el) => {
+    const st = window.getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && r.width <= 320 && r.height <= 80
+      && st.display !== 'none' && st.visibility !== 'hidden' && Number(st.opacity || '1') > 0.05;
+  };
+  const LOAD_MORE_RE = /^(加载更多|点击加载更多|查看更多商品|查看更多)$/;
+  const chainOf = (el) => {
+    const chain = [];
+    let n = el;
+    for (let i = 0; i < 4 && n; i++) {
+      chain.push({
+        tag: n.tagName,
+        id: String(n.id || '').slice(0, 40),
+        className: (typeof n.className === 'string' ? n.className : '').slice(0, 80),
+      });
+      n = n.parentElement;
+    }
+    return chain;
+  };
+  let load_more_control = null;
+  let slash = null;
+  const all = Array.from(document.querySelectorAll('a, button, span, div, li, em, i, b, strong'));
+  for (const el of all) {
+    const t = (el.innerText || '').replace(/\s+/g, ' ').trim();
+    if (!slash && /^<?\s*1\s*\/\s*1\s*>?$/.test(t) && t.length <= 24) {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        slash = { text: t, tag: el.tagName, className: (typeof el.className === 'string' ? el.className : '').slice(0, 80), chain: chainOf(el) };
+      }
+    }
+    if (!load_more_control && LOAD_MORE_RE.test(t) && visible(el)) {
+      const r = el.getBoundingClientRect();
+      load_more_control = { text: t, x: Math.round(r.left), y: Math.round(r.top), visible: true };
+    }
+  }
+  return { load_more_control, slash_class: slash ? slash.className : null, slash };
+})()"""
+
 SCROLL_STEP_JS = r"""(() => {
   const box = document.querySelector(
     '.plugin_goodsContainer, [class*="goodsContainer"], [class*="_goodsContainer"]'
@@ -2338,6 +2380,17 @@ FAST_SETTLE_POLL_MS = 500
 FAST_SETTLE_MAX_NODES = 600
 FAST_ROW_GAP_RATIO = 1.6       # a vertical gap > 1.6 × the median row gap = possible unrendered hole → p4 walk
 FAST_ROW_CLUSTER_PX = 8
+# A normal single result page that JD does not render a pager for. Confirmed only with positive
+# slash-widget evidence (visible "1 / 1"), not because the pager was missing or the count was small.
+PAGE_LOAD_CONFIRMED = "CONFIRMED"
+PAGE_LOAD_SINGLE_PAGE_NO_PAGER = "CONFIRMED_SINGLE_PAGE_NO_PAGER"
+CONFIRMED_PAGE_LOADS = frozenset({PAGE_LOAD_CONFIRMED, PAGE_LOAD_SINGLE_PAGE_NO_PAGER})
+SINGLE_PAGE_MIN_BOTTOM_READS = 2
+
+
+def page_load_is_confirmed(coverage: Any) -> bool:
+    """True when this page's grid load is confirmed, including a pager-less single page."""
+    return coverage in CONFIRMED_PAGE_LOADS
 
 
 def grid_fingerprint(v: dict[str, Any]) -> str:
@@ -2398,6 +2451,157 @@ def fast_grid_checks(t: dict[str, Any], *, seen_ids: set[str], reference_slots: 
     return reasons
 
 
+def observe_single_page_tail(client: BskClient, session_id: str, v: dict[str, Any]) -> None:
+    """Record load-more and the slash widget class. Only a pager-less 1/1 snapshot is read again.
+
+    A page that already has a pager, or any other page hint, is left untouched, so its
+    BrowserSkill command list stays the original one. A failed read leaves the key absent
+    and the page stays unconfirmed.
+    """
+    if v.get("next_control") or v.get("next_candidates") or v.get("pager_text") or v.get("pager_near_bottom"):
+        return
+    if v.get("page_source") != "slash_widget" or v.get("current_page_hint") != 1 or v.get("total_pages_hint") != 1:
+        return
+    if "load_more_control" in v:
+        return
+    got = eval_json(client, session_id, SINGLE_PAGE_OBSERVE_JS)
+    val = got.get("value") if got.get("ok") and isinstance(got.get("value"), dict) else None
+    if val is None:
+        return
+    v["load_more_control"] = val.get("load_more_control")
+    v["single_page_observe"] = {
+        "load_more_control": val.get("load_more_control"),
+        "slash_class": val.get("slash_class"),
+        "slash": val.get("slash"),
+    }
+    cls = val.get("slash_class")
+    if cls and isinstance(v.get("page_sources"), list):
+        for src in v["page_sources"]:
+            if isinstance(src, dict) and src.get("kind") == "slash_widget" and not src.get("className"):
+                src["className"] = str(cls)[:80]
+
+
+def _norm_search_text(value: str) -> str:
+    return re.sub(r"\s+", "", value).casefold()
+
+
+def single_page_no_pager_assessment(
+    v: dict[str, Any],
+    *,
+    query: str,
+    page_index: int,
+    seen_ids: set[str],
+    bottom_stable_reads: int,
+    grid_cleared: bool,
+    scroll_error_count: int,
+    saw_pager: bool,
+    saw_multipage_hint: bool,
+    reference_slots: int | None,
+) -> dict[str, Any]:
+    """Whether this read can confirm a normal single search page that has no pager bar.
+
+    Positive evidence required: a slash widget whose visible text is page 1 of 1 (JD's compact
+    page indicator, recorded as page_source=slash_widget — not a default). Every other condition
+    below is also required. Any one of them failing leaves the page unconfirmed.
+
+    Not sufficient on its own: a small product count, a stable count, a missing pager, being at
+    the bottom, a default total of 1, or simply not seeing a next button.
+    """
+    blockers: list[str] = []
+    if page_index != 1:
+        blockers.append("not_first_page")
+    if saw_multipage_hint:
+        blockers.append("multipage_hint_seen")
+    if saw_pager:
+        blockers.append("pager_seen_earlier")
+    if grid_cleared:
+        blockers.append("grid_rerendered")
+    if scroll_error_count:
+        blockers.append("scroll_errors")
+    if bottom_stable_reads < SINGLE_PAGE_MIN_BOTTOM_READS:
+        blockers.append("grid_not_stable")
+    host = str(v.get("host") or "")
+    url = str(v.get("url") or "")
+    if host and "search.jd.com" not in host:
+        blockers.append("non_search_host")
+    if "psort=" in url.lower():
+        blockers.append("non_default_sort")
+    if v.get("restriction_tip"):
+        blockers.append("restriction")
+    identity = _search_identity(v, query)
+    if not identity["ok"]:
+        blockers.append(str(identity["reason"]))
+    if v.get("page_source") != "slash_widget":
+        blockers.append("page_source_not_slash_widget")
+    if v.get("current_page_hint") != 1 or v.get("total_pages_hint") != 1:
+        blockers.append("hint_not_1_of_1")
+    sources = v.get("page_sources")
+    slash_texts: list[str] = []
+    if "page_sources" in v:
+        slashes = [s for s in sources or [] if isinstance(s, dict) and s.get("kind") == "slash_widget"]
+        if not slashes:
+            blockers.append("slash_sources_missing")
+        elif any(s.get("cur") != 1 or s.get("tot") != 1 for s in slashes):
+            blockers.append("slash_widget_not_single_page")
+        else:
+            slash_texts = [str(s.get("text") or "") for s in slashes]
+    if "load_more_control" not in v:
+        blockers.append("load_more_not_observed")
+    elif v.get("load_more_control"):
+        blockers.append("load_more_present")
+    if v.get("next_control") or v.get("next_candidates") or v.get("pager_text") or v.get("pager_near_bottom"):
+        blockers.append("pager_evidence_present")
+    final_ids = {str(x) for x in (v.get("unique_ids") or [])}
+    if seen_ids != final_ids:
+        blockers.append("id_set_not_settled")
+    # Grid holes, missing card text, loading, hidden cards, and cards left out of the final grid.
+    # The two pager-absence reasons are expected on this path and are not blockers.
+    for reason in fast_grid_checks(v, seen_ids=seen_ids, reference_slots=reference_slots):
+        if reason not in {"no_pager_evidence", "pager_position_unmeasured"}:
+            blockers.append(reason)
+    evidence = {
+        "rule": "slash_widget_1_of_1_and_bottom_stable_grid",
+        "page_source": v.get("page_source"),
+        "current_page_hint": v.get("current_page_hint"),
+        "total_pages_hint": v.get("total_pages_hint"),
+        "slash_texts": slash_texts,
+        "slash_class": (v.get("single_page_observe") or {}).get("slash_class"),
+        "slash": (v.get("single_page_observe") or {}).get("slash"),
+        "search_identity": identity.get("via"),
+        "bottom_stable_reads": bottom_stable_reads,
+        "product_ids": len(final_ids),
+        "load_more_control": v.get("load_more_control"),
+    }
+    return {"ok": not blockers, "blockers": blockers, "evidence": evidence if not blockers else None}
+
+
+def _search_identity(v: dict[str, Any], query: str) -> dict[str, Any]:
+    """The search box or the search URL keyword must match this run's query. A null search box
+    alone is not a match (JD's current box often does not expose #key); the URL keyword is."""
+    from urllib.parse import parse_qs, unquote, urlparse
+
+    wanted = _norm_search_text(query)
+    if not wanted:
+        return {"ok": False, "reason": "search_identity_unverified", "via": None}
+    box = v.get("search_keyword_input")
+    if box:
+        got = _norm_search_text(str(box))
+        if wanted not in got and got not in wanted:
+            return {"ok": False, "reason": "search_box_mismatch", "via": None}
+        return {"ok": True, "reason": None, "via": "search_box"}
+    raw = ""
+    try:
+        raw = unquote((parse_qs(urlparse(str(v.get("url") or "")).query).get("keyword") or [""])[0])
+    except (ValueError, TypeError):
+        raw = ""
+    if not raw:
+        return {"ok": False, "reason": "search_identity_unverified", "via": None}
+    got = _norm_search_text(raw)
+    if wanted not in got and got not in wanted:
+        return {"ok": False, "reason": "url_keyword_mismatch", "via": None}
+    return {"ok": True, "reason": None, "via": "url_keyword"}
+
+
 def collect_one_page_bsk(
     client: BskClient,
     session_id: str,
@@ -2434,7 +2638,8 @@ def collect_one_page_bsk(
     st: dict[str, Any] = {
         "hidden_stop": None, "last_snapshot_ids": set(), "max_snapshot_ids": 0, "grid_cleared": False,
         "load_status": "IN_PROGRESS", "page_load_coverage": "UNCONFIRMED", "stop_reason_detail": "in_progress",
-        "scrolls": 0, "v": {}, "state_read_stop": None,
+        "scrolls": 0, "v": {}, "state_read_stop": None, "saw_pager": False, "saw_multipage_hint": False,
+        "single_page_evidence": None,
     }
     fast_meta: dict[str, Any] | None = {"profile": SCAN_FAST, "jumps": [], "bottom_steps": [], "idle_waits": [], "settle": [],
                                        "outcome": None} if fast else None
@@ -2540,6 +2745,11 @@ def collect_one_page_bsk(
                     "observed": v["current_page_hint"],
                     "source": v.get("page_source"),
                 }
+        if v.get("next_control") or v.get("next_candidates") or v.get("pager_text") or v.get("pager_near_bottom"):
+            st["saw_pager"] = True
+        tot_hint = v.get("total_pages_hint")
+        if isinstance(tot_hint, int) and tot_hint > 1:
+            st["saw_multipage_hint"] = True
         cards = list(v.get("cards") or [])
         snap_ids = {str(c.get("jd_product_id") or c.get("product_id") or "") for c in cards} - {""}
         if snap_ids:
@@ -2612,10 +2822,34 @@ def collect_one_page_bsk(
         scroll_meta.append(row)
         return row
 
+    def assess_single(v: dict[str, Any], bottom_same: int) -> dict[str, Any]:
+        observe_single_page_tail(client, session_id, v)
+        if v.get("single_page_observe"):
+            st["single_page_observe"] = v["single_page_observe"]
+        return single_page_no_pager_assessment(
+            v, query=query, page_index=page_index, seen_ids=set(by_id),
+            bottom_stable_reads=bottom_same, grid_cleared=bool(st["grid_cleared"]),
+            scroll_error_count=len(scroll_errors), saw_pager=bool(st["saw_pager"]),
+            saw_multipage_hint=bool(st["saw_multipage_hint"]), reference_slots=reference_slots,
+        )
+
+    def note_bottom_stability(v: dict[str, Any], at_bottom: bool, loading: bool, fp_prev: str | None,
+                              bottom_same: int) -> tuple[str, int]:
+        new_fp = grid_fingerprint(v)
+        if at_bottom and not loading and new_fp == fp_prev:
+            bottom_same += 1
+        elif at_bottom and not loading:
+            bottom_same = 1
+        else:
+            bottom_same = 0
+        return new_fp, bottom_same
+
     def walk_p4(phase_seen: set[str] | None, pass_offset: int, phase: str | None) -> dict[str, Any] | None:
         """The original p4 loop. In a fast fallback ``phase_seen`` makes "new" mean new to THIS walk, so its
         stability rule is exactly p4's; the products themselves are still merged by ID into one page result."""
         stable = 0
+        fp_prev: str | None = None
+        bottom_same = 0
         for i in range(PAGE_MAX_SCROLLS + 1):
             scroll_pass = i + pass_offset
             kind, d = read_pass(scroll_pass, phase_seen)
@@ -2627,11 +2861,26 @@ def collect_one_page_bsk(
             added = d["added_phase"] if phase_seen is not None else d["added"]
             m = meta_row(scroll_pass, v, added, phase)
             at_bottom, loading, pager_near = m["at_bottom"], m["loading"], m["pager_near_bottom"]
+            fp_prev, bottom_same = note_bottom_stability(v, at_bottom, loading, fp_prev, bottom_same)
             if added == 0 and not loading:
                 stable += 1
             else:
                 stable = 0
-            if at_bottom and not loading and stable >= PAGE_STABLE_ROUNDS:
+            single_hold = False
+            if at_bottom and not loading:
+                single = assess_single(v, bottom_same)
+                if bottom_same >= SINGLE_PAGE_MIN_BOTTOM_READS and single["ok"]:
+                    st["load_status"] = "PAGE_LOAD_STABLE"
+                    st["page_load_coverage"] = PAGE_LOAD_SINGLE_PAGE_NO_PAGER
+                    st["stop_reason_detail"] = "single_page_slash_widget_stable_at_bottom"
+                    st["single_page_evidence"] = single["evidence"]
+                    break
+                # A tall page can already be "stable" before the first bottom read. The old
+                # no-pager exit would fire on that first bottom read and never take the second
+                # one this rule needs. Hold only when that second read is the only missing piece.
+                if set(single["blockers"]) == {"grid_not_stable"}:
+                    single_hold = True
+            if at_bottom and not loading and stable >= PAGE_STABLE_ROUNDS and not single_hold:
                 pager_ok = pager_near or bool(v.get("next_control")) or bool(
                     v.get("pager_text")
                 )
@@ -2730,14 +2979,26 @@ def collect_one_page_bsk(
         if kind in ("refused", "hidden"):
             return "halt", None
         m = meta_row(p, d["v"], d["added"], "fast")
-        fp = grid_fingerprint(d["v"])
         last_count = int(d["v"].get("data_sku_count") or 0)
         idle_ms = 0  # deliberate waits since the grid last changed
+        fp, bottom_same = note_bottom_stability(d["v"], m["at_bottom"], m["loading"], None, 0)
+        # Already at the bottom with everything except a second identical read: do not jump away.
+        prefer_short_wait = False
+        if m["at_bottom"] and not m["loading"]:
+            pre = assess_single(d["v"], bottom_same)
+            if set(pre["blockers"]) == {"grid_not_stable"}:
+                prefer_short_wait = True
         while True:
             if p + 1 >= FAST_MAX_READS:
                 return "fallback", "read_budget_exhausted"
             waited = 0
-            if idle_ms == 0:
+            if prefer_short_wait:
+                prefer_short_wait = False
+                client.run(["wait-ms", str(FAST_JUMP_PAUSE_MS)], timeout=15)
+                waited += FAST_JUMP_PAUSE_MS
+                fast_meta["idle_waits"].append({"after_pass": p, "wait_ms": FAST_JUMP_PAUSE_MS,
+                                                "single_page_confirm": True})
+            elif idle_ms == 0:
                 # first read, or the grid just changed: jump to just below the last rendered card, then wait
                 if len(fast_meta["jumps"]) >= FAST_MAX_JUMPS:
                     return "fallback", "jump_budget_exhausted"
@@ -2778,7 +3039,15 @@ def collect_one_page_bsk(
                 idle_ms += waited
             else:
                 idle_ms = 0
-            fp = new_fp
+            fp, bottom_same = note_bottom_stability(d["v"], m["at_bottom"], m["loading"], fp, bottom_same)
+            if m["at_bottom"] and not m["loading"]:
+                single = assess_single(d["v"], bottom_same)
+                if single["ok"]:
+                    fast_meta["single_page_evidence"] = single["evidence"]
+                    return "done_single", d["v"]
+                if set(single["blockers"]) == {"grid_not_stable"}:
+                    prefer_short_wait = True
+                    continue
             if idle_ms >= FAST_MIN_IDLE_MS and m["at_bottom"]:
                 break
         fast_meta["tail_pass"] = p
@@ -2798,6 +3067,14 @@ def collect_one_page_bsk(
             st["page_load_coverage"] = "CONFIRMED"
             st["stop_reason_detail"] = "fast_bottom_idle_with_pager"
             fast_meta["outcome"] = "CONFIRMED_FAST"
+            fv = payload
+            ran_p4_tail = False
+        elif outcome == "done_single":
+            st["load_status"] = "PAGE_LOAD_STABLE"
+            st["page_load_coverage"] = PAGE_LOAD_SINGLE_PAGE_NO_PAGER
+            st["stop_reason_detail"] = "single_page_slash_widget_stable_at_bottom"
+            st["single_page_evidence"] = fast_meta.get("single_page_evidence")
+            fast_meta["outcome"] = PAGE_LOAD_SINGLE_PAGE_NO_PAGER
             fv = payload
             ran_p4_tail = False
         elif outcome == "fallback":
@@ -2873,10 +3150,14 @@ def collect_one_page_bsk(
             }
         )
     final_pending = int((fv.get("card_stats") or {}).get("animation_pending") or 0)
-    if final_pending and page_load_coverage == "CONFIRMED":
+    if final_pending and page_load_is_confirmed(page_load_coverage):
         # future visibility (keyframes) is not evidence that this page finished loading
         page_load_coverage = "UNCONFIRMED_ANIMATION_PENDING"
         stop_reason_detail = "cards_still_animation_pending"
+        st["single_page_evidence"] = None
+        if fast_meta and fast_meta.get("outcome") == PAGE_LOAD_SINGLE_PAGE_NO_PAGER:
+            fast_meta["outcome"] = "UNCONFIRMED_ANIMATION_PENDING"
+            fast_meta["single_page_evidence"] = None
     pager = pager_from_state(fv)
     rows_out = sorted(by_id.values(), key=lambda r: int(r.get("position_on_page") or 0))
     # Cards seen early (e.g. right after a page turn) but absent from the final grid are not
@@ -2971,6 +3252,10 @@ def collect_one_page_bsk(
         "page_source": fv.get("page_source"),
         "card_stats_last": fv.get("card_stats"),
     }
+    if st.get("single_page_evidence"):
+        out["single_page_evidence"] = st["single_page_evidence"]
+    if st.get("single_page_observe"):
+        out["single_page_observe"] = st["single_page_observe"]
     if fast:
         out["scan_profile"] = SCAN_FAST
         out["fast_scan"] = fast_meta

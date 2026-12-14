@@ -404,8 +404,11 @@ def classify_completeness(
         weak_signals.append("no_next_control")
     hint_cur = last.get("current_page_hint")
     hint_total = last.get("total_pages_hint")
+    # A bare 1/1 with no slash widget and no pager text is not end evidence (it may be a default).
+    hint_backed = last.get("page_source") == "slash_widget" or bool(str(last.get("pager_text") or "").strip())
     if (
-        isinstance(hint_cur, int)
+        hint_backed
+        and isinstance(hint_cur, int)
         and isinstance(hint_total, int)
         and hint_cur >= hint_total
         and hint_total > 0
@@ -884,7 +887,7 @@ def run_collect_all(
         # pages_not_continuous, the run could never become COMPLETE). It is kept apart as evidence, not counted.
         nxt = int(checkpoint.get("next_page_to_collect") or 1)
         stale = [p for p in pages_summary
-                 if int(p.get("page") or 0) >= nxt and p.get("page_load_coverage") != "CONFIRMED"]
+                 if int(p.get("page") or 0) >= nxt and not bsk_rt.page_load_is_confirmed(p.get("page_load_coverage"))]
         if stale:
             pages_summary = [p for p in pages_summary if p not in stale]
             sup_path = run_dir / "resume_superseded_pages.json"
@@ -936,7 +939,7 @@ def run_collect_all(
     def reference_slots() -> int | None:
         """fast scan: the largest final grid (raw [data-sku] slots) among this run's earlier fast-confirmed pages."""
         vals = [int(p["final_data_sku_count"]) for p in pages_summary
-                if p.get("page_load_coverage") == "CONFIRMED" and p.get("final_data_sku_count")]
+                if bsk_rt.page_load_is_confirmed(p.get("page_load_coverage")) and p.get("final_data_sku_count")]
         return max(vals) if vals else None
 
     try:
@@ -2051,7 +2054,7 @@ def _finalize(
     pages_visited = [int(p["page"]) for p in pages_summary]
     page_loads_all_confirmed = (
         bool(pages_summary)
-        and all(p.get("page_load_coverage") == "CONFIRMED" for p in pages_summary)
+        and all(bsk_rt.page_load_is_confirmed(p.get("page_load_coverage")) for p in pages_summary)
         and not page_failures
     )
     completeness = classify_completeness(
@@ -2094,12 +2097,12 @@ def _finalize(
     page_load_confirmed = [
         p["page"]
         for p in pages_summary
-        if p.get("page_load_coverage") == "CONFIRMED"
+        if bsk_rt.page_load_is_confirmed(p.get("page_load_coverage"))
     ]
     page_load_unconfirmed = [
         p["page"]
         for p in pages_summary
-        if p.get("page_load_coverage") != "CONFIRMED"
+        if not bsk_rt.page_load_is_confirmed(p.get("page_load_coverage"))
     ]
     page_load_coverage = {
         "pages_confirmed": page_load_confirmed,
@@ -2107,7 +2110,7 @@ def _finalize(
         "all_confirmed": bool(pages_summary)
         and len(page_load_unconfirmed) == 0
         and not page_failures,
-        "note": "CONFIRMED 需到底部+空闲+分页证据；仅无新增不足",
+        "note": "CONFIRMED 需到底部+空闲+分页证据；CONFIRMED_SINGLE_PAGE_NO_PAGER 需京东 1/1 分页提示+到底+网格稳定；仅无新增或缺少分页控件都不足",
     }
     # "reached the end of paging" is separate from "every page fully loaded"
     pagination_complete = bool(completeness.get("pagination_reached_end"))

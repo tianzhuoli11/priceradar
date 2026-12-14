@@ -128,7 +128,8 @@ class JdSim:
 
     def __init__(self, pages: list[dict[str, Any]], *, start_url: str = "about:blank", refuse_extract: set[int] | None = None,
                  sync_fail_at: set[int] | None = None, risk_at_extract: dict[int, str] | None = None,
-                 hidden_from_extract: int | None = None, hide_at_mark_fast: bool = False, mutate_model: bool = True):
+                 hidden_from_extract: int | None = None, hide_at_mark_fast: bool = False, mutate_model: bool = True,
+                 blank_reads: set[int] | None = None):
         self.exe = Path("fake-bsk-0.6.0")
         self.pages = {p["page"]: p for p in pages}
         self.total = max(self.pages)
@@ -137,6 +138,7 @@ class JdSim:
         self.url = start_url
         self.v: dict[str, Any] | None = None
         self.refuse_extract = set(refuse_extract or ())
+        self.blank_reads = set(blank_reads or ())
         self.sync_fail_at = set(sync_fail_at or ())
         self.risk_at_extract = dict(risk_at_extract or {})
         self.hidden_from_extract = hidden_from_extract
@@ -182,7 +184,16 @@ class JdSim:
 
     def pager_present(self) -> bool:
         sp = self.spec()
-        return sp.get("pager", "always") == "always" or self.v["rendered"] >= len(sp["batches"])
+        mode = sp.get("pager", "always")
+        if mode == "absent":
+            return False
+        if mode == "late":  # footer pager appears only once the viewport is at the page bottom
+            return self.v["scroll_y"] >= self.scroll_max() - 48
+        if mode == "early_only":  # pager is in the DOM at the top, then gone once the page is scrolled
+            return self.v["scroll_y"] < 200
+        if mode == "always":
+            return True
+        return self.v["rendered"] >= len(sp["batches"])  # "after_all" and any other delayed mode
 
     def pager_abs(self) -> int:
         return self.grid_bottom() + self.spec()["pager_gap"]
@@ -262,6 +273,11 @@ class JdSim:
         cand = [{"tag": "A", "className": "pagination_next", "text": "下一页", "disabled": not sp["next"], "visible": True,
                  "in_viewport": in_vp, "area": 2400, "x": 900, "y": py, "width": 80, "height": 30, "score": 20}] if pager else []
         nxt = cand[0] if cand and sp["next"] else None
+        src = sp.get("page_source", "slash_widget")
+        cur = sp.get("hint_cur", v["page"])
+        tot = sp.get("hint_total", self.total)
+        sources = ([{"kind": "slash_widget", "cur": cur, "tot": tot, "text": f"{cur} / {tot}"}]
+                   if src == "slash_widget" else [])
         tiles = [{"id_status": "NO_DATA_SKU", "price_text": f"¥{9 + i}.90", "visible_title": f"推广商品{i}",
                   "visible_text": f"推广商品{i} ¥{9 + i}.90", "container": "div._item < div._advertisingList < div#adv",
                   "abs_y": self.pager_abs() + 300, "x": 100 + i * 200} for i in range(sp["tiles"])]
@@ -279,7 +295,7 @@ class JdSim:
                                "document_visibility": "hidden" if self.hidden else "visible", "has_focus": True,
                                "with_title": sum(1 for c in cards if c["title"]), "hidden_skipped": 0},
                 "pager_text": f"共{self.total}页 到第 页 确定" if pager else None,
-                "current_page_hint": v["page"], "total_pages_hint": self.total, "page_source": "slash_widget",
+                "current_page_hint": cur, "total_pages_hint": tot, "page_source": src, "page_sources": sources,
                 "next_control": nxt, "next_candidates": cand,
                 "loading_hint": bool(sp.get("loading_visible") and v["pending"] is not None),
                 "restriction_tip": tip, "scroll_host": "document", "scroll_y": v["scroll_y"],
@@ -388,6 +404,10 @@ class JdSim:
             return self._res(args, ERR, {"code": "permission_denied", "message": "stale or consumed strict context",
                                          "data": {"reason": "control_context_invalid", "effect_state": "none"}})
         v = self.v
+        if expr == bsk.SINGLE_PAGE_OBSERVE_JS:
+            sp = self.spec() if self.v else {}
+            load_more = {"text": "加载更多", "visible": True} if sp.get("load_more") else None
+            return self._res(args, OK, {"value": {"load_more_control": load_more, "slash_class": "_pagination_"}})
         if expr == bsk.EXTRACT_STATE_JS:
             idx = self.extract_n
             self.extract_n += 1
@@ -402,7 +422,11 @@ class JdSim:
             if refuse:
                 self.refusals += 1
                 return self._res(args, ERR, real_refusal())
-            return self._res(args, OK, {"value": self.state()})
+            st = self.state()
+            if idx in self.blank_reads:
+                st = {**st, "cards": [], "unique_ids": [], "data_sku_count": 0, "duplicate_cards": [],
+                      "card_stats": {**st["card_stats"], "extracted": 0, "visible_now": 0, "with_title": 0}}
+            return self._res(args, OK, {"value": st})
         if v is None:
             return self._res(args, OK, {"value": {"ok": False}})
         if expr == bsk.SCROLL_STEP_JS:

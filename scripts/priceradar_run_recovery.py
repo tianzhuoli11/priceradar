@@ -25,6 +25,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
+# Same set as p5_bsk_runtime.CONFIRMED_PAGE_LOADS.
+CONFIRMED_PAGE_LOADS = frozenset({"CONFIRMED", "CONFIRMED_SINGLE_PAGE_NO_PAGER"})
+
 def _load_paths():
     import importlib.util as _ilu
     _spec = _ilu.spec_from_file_location("priceradar_paths", Path(__file__).with_name("priceradar_paths.py"))
@@ -231,7 +234,8 @@ def verify_run(run_dir: Path, *, collect_root: Path, ck: dict[str, Any], sku: st
         vis = (pg.get("card_stats_last") or {}).get("document_visibility")
         if pg.get("page") != n:
             bad(f"第{n}页文件内的页码是 {pg.get('page')}")
-        if pg.get("page_load_coverage") != "CONFIRMED" or s.get("page_load_coverage") != "CONFIRMED":
+        if (pg.get("page_load_coverage") not in CONFIRMED_PAGE_LOADS
+                or s.get("page_load_coverage") not in CONFIRMED_PAGE_LOADS):
             bad(f"第{n}页不是 CONFIRMED（{pg.get('page_load_coverage')} / {s.get('page_load_coverage')}）")
         if pg.get("not_counted_success") or vis == "hidden":
             bad(f"第{n}页标记为不计入覆盖或采集时标签页隐藏")

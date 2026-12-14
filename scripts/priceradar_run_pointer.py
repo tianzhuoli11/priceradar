@@ -40,6 +40,8 @@ from pathlib import Path
 from typing import Any, Callable
 
 RULES_VERSION = "run-pointer-v1"
+# Same set as p5_bsk_runtime.CONFIRMED_PAGE_LOADS (a pager-less single page is a confirmed load).
+CONFIRMED_PAGE_LOADS = frozenset({"CONFIRMED", "CONFIRMED_SINGLE_PAGE_NO_PAGER"})
 RUN_ID_RE = re.compile(r"^\d{8}T\d{6}Z_collect_[0-9a-f]{6}$")
 
 # batch-entry statuses (same strings as p5p_fast_price_batch; asserted there)
@@ -442,7 +444,7 @@ def verify_run(run_dir: Path, *, purpose: str, collect_root: Path, ck: dict[str,
     # the stop page of a pause (k+1) may be in the summary as NOT confirmed evidence: p5f records a JD restriction /
     # verification page there (load_status SEARCH_RESTRICTED, 0 rows; real runs since 20261026). It is never counted.
     extra = sorted(set(summary) - set(done))
-    stop_ev = [n for n in extra if n == k + 1 and summary[n].get("page_load_coverage") != "CONFIRMED"
+    stop_ev = [n for n in extra if n == k + 1 and summary[n].get("page_load_coverage") not in CONFIRMED_PAGE_LOADS
                and not int(summary[n].get("new_global") or 0)]
     chk(integrity, "页面汇总与已确认页面一致（停止页只能作为未确认证据）", set(done) <= set(summary) and extra == stop_ev,
         f"汇总 {sorted(summary)}，确认 {done}")
@@ -466,7 +468,7 @@ def verify_run(run_dir: Path, *, purpose: str, collect_root: Path, ck: dict[str,
         rows = pg.get("rows") or []
         if pg.get("page") != n:
             bad_pages.append(f"第{n}页文件内页码为 {pg.get('page')}")
-        if pg.get("page_load_coverage") != "CONFIRMED" or s.get("page_load_coverage") != "CONFIRMED":
+        if pg.get("page_load_coverage") not in CONFIRMED_PAGE_LOADS or s.get("page_load_coverage") not in CONFIRMED_PAGE_LOADS:
             bad_pages.append(f"第{n}页不是 CONFIRMED")
         if pg.get("not_counted_success") or (pg.get("card_stats_last") or {}).get("document_visibility") == "hidden":
             bad_pages.append(f"第{n}页标记为不计入覆盖或标签页隐藏")
