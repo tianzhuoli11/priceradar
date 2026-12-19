@@ -1,0 +1,39 @@
+{
+  "built_at_utc": "2026-12-14T11:29:07+00:00",
+  "from": "4.2.3-p5",
+  "to": "4.2.3-p7",
+  "source_commit": "87612f0c420c18aa23becfe5bc93d34f30a5896f",
+  "dirty_build": false,
+  "base_runtime": "C:\\PR423\\priceradar-v4.2.3-windows-test-full\\PriceRadar-v4.2.3-Win\\runtime",
+  "changed": [
+    "scripts/fixtures/p5_scan_profile_test.py",
+    "scripts/p10_skill_entry.py",
+    "scripts/p5_bsk_runtime.py",
+    "scripts/p5f_collect_all_links.py",
+    "scripts/p5p_fast_price_batch.py",
+    "scripts/priceradar_perf.py",
+    "scripts/priceradar_run_pointer.py",
+    "scripts/priceradar_run_recovery.py"
+  ],
+  "new_files": [
+    "scripts/fixtures/p5_single_page_no_pager_test.py",
+    "scripts/fixtures/p7_batch_10_sku_test.py"
+  ],
+  "excluded_prefixes": [
+    "artifacts/",
+    "inbox/",
+    "logs/",
+    ".venv/",
+    ".workbuddy/",
+    "samples/history_sample/",
+    "samples/离线示例报告/",
+    "config/products/"
+  ],
+  "sha256": {
+    "priceradar-v4.2.3-p7-windows-patch-from-4.2.3-p5.zip": "a6585bd026a95aab669f1dfbbc12b39567f438d0d2363f5f8ebbb844ed9b2e81",
+    "priceradar-v4.2.3-p7-windows-full.zip": "3c57db40c2effbc2d37bca500b3014088769227c259fa9483629709b49534eea",
+    "priceradar-workbuddy-skill-v4.2.3-p7-windows.zip": "9f251f6c85e5081e60fc2e1921207b4ef484ed54dd54941fee44066a3e15ac82",
+    "更新说明.md": "e0a4b02158a9396d119beeebd66221c0d550c7ee2e939598e066341dedca1738",
+    "安装说明.md": "b1e141c4c1f2a945b336a4ee0f3a3d8f50f0e86891d4178a66db493d60b68422"
+  }
+}

@@ -1,0 +1,5 @@
+a6585bd026a95aab669f1dfbbc12b39567f438d0d2363f5f8ebbb844ed9b2e81  priceradar-v4.2.3-p7-windows-patch-from-4.2.3-p5.zip
+3c57db40c2effbc2d37bca500b3014088769227c259fa9483629709b49534eea  priceradar-v4.2.3-p7-windows-full.zip
+9f251f6c85e5081e60fc2e1921207b4ef484ed54dd54941fee44066a3e15ac82  priceradar-workbuddy-skill-v4.2.3-p7-windows.zip
+e0a4b02158a9396d119beeebd66221c0d550c7ee2e939598e066341dedca1738  更新说明.md
+b1e141c4c1f2a945b336a4ee0f3a3d8f50f0e86891d4178a66db493d60b68422  安装说明.md

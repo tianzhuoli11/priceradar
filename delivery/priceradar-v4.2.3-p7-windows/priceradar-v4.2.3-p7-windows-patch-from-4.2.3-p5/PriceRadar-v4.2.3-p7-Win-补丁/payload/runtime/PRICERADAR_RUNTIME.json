@@ -1,0 +1,25 @@
+{
+  "name": "PriceRadar runtime",
+  "version": "4.2.3-p7",
+  "platform": "windows",
+  "build": "release",
+  "python": "3.12–3.14 (64-bit)",
+  "entry": "scripts/p10_skill_entry.py",
+  "band_rule": "max(0, red_line - 20) <= card_price < red_line",
+  "source_commit": "87612f0c420c18aa23becfe5bc93d34f30a5896f",
+  "source_scripts_uncommitted_changes": false,
+  "base_version": "4.2.3",
+  "patches": [
+    "p1: BrowserSkill 0.6.0 strict observation refreshed once after async page changes (BSK_OBSERVATION_STALE), verified session stop / close_ok",
+    "p2: bounded wait (3 s + at most 5 s, 2 rounds) for an ordinary self-closing JD promo popup (PROMO_MODAL_TIMEOUT); verification-like layers go to the JD restriction pause",
+    "p3: SKU exact match sku-exact-v1 after collection — board shows only EXACT_MATCH with comparable packaging; REVIEW_REQUIRED in its own CSV / Excel sheet; full per-SKU audit regenerated with every report",
+    "p4: segmented collection (<= 4 pages / ~330 s per WorkBuddy call, resumable, never a completion) and verified adoption of an interrupted collector's confirmed pages (run-recovery-v1)",
+    "p5: safe resume after any pause (R1, run-pointer-v1 decision matrix; STOPPED_ACCESS resumes the same run), Active / Attempt run protection and verified history takeover (R2), runtime path isolation (paths-v1), optional page jump for resumes (page-jump-v2, --nav-strategy jump at plan), optional adaptive fast scan (--scan-profile fast at plan), perf statistics (pr-perf-v1), failed-page evidence, newest total-pages hint and report-only cross-day resume notes (pages-hint-v1); defaults unchanged (p4 scan, walk)",
+    "p7 cumulative from p5: p6 evidence-backed single-page confirmation (CONFIRMED_SINGLE_PAGE_NO_PAGER, shared Fast/p4 conditions, run pointer and recovery, collected products kept, perf stats compatible) and p7 serial batches of at most 10 SKUs"
+  ],
+  "sku_match_rules": "sku-exact-v1",
+  "defaults": {
+    "scan_profile": "p4",
+    "nav_strategy": "walk"
+  }
+}

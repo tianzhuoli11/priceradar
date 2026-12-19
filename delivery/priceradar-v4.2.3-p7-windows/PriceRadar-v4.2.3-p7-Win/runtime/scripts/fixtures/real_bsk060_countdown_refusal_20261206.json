@@ -1,0 +1,62 @@
+{
+ "source": "C:/PR5L/runtime/artifacts/collect_all_runs/20261206T135801Z_collect_6808fa/pages/page_004.json state_read_stop.attempts[1].raw",
+ "note": "real BrowserSkill 0.6.0 refusal of a strict evaluate --depends-on .plugin_goodsContainer on JD B913A1S page 4 (2026-12-06): the 「…后失效」 countdown in the 「购物灵感」 block lies inside the dependency's region",
+ "cmd_flags": [
+  "--json",
+  "--session",
+  "--context",
+  "--depends-on"
+ ],
+ "depends_on": [
+  ".plugin_goodsContainer"
+ ],
+ "exit_code": 1,
+ "data": {
+  "code": "permission_denied",
+  "message": "The action's observed content changed; synchronize and replan",
+  "hint": "Read observed_changes and decide whether it touches what the script relies on. If those regions can be named, synchronize and pass them with --depends-on (MCP: depends_on): then only they, form values and modal layers are checked, and the rest of the page may keep changing. Only if they cannot be named, synchronize and run evaluate with unverified, which compares nothing about the page; make the script check its own preconditions and throw when they do not hold. Do not resubmit the same script i…[truncated]",
+  "exit_code": 1,
+  "data": {
+   "effect_state": "none",
+   "observed_change": {
+    "after": "搜索 购物灵感 结合全网消费趋势，为你总结出以下热卖的B913A1S类型 10包装 20包装 30包装 50包装 单层 双层 三层 四层 全部商品 新品 店铺…",
+    "before": "搜索 购物灵感 结合全网消费趋势，为你总结出以下热卖的B913A1S类型 10包装 20包装 30包装 50包装 单层 双层 三层 四层 全部商品 新品 店铺…",
+    "change": "changed",
+    "field": "name",
+    "name": "搜索 购物灵感 结合全网消费趋势，为你总结出以下热卖的B913A1S类型 10包装 20包装 30包装 50包装 单层 双层 三层 四层 全部商品 新品 店铺…",
+    "part": "region",
+    "phase": "decision",
+    "role": "generic",
+    "scope": "dependency"
+   },
+   "observed_changes": {
+    "added": 0,
+    "changed": 2,
+    "examples": [
+     {
+      "after": "00:29:57后失效",
+      "before": "00:29:58后失效",
+      "change": "changed",
+      "field": "name",
+      "name": "00:29:57后失效",
+      "part": "region",
+      "role": "none"
+     },
+     {
+      "after": "00:29:57后失效",
+      "before": "00:29:58后失效",
+      "change": "changed",
+      "field": "name",
+      "name": "00:29:57后失效",
+      "part": "region",
+      "role": "StaticText"
+     }
+    ],
+    "removed": 0
+   },
+   "reason": "cooperation_sync_required",
+   "recovery": "Read observed_changes and decide whether it touches what the script relies on. If those regions can be named, synchronize and pass them with --depends-on (MCP: depends_on): then only they, form values and modal layers are checked, and the rest of the page may keep changing. Only if they cannot be named, synchronize and run evaluate with unverified, which compares nothing about the page; make the script check its own preconditions and throw when they do not hold. Do not resubmit the same script i…[truncated]",
+   "tab_id": 794582898
+  }
+ }
+}
